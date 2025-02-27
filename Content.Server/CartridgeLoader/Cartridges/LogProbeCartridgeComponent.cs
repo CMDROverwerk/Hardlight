@@ -1,5 +1,5 @@
-using Content.Shared.CartridgeLoader.Cartridges;
-?using Content.Shared.Paper;
+﻿using Content.Shared.CartridgeLoader.Cartridges;
+using Content.Shared.Paper;
 using Content.Shared._DeltaV.CartridgeLoader.Cartridges; // DeltaV
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -55,4 +55,25 @@ public sealed partial class LogProbeCartridgeComponent : Component
     /// </summary>
     [DataField]
     public NanoChatData? ScannedNanoChatData;
+
+    /// <summary>
+    /// Paper to spawn when printing logs.
+    /// </summary>
+    [DataField]
+    public EntProtoId<PaperComponent> PaperPrototype = "PaperAccessLogs";
+
+    [DataField]
+    public SoundSpecifier PrintSound = new SoundPathSpecifier("/Audio/Machines/diagnoser_printing.ogg");
+
+    /// <summary>
+    /// How long you have to wait before printing logs again.
+    /// </summary>
+    [DataField]
+    public TimeSpan PrintCooldown = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// When anyone is allowed to spawn another printout.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextPrintAllowed = TimeSpan.Zero;
 }
