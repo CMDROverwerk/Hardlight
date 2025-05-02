@@ -93,7 +93,7 @@ public abstract partial class SharedMoverController : VirtualController
         CanMoveInAirQuery = GetEntityQuery<CanMoveInAirComponent>();
         FootstepModifierQuery = GetEntityQuery<FootstepModifierComponent>();
         MapGridQuery = GetEntityQuery<MapGridComponent>();
-    NoShoesSilentQuery = GetEntityQuery<NoShoesSilentFootstepsComponent>();
+        NoShoesSilentQuery = GetEntityQuery<NoShoesSilentFootstepsComponent>();
 
         SubscribeLocalEvent<MovementSpeedModifierComponent, TileFrictionEvent>(OnTileFriction);
 
@@ -291,8 +291,7 @@ public abstract partial class SharedMoverController : VirtualController
         else
         {
             if (MapGridQuery.TryComp(xform.GridUid, out var gridComp)
-                && _mapSystem.TryGetTileRef(xform.GridUid.Value, gridComp, xform.Coordinates, out var tile)
-                && physicsComponent.BodyStatus == BodyStatus.OnGround)
+                && _mapSystem.TryGetTileRef(xform.GridUid.Value, gridComp, xform.Coordinates, out var tile))
                 tileDef = (ContentTileDefinition) _tileDefinitionManager[tile.Tile.TypeId];
 
             var walkSpeed = moveSpeedComponent?.CurrentWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
@@ -440,7 +439,6 @@ public abstract partial class SharedMoverController : VirtualController
         // This equation is lifted from the Physics Island solver.
         // We re-use it here because Kinematic Controllers can't/shouldn't use the Physics Friction
         velocity *= Math.Clamp(1.0f - frameTime * friction, 0.0f, 1.0f);
-
     }
 
     public void Friction(float minimumFrictionSpeed, float frameTime, float friction, ref float velocity)
@@ -451,7 +449,6 @@ public abstract partial class SharedMoverController : VirtualController
         // This equation is lifted from the Physics Island solver.
         // We re-use it here because Kinematic Controllers can't/shouldn't use the Physics Friction
         velocity *= Math.Clamp(1.0f - frameTime * friction, 0.0f, 1.0f);
-
     }
 
     /// <summary>

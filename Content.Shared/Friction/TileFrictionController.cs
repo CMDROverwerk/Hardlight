@@ -110,7 +110,6 @@ namespace Content.Shared.Friction
                 friction *= bodyModifier;
 
                 friction = Math.Max(_minDamping, friction);
-
                 PhysicsSystem.SetLinearDamping(uid, body, friction);
                 PhysicsSystem.SetAngularDamping(uid, body, friction);
 

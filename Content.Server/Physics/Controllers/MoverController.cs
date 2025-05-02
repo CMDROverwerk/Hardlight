@@ -113,6 +113,12 @@ public sealed class MoverController : SharedMoverController
         // Need to order mob movement so that movers don't run before their relays.
         while (inputQueryEnumerator.MoveNext(out var uid, out var mover))
         {
+            InsertMover((uid, mover));
+        }
+
+        foreach (var mover in _movers)
+        {
+            HandleMobMovement(mover, frameTime);
             var physicsUid = uid;
 
             if (RelayQuery.HasComponent(uid))

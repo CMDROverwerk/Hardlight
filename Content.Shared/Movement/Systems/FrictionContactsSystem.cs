@@ -85,7 +85,6 @@ public sealed class FrictionContactsSystem : EntitySystem
         var acceleration = 0.0f;
 
         var isAirborne = physicsComponent.BodyStatus == BodyStatus.InAir || _gravity.IsWeightless(entity, physicsComponent);
-
         var remove = true;
         var entries = 0;
         foreach (var ent in _physics.GetContactingEntities(entity, physicsComponent))
@@ -96,7 +95,6 @@ public sealed class FrictionContactsSystem : EntitySystem
             // Entities that are airborne should not be affected by contact slowdowns that are specified to not affect airborne entities.
             if (isAirborne && !contacts.AffectAirborne)
                 continue;
-
             friction += contacts.MobFriction;
             frictionNoInput += contacts.MobFrictionNoInput ?? contacts.MobFriction;
             acceleration += contacts.MobAcceleration;
