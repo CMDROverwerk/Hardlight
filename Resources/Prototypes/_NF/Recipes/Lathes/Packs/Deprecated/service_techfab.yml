@@ -109,6 +109,8 @@
     - CondimentCup
     - FoodCondimentSqueezeBottleClear
     - DrinkDisposableCup #imp
+    - FoodFrozenPopsicleTrash
+    - DrinkWaterCup
   ## EVA
     - ClothingOuterEVASuitHydro
     - ClothingOuterEVASuitJanitor
