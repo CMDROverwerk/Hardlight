@@ -332,7 +332,7 @@
     solutions:
       drink:
         reagents:
-        - ReagentId: JuiceGrape # Frontier: Water<JuiceGrape
+        - ReagentId: JuiceGrape
           Quantity: 20
   - type: Sprite
     sprite: Objects/Consumable/Drinks/lean.rsi
