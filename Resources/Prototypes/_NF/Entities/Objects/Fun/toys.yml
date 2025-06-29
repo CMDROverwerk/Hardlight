@@ -650,3 +650,13 @@
   components:
   - type: RevolverAmmoProvider
     proto: Cartridge45_magnumFMJ # Base has AP rounds
+
+- type: entity
+  parent: BasePlushie
+  id: PlushieDave
+  name: dave plushie
+  description: A well regarded individual!
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Fun/toys.rsi
+    state: plushie_dave
