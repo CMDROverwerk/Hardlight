@@ -301,7 +301,7 @@
     sprite: _NF/Objects/Consumable/Food/ingredients.rsi
     state: rice-noodle-sheet
   - type: SliceableFood
-    count: 4
+    count: 3
     slice: FoodRiceNoodles
   - type: Tag
     tags:
@@ -312,14 +312,14 @@
         maxVol: 65 # it's a bunch of raw rice. How sad to eat this.
         reagents:
         - ReagentId: Rice
-          Quantity: 40
+          Quantity: 45
         - ReagentId: TableSalt
           Quantity: 10
         - ReagentId: Cornoil
           Quantity: 10
 
 - type: entity
-  parent: FoodNoodlesBase
+  parent: FoodRiceNoodlesSheet
   id: FoodRiceNoodles
   name: rice noodles
   description: A nest of delicate rice noodles. Probably better cooked.
@@ -330,14 +330,14 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 20
+        maxVol: 21
         reagents:
         - ReagentId: Rice
-          Quantity: 10
+          Quantity: 15
         - ReagentId: TableSalt
-          Quantity: 2
+          Quantity: 3
         - ReagentId: Cornoil
-          Quantity: 2
+          Quantity: 3
 
 - type: entity
   name: rice dough

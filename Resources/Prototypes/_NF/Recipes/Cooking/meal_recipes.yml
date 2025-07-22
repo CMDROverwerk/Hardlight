@@ -1041,9 +1041,8 @@
   result: FoodRiceNoodlesSheet
   time: 15
   group: Pasta
-  solids:
-    FoodRiceDough: 1
-  reagents: 
+  reagents:
+    Rice: 45
     TableSalt: 10
     Cornoil: 10
   recipeType: Assembler
@@ -1056,7 +1055,7 @@
   group: Pasta
   solids:
     FoodBowlBig: 1
-    FoodNoodlesBoiled: 1
+    FoodRiceNoodles: 1
   reagents:
     Soysauce: 5
     Water: 15
@@ -1071,11 +1070,11 @@
   group: Pasta
   solids:
     FoodBowlBig: 1
-    FoodNoodlesBoiled: 1
+    FoodRiceNoodles: 1
     FoodSoybeans: 1
-    FoodButterSlice: 1
   reagents:
-    Water: 20
+    Soysauce: 5
+    Water: 15
     Egg: 6
   recipeType:
   - Oven
@@ -1088,10 +1087,11 @@
   group: Pasta
   solids:
     FoodBowlBig: 1
-    FoodNoodlesBoiled: 1
+    FoodRiceNoodles: 1
     FoodCorn: 1
   reagents:
-    Water: 20
+    Soysauce: 5
+    Water: 15
   recipeType:
   - Oven
 
@@ -1103,12 +1103,12 @@
   group: Pasta
   solids:
     FoodBowlBig: 1
-    FoodNoodlesBoiled: 1
+    FoodRiceNoodles: 1
     FoodCorn: 1
     FoodMeatBacon: 1
   reagents:
-    Soysauce: 10
-    Water: 10
+    Soysauce: 5
+    Water: 15
     Egg: 6
   recipeType:
   - Oven
@@ -1121,7 +1121,7 @@
   group: Pasta
   solids:
     FoodBowlBig: 1
-    FoodNoodlesBoiled: 1
+    FoodRiceNoodles: 1
     FoodTofuSlice: 1
     FoodChiliPepper: 1
   reagents:
