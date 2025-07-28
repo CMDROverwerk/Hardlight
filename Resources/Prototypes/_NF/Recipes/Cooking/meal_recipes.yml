@@ -317,20 +317,6 @@
   recipeType:
   - Oven
 
-- type: microwaveMealRecipe
-  id: RecipeChickenParmesan
-  name: Chicken Parmesan
-  result: FoodMealChickenParmesan
-  time: 5
-  group: Savory
-  solids:
-    FoodMeatChickenFried: 1
-    FoodNoodlesBoiled: 1
-    FoodTomato: 1
-    FoodCheeseSlice: 1
-  recipeType:
-  - Assembler
-
 # Sushi
 
 - type: microwaveMealRecipe
@@ -1139,9 +1125,8 @@
   group: Pasta
   solids:
     FoodBowlBig: 1
-    FoodNoodlesBoiled: 1
+    FoodRiceNoodles: 1
     FoodSoybeans: 1
-    FoodGarlic: 1
     FoodMeatBacon: 1
   reagents:
     Soysauce: 5
