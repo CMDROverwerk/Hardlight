@@ -2719,6 +2719,8 @@
   result: FoodCakeCotton
   time: 5
   group: Moth
+  reagents:
+    Fiber: 10
   solids:
     FoodCakePlain: 1
     CottonBol: 2
