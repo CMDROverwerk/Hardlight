@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/20/2025 20:30:51
-  entityCount: 35986
+  time: 12/29/2025 21:33:47
+  entityCount: 35987
 maps:
 - 1
 grids:
@@ -15720,7 +15720,6 @@ entities:
     - type: GridPathfinding
     - type: NavMap
     - type: SalvageExpeditionData
-      nextOffer: 0
 - proto: AcousticGuitarInstrument
   entities:
   - uid: 13351
@@ -19571,7 +19570,7 @@ entities:
       pos: -15.5,-4.5
       parent: 13329
     - type: Door
-      secondsUntilStateChange: -13434.6
+      secondsUntilStateChange: -13489.637
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -190800,6 +190799,13 @@ entities:
     components:
     - type: Transform
       pos: -11.5,25.5
+      parent: 13329
+- proto: SpawnMobArcticFoxSeb
+  entities:
+  - uid: 4743
+    components:
+    - type: Transform
+      pos: 53.5,-18.5
       parent: 13329
 - proto: SpawnMobBandito
   entities:

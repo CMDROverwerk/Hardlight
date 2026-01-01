@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/20/2025 02:16:13
-  entityCount: 37725
+  time: 12/29/2025 21:30:51
+  entityCount: 37726
 maps:
 - 353
 grids:
@@ -208053,6 +208053,13 @@ entities:
     components:
     - type: Transform
       pos: 119.5,99.5
+      parent: 1
+- proto: SpawnMobArcticFoxSeb
+  entities:
+  - uid: 20963
+    components:
+    - type: Transform
+      pos: 47.5,88.5
       parent: 1
 - proto: SpawnMobBandito
   entities:
