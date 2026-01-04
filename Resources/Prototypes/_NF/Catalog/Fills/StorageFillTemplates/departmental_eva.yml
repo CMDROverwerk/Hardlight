@@ -195,7 +195,6 @@
     - id: NitrogenTankFilled
     - id: ClothingOuterEVASuitBoxerRed
     - id: ClothingMaskBreath
-    - id: JetpackMiniFilled
     - id: ClothingHandsGlovesBoxingRed
     - id: ShardCrystalRed
 
@@ -210,7 +209,6 @@
     - id: NitrogenTankFilled
     - id: ClothingOuterEVASuitBoxerGreen
     - id: ClothingMaskBreath
-    - id: JetpackMiniFilled
     - id: ClothingHandsGlovesBoxingGreen
     - id: ShardCrystalGreen
 
@@ -225,7 +223,6 @@
     - id: NitrogenTankFilled
     - id: ClothingOuterEVASuitBoxerBlue
     - id: ClothingMaskBreath
-    - id: JetpackMiniFilled
     - id: ClothingHandsGlovesBoxingBlue
     - id: ShardCrystalBlue
 
@@ -240,7 +237,6 @@
     - id: NitrogenTankFilled
     - id: ClothingOuterEVASuitBoxerYellow
     - id: ClothingMaskBreath
-    - id: JetpackMiniFilled
     - id: ClothingHandsGlovesBoxingYellow
     - id: ShardCrystalOrange
 
@@ -255,7 +251,6 @@
     - id: NitrogenTankFilled
     - id: ClothingOuterEVASuitBoxerRandom
     - id: ClothingMaskBreath
-    - id: JetpackMiniFilled
     - id: ClothingHandsGlovesBoxingBlue
     - id: ShardCrystalBlue
 
