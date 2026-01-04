@@ -1780,7 +1780,7 @@
   - type: ApcPowerReceiver
     powerLoad: 1000
   - type: Computer
-    board: StationAiUploadCircuitboard
+    board: StationAiUploadCircuitboardUnlocked
   - type: AccessReader
     access: [ [ "ResearchDirector" ] ]
   - type: Lock
