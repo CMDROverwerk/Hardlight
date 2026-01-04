@@ -2,8 +2,8 @@
   id: Frontier
   name: Frontier
   colors:
-    tsfmc dark blue: "#26374996"
-    tsfmc blue: "#355a7396"
+     dark blue: "#26374996"
+     blue: "#355a7396"
 
     mercenary: "#5e7c1696"
     mercenary light: "#b8b873"
