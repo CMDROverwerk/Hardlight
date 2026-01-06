@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/06/2026 01:14:47
-  entityCount: 18808
+  time: 01/06/2026 06:49:37
+  entityCount: 18814
 maps:
 - 1
 grids:
@@ -9905,7 +9905,7 @@ entities:
             0: 65520
           10,-9:
             0: 16384
-            6: 1
+            4: 1
             2: 2444
             3: 1600
           11,-7:
@@ -10278,7 +10278,7 @@ entities:
           4,-10:
             3: 793
             2: 8226
-            4: 2048
+            5: 2048
           4,-13:
             3: 4369
             2: 17508
@@ -10287,7 +10287,7 @@ entities:
             3: 36096
           5,-10:
             3: 2051
-            4: 768
+            5: 768
             2: 32904
           5,-12:
             2: 40960
@@ -10519,17 +10519,17 @@ entities:
           9,-10:
             2: 4113
             3: 268
-            5: 3072
+            6: 3072
           9,-9:
             2: 1025
             3: 2832
-            6: 12
+            4: 12
           10,-11:
             2: 295
             3: 17920
           10,-10:
             3: 1025
-            5: 256
+            6: 256
             2: 18508
           10,-12:
             2: 8192
@@ -11179,6 +11179,21 @@ entities:
           temperature: 293.15
           moles:
           - 0
+          - 6666.982
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+        - volume: 2500
+          temperature: 293.15
+          moles:
+          - 0
           - 0
           - 0
           - 6666.982
@@ -11195,21 +11210,6 @@ entities:
           moles:
           - 6666.982
           - 0
-          - 0
-          - 0
-          - 0
-          - 0
-          - 0
-          - 0
-          - 0
-          - 0
-          - 0
-          - 0
-        - volume: 2500
-          temperature: 293.15
-          moles:
-          - 0
-          - 6666.982
           - 0
           - 0
           - 0
@@ -93947,11 +93947,6 @@ entities:
     - type: Transform
       pos: -8.5,28.5
       parent: 2
-  - uid: 14052
-    components:
-    - type: Transform
-      pos: -17.5,-17.5
-      parent: 2
   - uid: 14053
     components:
     - type: Transform
@@ -104015,6 +104010,11 @@ entities:
     - type: Transform
       pos: -25.5,-42.5
       parent: 2
+  - uid: 17884
+    components:
+    - type: Transform
+      pos: 0.5,-0.5
+      parent: 2
   - uid: 17925
     components:
     - type: Transform
@@ -104044,6 +104044,31 @@ entities:
     components:
     - type: Transform
       pos: 13.5,19.5
+      parent: 2
+  - uid: 18626
+    components:
+    - type: Transform
+      pos: 0.5,0.5
+      parent: 2
+  - uid: 18797
+    components:
+    - type: Transform
+      pos: 2.5,-0.5
+      parent: 2
+  - uid: 18800
+    components:
+    - type: Transform
+      pos: 2.5,0.5
+      parent: 2
+  - uid: 18813
+    components:
+    - type: Transform
+      pos: 4.5,0.5
+      parent: 2
+  - uid: 18814
+    components:
+    - type: Transform
+      pos: 0.5,1.5
       parent: 2
 - proto: SpawnPointDetective
   entities:
@@ -104193,30 +104218,30 @@ entities:
       parent: 2
 - proto: SpawnPointMercenary
   entities:
-  - uid: 18776
+  - uid: 15261
     components:
     - type: Transform
-      pos: -4.5,-16.5
+      pos: -6.5,2.5
       parent: 2
-  - uid: 18777
+  - uid: 18710
     components:
     - type: Transform
-      pos: -4.5,-17.5
+      pos: -2.5,-5.5
+      parent: 2
+  - uid: 18711
+    components:
+    - type: Transform
+      pos: -2.5,-4.5
       parent: 2
   - uid: 18778
     components:
     - type: Transform
-      pos: -4.5,-18.5
+      pos: 4.5,1.5
       parent: 2
   - uid: 18779
     components:
     - type: Transform
-      pos: -13.5,-17.5
-      parent: 2
-  - uid: 18797
-    components:
-    - type: Transform
-      pos: -13.5,-16.5
+      pos: -1.5,0.5
       parent: 2
 - proto: SpawnPointMime
   entities:
@@ -104253,10 +104278,15 @@ entities:
     - type: Transform
       pos: -11.5,-16.5
       parent: 2
-  - uid: 18626
+  - uid: 18776
     components:
     - type: Transform
-      pos: -12.5,-16.5
+      pos: 2.5,1.5
+      parent: 2
+  - uid: 18777
+    components:
+    - type: Transform
+      pos: 4.5,-0.5
       parent: 2
   - uid: 18798
     components:
@@ -104267,11 +104297,6 @@ entities:
     components:
     - type: Transform
       pos: -1.5,-0.5
-      parent: 2
-  - uid: 18800
-    components:
-    - type: Transform
-      pos: -13.5,-12.5
       parent: 2
 - proto: SpawnPointPrisoner
   entities:
@@ -110212,6 +110237,13 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 8.5,1.5
+      parent: 2
+- proto: VendingMachineCuddlyCritterVend
+  entities:
+  - uid: 14052
+    components:
+    - type: Transform
+      pos: -17.5,-17.5
       parent: 2
 - proto: VendingMachineCuraDrobe
   entities:
