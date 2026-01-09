@@ -9929,6 +9929,13 @@ entities:
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+- proto: GravityGeneratorMini
+  entities:
+  - uid: 1930
+    components:
+    - type: Transform
+      pos: -7.5,-12.5
+      parent: 1
 - proto: Grille
   entities:
   - uid: 174
