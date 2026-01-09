@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/11/2025 21:55:31
-  entityCount: 1929
+  time: 01/09/2026 01:37:25
+  entityCount: 1930
 maps: []
 grids:
 - 1
@@ -32,6 +32,7 @@ entities:
       name: grid
     - type: Transform
       pos: -0.53125,-0.703125
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -10279,7 +10280,7 @@ entities:
     - type: Transform
       pos: -3.5,25.5
       parent: 1
-- proto: GunneryServerOmega
+- proto: GunneryServerUltra
   entities:
   - uid: 198
     components:
@@ -10289,7 +10290,7 @@ entities:
     - type: Battery
       startingCharge: 0
     - type: ApcPowerReceiver
-      powerLoad: 100
+      powerLoad: 50
 - proto: GyroscopeSecurity
   entities:
   - uid: 1418
