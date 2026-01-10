@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/10/2026 01:52:02
-  entityCount: 20461
+  time: 01/10/2026 02:05:45
+  entityCount: 20465
 maps:
 - 1
 grids:
@@ -7785,7 +7785,7 @@ entities:
       pos: -21.5,45.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -33004.67
+      secondsUntilStateChange: -33604.715
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8559,7 +8559,7 @@ entities:
       pos: -23.5,-12.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -119319.13
+      secondsUntilStateChange: -119919.18
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8571,7 +8571,7 @@ entities:
       pos: -23.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -119509.53
+      secondsUntilStateChange: -120109.58
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8604,7 +8604,7 @@ entities:
       pos: -23.5,-1.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -111148.19
+      secondsUntilStateChange: -111748.234
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8695,7 +8695,7 @@ entities:
       pos: 21.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -100538.63
+      secondsUntilStateChange: -101138.68
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8741,7 +8741,7 @@ entities:
       pos: 23.5,-5.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -70509.33
+      secondsUntilStateChange: -71109.375
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8955,7 +8955,7 @@ entities:
       pos: 20.5,17.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -70057.266
+      secondsUntilStateChange: -70657.31
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9704,7 +9704,7 @@ entities:
       pos: -23.5,39.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -27482.412
+      secondsUntilStateChange: -28082.457
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9769,24 +9769,6 @@ entities:
       parent: 2
 - proto: AirlockShuttleSyndicate
   entities:
-  - uid: 2267
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 66.5,8.5
-      parent: 2
-  - uid: 2268
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 66.5,26.5
-      parent: 2
-  - uid: 2269
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 66.5,20.5
-      parent: 2
   - uid: 7168
     components:
     - type: Transform
@@ -10092,12 +10074,6 @@ entities:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 119.5,-5.5
-      parent: 2
-  - uid: 9067
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 66.5,14.5
       parent: 2
   - uid: 9080
     components:
@@ -94395,6 +94371,69 @@ entities:
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+- proto: GasSaleConsole
+  entities:
+  - uid: 10026
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 65.5,26.5
+      parent: 2
+    - type: GasSaleConsole
+      sellPointDistance: 4
+  - uid: 10194
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 65.5,20.5
+      parent: 2
+    - type: GasSaleConsole
+      sellPointDistance: 4
+  - uid: 10266
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 65.5,14.5
+      parent: 2
+    - type: GasSaleConsole
+      sellPointDistance: 4
+  - uid: 10272
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 65.5,8.5
+      parent: 2
+    - type: GasSaleConsole
+      sellPointDistance: 4
+- proto: GasSalePort
+  entities:
+  - uid: 2267
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 66.5,8.5
+      parent: 2
+    - type: DeviceNetwork
+      configurators:
+      - invalid
+  - uid: 2268
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 66.5,26.5
+      parent: 2
+  - uid: 2269
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 66.5,20.5
+      parent: 2
+  - uid: 9067
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 66.5,14.5
+      parent: 2
 - proto: GasThermoMachineFreezer
   entities:
   - uid: 10551
