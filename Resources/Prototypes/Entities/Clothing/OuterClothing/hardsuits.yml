@@ -201,7 +201,7 @@
 
 #Maxim Hardsuit
 - type: entity
-  parent: [ClothingOuterHardsuitBase, BaseC3ExpeditionContraband] # Removed BaseCargoContraband
+  parent: [ClothingOuterHardsuitBase, BaseC2Contraband] # Removed BaseCargoContraband
   id: ClothingOuterHardsuitMaxim
   name: salvager maxim hardsuit
   description: Fire. Heat. These things forge great weapons, they also forge great salvagers.

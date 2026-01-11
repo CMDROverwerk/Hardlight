@@ -106,6 +106,7 @@
 ## Pistols
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1
   - NFWeaponPistolMk58
 #  categories: [ HideSpawnMenu ]
@@ -114,6 +115,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1
   - NFWeaponPistolPollockHighCapacityMag
 #  categories: [ HideSpawnMenu ]
@@ -123,6 +125,7 @@
 ## Revolvers
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1
   - NFWeaponRevolverArgenti
 #  categories: [ HideSpawnMenu ]
@@ -131,6 +134,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1
   - NFWeaponRevolverFaith
 #  categories: [ HideSpawnMenu ]
@@ -139,6 +143,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1
   - WeaponRevolverDeckard
 #  categories: [ HideSpawnMenu ]
@@ -147,6 +152,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1Syndicate
   - NFWeaponRevolverRitland45
 #  categories: [ HideSpawnMenu ]
@@ -156,6 +162,7 @@
 ## Rifles
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier1Syndicate
   - WeaponSniperMosin
 #  categories: [ HideSpawnMenu ]
@@ -167,6 +174,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2Syndicate
   - NFWeaponPistolViper
 #  categories: [ HideSpawnMenu ]
@@ -176,6 +184,7 @@
 ## Revolvers
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - NFWeaponRevolverFitz
 #  categories: [ HideSpawnMenu ]
@@ -184,6 +193,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - NFWeaponRevolverLucky
 #  categories: [ HideSpawnMenu ]
@@ -192,6 +202,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2Pirate
   - NFWeaponRevolverPirate
 #  categories: [ HideSpawnMenu ]
@@ -200,6 +211,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - NFWeaponRevolverWard45
 #  categories: [ HideSpawnMenu ]
@@ -209,6 +221,7 @@
 ## Shotguns
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - WeaponShotgunKammerer # HL
 #  categories: [ HideSpawnMenu ]
@@ -218,6 +231,7 @@
 ## SMGs
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2Syndicate
   - NFWeaponSubMachineGunC20r
 #  categories: [ HideSpawnMenu ]
@@ -227,6 +241,7 @@
 ## Assault Rifles
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - NFWeaponRifleAssaultNovaliteC1
 #  categories: [ HideSpawnMenu ]
@@ -235,6 +250,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - NFWeaponRifleAssaultGestio
 #  categories: [ HideSpawnMenu ]
@@ -246,6 +262,7 @@
 ## Energy
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier2
   - NFWeaponEnergyPistolLaser
 #  categories: [ HideSpawnMenu ]
@@ -255,6 +272,7 @@
 ## Assault Rifles
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3
   - NFWeaponRifleAssaultLecter
 #  categories: [ HideSpawnMenu ]
@@ -263,6 +281,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3Syndicate
   - NFWeaponRifleAssaultM90GrenadeLauncher
 #  categories: [ HideSpawnMenu ]
@@ -271,6 +290,7 @@
 
 - type: entity # HL
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3Syndicate
   - WeaponRifleAk
   #  categories: [ HideSpawnMenu ]
@@ -279,6 +299,7 @@
 
 - type: entity # HL
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3Syndicate
   - WeaponRifleAK502
 #  categories: [ HideSpawnMenu ]
@@ -288,6 +309,7 @@
 ## Snipers
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3Syndicate
   - WeaponSniperHristov # HL
 #  categories: [ HideSpawnMenu ]
@@ -297,6 +319,7 @@
 ## SMGs
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3
   - NFWeaponSubMachineGunWt550
 #  categories: [ HideSpawnMenu ]
@@ -305,6 +328,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3
   - NFWeaponSubMachineGunDrozd
 #  categories: [ HideSpawnMenu ]
@@ -313,6 +337,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3Syndicate
   - NFWeaponSubMachineGunAtreides
 #  categories: [ HideSpawnMenu ]
@@ -321,6 +346,7 @@
 
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3
   - NFWeaponSubMachineGunTypewriter
 #  categories: [ HideSpawnMenu ]
@@ -330,6 +356,7 @@
 ## Energy
 - type: entity
   parent:
+  - BaseC2ExpeditionContraband
   - BaseExpeditionWeaponTier3
   - WeaponLaserSvalinn
 #  categories: [ HideSpawnMenu ]
