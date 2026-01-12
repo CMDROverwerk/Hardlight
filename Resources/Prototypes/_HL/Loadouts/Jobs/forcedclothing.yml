@@ -55,7 +55,7 @@
     proto: NFOuterSuitRequired
   price: 0
   equipment:
-    outerClothing: ClothingOuterEVASuitPrivateSec
+    outerClothing: ClothingOuterEVASuitHLSec
 
 # Service
 - type: loadout
