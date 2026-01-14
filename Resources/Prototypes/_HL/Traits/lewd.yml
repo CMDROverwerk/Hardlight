@@ -1,0 +1,16 @@
+- type: trait
+  id: EggLayer
+  name: hl-trait-egglayer-name
+  description: hl-trait-egglayer-desc
+  category: Physical
+  components:
+    - type: LewdEggLaying
+      action: ActionLewdLayEgg
+      eggSpawn:
+      - id: FoodEggLaid
+      productionMult: 0.1
+      flavorFreq: 6
+      maxEggs: 24
+      eggSlowThreshold: 10
+      eggSlowMult: 0.8
+      eggLayDelay: 5
