@@ -39,6 +39,9 @@
   - type: GuideHelp
     guides:
     - Genetics
+  - type: AccessReader
+    access: [["Genetics"]]
+  - type: ActivatableUIRequiresAccess
 
 - type: sourcePort
   id: DnaConsole
