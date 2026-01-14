@@ -561,48 +561,12 @@
   name: "Cold Adaptation"
   desc: "Shields the subject's cellular structure against freezing temperatures and crystallization."
   popupText: "You feel warm"
-  conflicts:
-    - FireResistance
-    - ThermalResistance
   instability: 10
   components:
   - type: MutationThermalResistance
     coolingCoefficient: 0.5
 
-- type: geneticMutation
-  id: FireResistance
-  name: "Heat Adaptation"
-  desc: "Shields the subject's cellular structure against high temperatures and flames."
-  popupText: "You feel cold"
-  conflicts:
-    - ColdResistance
-    - ThermalResistance
-  instability: 10
-  components:
-  - type: MutationThermalResistance
-    heatingCoefficient: 0.5
-  - type: FireResistance
-    damageCoefficient: 0.5
-    worn: false
 
-- type: geneticMutation
-  id: ThermalResistance
-  name: "Thermal Adaptation"
-  desc: "Shields the subject's cellular structure against both high and cold temperatures."
-  popupText: "You feel the perfect temperature"
-  conflicts:
-    - ColdResistance
-    - FireResistance
-  hidden: true
-  researchPoints: 2500
-  instability: 15
-  components:
-  - type: MutationThermalResistance
-    heatingCoefficient: 0.6
-    coolingCoefficient: 0.6
-  - type: FireResistance
-    damageCoefficient: 0.5
-    worn: false
 
 - type: geneticMutation
   id: HemopoiesisOverdrive
@@ -720,15 +684,6 @@
     movementVisibilityRate: 1
     invisibilityPenalty: 1
     maxInvisibilityPenalty: 1.5
-
-- type: geneticMutation
-  id: SupermatterHallucinationImmune
-  name: "Supermatter Clarity"
-  desc: "Subject is immune to supermatter-induced hallucinations."
-  popupText: "Your mind feels particularly clear"
-  instability: 6
-  components:
-  - type: SupermatterHallucinationImmune
 
 - type: geneticMutation
   id: NoSlip
@@ -1298,17 +1253,6 @@
   researchPoints: 1000
   components:
   - type: NightVision
-
-- type: geneticMutation
-  id: ThermalVision
-  name: "Infrared Vision"
-  desc: "Subject's retinas have adapted to detect infrared radiation, allowing for the detection of heat signatures."
-  popupText: "The world glows with heat"
-  instability: 25
-  probabilityWeight: 0.5
-  researchPoints: 3500
-  components:
-  - type: ThermalVision
 
 - type: geneticMutation
   id: SpiderWeb

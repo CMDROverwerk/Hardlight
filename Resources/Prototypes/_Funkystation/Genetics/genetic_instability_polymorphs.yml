@@ -331,17 +331,6 @@
         type: HumanoidMarkingModifierBoundUserInterface
       enum.StrippingUiKey.Key:
         type: StrippableBoundUserInterface
-      # Goobstation - changelings
-      enum.StoreUiKey.Key:
-        type: StoreBoundUserInterface
-      enum.HereticLivingHeartKey.Key: # goob edit - heretics
-        type: LivingHeartMenuBoundUserInterface
-      enum.BloodCultistCommuneUIKey.Key: # funky edit - cultists
-        type: BloodCultCommuneBoundUserInterface
-        requireInputValidation: false
-      enum.SpellsUiKey.Key: # funky edit - cultists
-        type: SpellsBoundUserInterface
-        requireInputValidation: false
       # Shitmed
       enum.SurgeryUIKey.Key:
         type: SurgeryBui
@@ -376,8 +365,6 @@
   - type: Targeting # Shitmed Change
   - type: SurgeryTarget # Shitmed Change
   - type: CanEscapeInventory # GoobStation - Escape being picked up by players
-  - type: SurgeryContaminable # DeltaV - surgery cross contamination
-  - type: CosmicCenserTarget # DeltaV - Cosmic Cult
   - type: Body
     prototype: Human
     requiredLegs: 2
