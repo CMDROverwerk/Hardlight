@@ -1,7 +1,7 @@
 using Content.Shared._DV.Abilities;
 using Content.Shared._Funkystation.Genetics.Mutations.Components;
 using Content.Shared._Funkystation.Genetics.Mutations.Systems;
-using Content.Shared._White.Standing;
+using Content.Shared.Standing;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Standing;
 
@@ -22,7 +22,7 @@ public sealed class CrawlSpeedBoostSystem : SharedCrawlSpeedBoostSystem
             standing.CurrentState != StandingState.Lying)
             return;
 
-        float original = laying.SpeedModify;
+        float original = laying.LyingSpeedModifier;
         float boost = comp.TargetSpeedMult / original;
 
         args.ModifySpeed(boost, boost);
