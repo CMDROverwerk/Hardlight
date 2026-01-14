@@ -254,7 +254,7 @@
     heldPrefix: lungs
 - type: metabolizerType
   id: PlasmaBreather
-  name: metabolizer-type-plasma
+  name: Plas breather
 
 # Beneficial Mutations
 
@@ -457,7 +457,7 @@
   id: KeratinHyperplasiaArmor
   coefficients:
     Slash: 90.0
-    Pierce: 90.0
+    Piercing: 90.0
 
 - type: geneticMutation
   id: OssifiedExoskeleton
@@ -578,7 +578,6 @@
   - type: MutationBloodRegeneration
     regenRatePerSecond: 1
     targetPercentage: .75
-    worn: false
 
 - type: geneticMutation
   id: LateralUndulation
@@ -682,8 +681,6 @@
   - type: StealthOnMove
     passiveVisibilityRate: -0.14
     movementVisibilityRate: 1
-    invisibilityPenalty: 1
-    maxInvisibilityPenalty: 1.5
 
 - type: geneticMutation
   id: NoSlip
@@ -786,11 +783,7 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - Libital
-      - Probital
-      - SalicylicAcid
-      - Granibitulari
-      - StypticPowder
+      - Bicardine
 
 - type: geneticMutation
   id: BurnMedicineImmunity
@@ -813,10 +806,8 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - Aiuri
-      - Lenturi
-      - Oxandrolone
-      - SilverSulfadiazine
+      - Kelotane
+      - Dermaline
 
 - type: geneticMutation
   id: AirlossMedicineImmunity
@@ -839,8 +830,9 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - Salbutamol
-      - Convermol
+      - Dexalin
+      - Inaprovaline
+      - DexalinPlus
 
 - type: geneticMutation
   id: DetoxMedicineImmunity
@@ -863,8 +855,7 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - Multiver
-      - PenteticAcid
+      - Dylovene
 
 - type: geneticMutation
   id: AdvancedMedicineImmunity
@@ -887,9 +878,11 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - Hypothium
-      - Granibitulari
-      - Pyroxadone
+      - lacerinol
+      - Bruzine
+      - Puncturase
+      - Pyrazine
+      - Sigynate
 
 - type: geneticMutation
   id: MutationMedicineImmunity
@@ -957,18 +950,18 @@
     chance: 0.25
     toxinAmount: 1.0
 
-- type: geneticMutation
-  id: ChronicCough
-  name: "Chronic Cough"
-  desc: "Subject has a permanent tickle in their throat, causing periodic coughing fits."
-  popupText: "You feel an irritating itch in your throat"
-  instability: -5
-  components:
-  - type: MutationChronicEmote
-    interval: 60.0
-    emoteChance: 0.4
-    dropChance: 0.25
-    emoteId: "Cough"
+#- type: geneticMutation
+#  id: ChronicCough
+#  name: "Chronic Cough"
+#  desc: "Subject has a permanent tickle in their throat, causing periodic coughing fits."
+#  popupText: "You feel an irritating itch in your throat"
+#  instability: -5
+#  components:
+#  - type: MutationChronicEmote
+#    interval: 60.0
+#    emoteChance: 0.4
+#    dropChance: 0.25
+#    emoteId: "Cough"
 
 - type: geneticMutation
   id: Dyspraxia
@@ -1301,60 +1294,60 @@
   parent: FoodEgg
   suffix: Mystery
 
-- type: geneticMutation
-  id: Firebreath
-  name: "Fire Breath Glands"
-  desc: "Subject's respiratory tract has developed specialized plasma-excreting glands, allowing them to expel searing plasma breath."
-  popupText: "You can smell plasma on your breath"
-  instability: 25
-  entityWhitelist:
-    - BaseMobReptilian
-    - MobBaseKobold
-  probabilityWeight: 3
-  researchPoints: 2500
-  components:
-  - type: MutationFirebreath
-- type: entity
-  id: ActionGeneticFireball
-  name: fire breath
-  components:
-  - type: WorldTargetAction
-    useDelay: 10
-    itemIconStyle: BigAction
-    checkCanAccess: false
-    raiseOnUser: true
-    range: 60
-    sound: !type:SoundPathSpecifier
-      path: /Audio/Magic/fireball.ogg
-    icon:
-      sprite: Objects/Magic/magicactions.rsi
-      state: fireball
-    event: !type:ProjectileSpellEvent
-      prototype: ProjectileWeakFireball
-- type: entity
-  id: ProjectileWeakFireball
-  parent: ProjectileFireball
-  name: weak fireball
-  description: A small, mildly destructive fireball.
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Heat: 10
-  - type: Explosive
-    explosionType: Default
-    maxIntensity: 25
-    intensitySlope: 1
-    totalIntensity: 5
-    maxTileBreak: 0
-  - type: IgnitionSource
-    temperature: 1000
-    ignited: true
-  - type: IgniteOnCollide
-    fireStacks: 0.35
-  - type: PointLight
-    radius: 1.5
-    energy: 3.0
+#- type: geneticMutation
+#  id: Firebreath
+#  name: "Fire Breath Glands"
+#  desc: "Subject's respiratory tract has developed specialized plasma-excreting glands, allowing them to expel searing plasma breath."
+#  popupText: "You can smell plasma on your breath"
+#  instability: 25
+#  entityWhitelist:
+#    - BaseMobReptilian
+#    - MobBaseKobold
+#  probabilityWeight: 3
+#  researchPoints: 2500
+#  components:
+#  - type: MutationFirebreath
+#- type: entity
+#  id: ActionGeneticFireball
+#  name: fire breath
+#  components:
+#  - type: WorldTargetAction
+#    useDelay: 10
+#    itemIconStyle: BigAction
+#    checkCanAccess: false
+#    raiseOnUser: true
+#    range: 60
+#    sound: !type:SoundPathSpecifier
+#      path: /Audio/Magic/fireball.ogg
+#    icon:
+#      sprite: Objects/Magic/magicactions.rsi
+#      state: fireball
+#    event: !type:ProjectileSpellEvent
+#      prototype: ProjectileWeakFireball
+#- type: entity
+#  id: ProjectileWeakFireball
+#  parent: ProjectileFireball
+#  name: weak fireball
+#  description: A small, mildly destructive fireball.
+#  components:
+#  - type: Projectile
+#    damage:
+#      types:
+#        Heat: 10
+#  - type: Explosive
+#    explosionType: Default
+#    maxIntensity: 25
+#    intensitySlope: 1
+#    totalIntensity: 5
+#    maxTileBreak: 0
+#  - type: IgnitionSource
+#    temperature: 1000
+#    ignited: true
+#  - type: IgniteOnCollide
+#    fireStacks: 0.35
+#  - type: PointLight
+#    radius: 1.5
+#    energy: 3.0
 
 - type: geneticMutation
   id: StoragePouch
@@ -1393,35 +1386,35 @@
       state: icon_lightning
     event: !type:AdrenalineRushActionEvent
 
-- type: geneticMutation
-  id: Cryokinesis
-  name: "Cryokinesis"
-  desc: "Allows the subject to control ice and cold."
-  popupText: "You notice a strange cold tingle in your fingertips."
-  instability: 15
-  probabilityWeight: 2
-  researchPoints: 1000
-  components:
-  - type: MutationCryokinesis
-- type: entity
-  id: ActionGeneticIceball
-  name: "Cryokinesis"
-  description: "Fire a bolt of ice from your fingertips."
-  components:
-  - type: WorldTargetAction
-    useDelay: 30
-    cooldown: 30
-    itemIconStyle: BigAction
-    checkCanAccess: false
-    raiseOnUser: true
-    range: 60
-    sound: !type:SoundPathSpecifier
-      path: /Audio/Weapons/bladeslice.ogg
-    icon:
-      sprite: Structures/Specific/Anomalies/ice_anom.rsi
-      state: bullet
-    event: !type:ProjectileSpellEvent
-      prototype: ProjectileIcicle
+#- type: geneticMutation
+#  id: Cryokinesis
+#  name: "Cryokinesis"
+#  desc: "Allows the subject to control ice and cold."
+#  popupText: "You notice a strange cold tingle in your fingertips."
+#  instability: 15
+#  probabilityWeight: 2
+#  researchPoints: 1000
+#  components:
+#  - type: MutationCryokinesis
+#- type: entity
+#  id: ActionGeneticIceball
+#  name: "Cryokinesis"
+#  description: "Fire a bolt of ice from your fingertips."
+#  components:
+#  - type: WorldTargetAction
+#    useDelay: 30
+#    cooldown: 30
+#    itemIconStyle: BigAction
+#    checkCanAccess: false
+#    raiseOnUser: true
+#    range: 60
+#    sound: !type:SoundPathSpecifier
+#      path: /Audio/Weapons/bladeslice.ogg
+#    icon:
+#      sprite: Structures/Specific/Anomalies/ice_anom.rsi
+#      state: bullet
+#    event: !type:ProjectileSpellEvent
+#      prototype: ProjectileIcicle
 
 - type: geneticMutation
   id: InkGlands
@@ -1446,73 +1439,60 @@
       sprite: Objects/Misc/pens.rsi
       state: pen_centcom
     event: !type:InkSpurtActionEvent
-- type: reagent
-  id: Ink
-  name: ink
-  desc: "A thick, dark, viscous liquid"
-  physicalDesc: reagent-physical-desc-viscous
-  flavor: bitter
-  color: "#000000"
-  slipData:
-    requiredSlipSpeed: 3.5
-  recognizable: true
-  boilingPoint: 100.0
-  meltingPoint: 0.0
-  friction: 0.4
 
-- type: geneticMutation
-  id: OpticEnergizer
-  name: "Optic Energizer"
-  desc: "Imbues the subject's eyes with the potential to project concentrated thermal energy."
-  popupText: "Your eyes ache and burn"
-  instability: 15
-  probabilityWeight: 5
-  researchPoints: 1200
-  components:
-  - type: MutationOpticEnergizer
-    actionId: ActionOpticBlast
-- type: entity
-  id: ActionOpticBlast
-  name: "Optic Blast"
-  desc: "Fire a beam of pure energy from your eyes."
-  components:
-  - type: WorldTargetAction
-    cooldown: 8
-    useDelay: 8
-    itemIconStyle: BigAction
-    checkCanAccess: false
-    raiseOnUser: true
-    range: 60
-    sound: !type:SoundPathSpecifier
-      path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
-    icon:
-      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-      state: bolt
-    event: !type:OpticBlastActionEvent
+#- type: geneticMutation
+#  id: OpticEnergizer
+#  name: "Optic Energizer"
+#  desc: "Imbues the subject's eyes with the potential to project concentrated thermal energy."
+#  popupText: "Your eyes ache and burn"
+#  instability: 15
+#  probabilityWeight: 5
+#  researchPoints: 1200
+#  components:
+#  - type: MutationOpticEnergizer
+#    actionId: ActionOpticBlast
+#- type: entity
+#  id: ActionOpticBlast
+#  name: "Optic Blast"
+#  desc: "Fire a beam of pure energy from your eyes."
+#  components:
+#  - type: WorldTargetAction
+#    cooldown: 8
+#    useDelay: 8
+#    itemIconStyle: BigAction
+#    checkCanAccess: false
+#    raiseOnUser: true
+#    range: 60
+#    sound: !type:SoundPathSpecifier
+#      path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+#    icon:
+#      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+#      state: bolt
+#    event: !type:OpticBlastActionEvent
 
-- type: geneticMutation
-  id: TrichochromaticShift
-  name: "Trichochromatic Shift"
-  desc: "Subject's hair follicles have become highly mutable, allowing voluntary shifts in pigmentation."
-  popupText: "Your scalp tingles as your hair color begins to shift!"
-  instability: 6
-  probabilityWeight: 9
-  researchPoints: 700
-  components:
-  - type: MutationTrichochromaticShift
-    actionId: ActionTrichochromaticShift
-- type: entity
-  id: ActionTrichochromaticShift
-  name: "Trichochromatic Shift"
-  description: "Shift your hair to a random color."
-  components:
-  - type: InstantAction
-    useDelay: 5
-    cooldown: 5
-    icon:
-      sprite: _Funkystation/Clothing/Head/Hats/pwig.rsi
-      state: icon
-    event: !type:TrichochromaticShiftActionEvent
+# - type: geneticMutation
+#   id: TrichochromaticShift
+#   name: "Trichochromatic Shift"
+#   desc: "Subject's hair follicles have become highly mutable, allowing voluntary shifts in pigmentation."
+#   popupText: "Your scalp tingles as your hair color begins to shift!"
+#   instability: 6
+#   probabilityWeight: 9
+#   researchPoints: 700
+#   components:
+#   - type: MutationTrichochromaticShift
+#     actionId: ActionTrichochromaticShift
+# - type: entity
+#   id: ActionTrichochromaticShift
+#   name: "Trichochromatic Shift"
+#   description: "Shift your hair to a random color."
+#   components:
+#   - type: InstantAction
+#     useDelay: 5
+#     cooldown: 5
+#     icon:
+#       sprite: _Funkystation/Clothing/Head/Hats/pwig.rsi
+#       state: icon
+#     event: !type:TrichochromaticShiftActionEvent
 
 # Instability Mutations
 

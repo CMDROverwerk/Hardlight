@@ -1,5 +1,5 @@
 - type: reagent
-  id: Ink2
+  id: Ink
   name: reagent-name-ink
   group: Medicine
   desc: reagent-desc-ink

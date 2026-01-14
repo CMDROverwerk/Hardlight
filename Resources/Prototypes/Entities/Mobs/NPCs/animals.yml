@@ -1482,6 +1482,7 @@
   - type: LabGrown # Frontier
   - type: LeashAnchor # Floofstation
   - type: LayingDown # HL  - type: Genetics # Funkystation - Genetics
+  - type: Genetics # Funkystation - Genetics
     mutationSlots: 4
 
 

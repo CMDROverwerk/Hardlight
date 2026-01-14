@@ -2,13 +2,11 @@
   id: GeneticistJumpsuit
   equipment:
     jumpsuit: ClothingUniformJumpsuitGenetics
-  groupBy: "jumpsuit"
 
 - type: loadout
   id: GeneticistJumpskirt
   equipment:
     jumpsuit: ClothingUniformJumpskirtGenetics
-  groupBy: "jumpskirt"
 
 - type: loadout
   id: GeneticistLabcoat

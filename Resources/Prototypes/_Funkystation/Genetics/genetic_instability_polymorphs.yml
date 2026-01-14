@@ -87,25 +87,16 @@
   parent: MobFleshJared
   id: PolyFleshJared
   suffix: "Polymorph"
-  components:
-  - type: ReplacementAccent
-    accent: StutteringAccent
 
 - type: entity
   parent: MobFleshClamp
   id: PolyFleshClamp
   suffix: "Polymorph"
-  components:
-  - type: ReplacementAccent
-    accent: StutteringAccent
 
 - type: entity
   parent: MobFleshLover
   id: PolyFleshLover
   suffix: "Polymorph"
-  components:
-  - type: ReplacementAccent
-    accent: StutteringAccent
 
 - type: entity
   parent:
@@ -121,8 +112,6 @@
   id: PolyFleshGolem
   suffix: "Polymorph"
   components:
-  - type: ReplacementAccent
-    accent: StutteringAccent
   - type: DamageStateVisuals
     states:
       Alive:
@@ -188,16 +177,6 @@
     containers:
       paper_label: !type:ContainerSlot
   - type: ItemSlots
-  - type: PaperLabel
-    labelSlot:
-      insertVerbText: comp-paper-label-insert
-      ejectVerbText: comp-paper-label-eject
-      whitelist:
-        tags:
-        - StickyNoteYellow
-        - StickyNotePink
-        - StickyNoteGreen
-        - StickyNoteBlue
   - type: SlowOnDamage
     speedModifierThresholds:
       60: 0.8 # DV - Was 0.7
@@ -229,7 +208,6 @@
       Flammable: [ Touch ]
       Extinguish: [ Touch ]
       Acidic: [Touch, Ingestion]
-      Medication: [ Touch ] # Funky - dermal medication
     reactions:
     - reagents: [Water, SpaceCleaner]
       methods: [Touch]
