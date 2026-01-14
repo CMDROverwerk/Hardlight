@@ -30,3 +30,5 @@ loadout-group-geneticist-head = Geneticist head
 loadout-group-geneticist-jumpsuit = Geneticist jumpsuit
 loadout-group-geneticist-outer = Geneticist outer clothing
 loadout-group-geneticist-flavor = Geneticist extras
+loadout-group-geneticist-shoes = Geneticist shoes
+loadout-group-geneticist-gloves = Geneticist Gloves

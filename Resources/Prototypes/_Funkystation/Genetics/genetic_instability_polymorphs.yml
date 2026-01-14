@@ -132,11 +132,6 @@
     damage:
       types:
         Slash: 8
-  - type: Butcherable
-    butcheringType: Spike
-    spawned:
-    - id: FoodMysteryMeat
-      amount: 5
   - type: Sprite
     drawdepth: Mobs
     sprite: Mobs/Aliens/flesh.rsi

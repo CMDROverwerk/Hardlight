@@ -254,7 +254,7 @@
     heldPrefix: lungs
 - type: metabolizerType
   id: PlasmaBreather
-  name: Plas breather
+  name: plasma-breather
 
 # Beneficial Mutations
 
@@ -783,7 +783,7 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - Bicardine
+      - Bicaridine
 
 - type: geneticMutation
   id: BurnMedicineImmunity
@@ -878,8 +878,8 @@
   components:
   - type: ChemicalResistance
     reagents:
-      - lacerinol
-      - Bruzine
+      - Lacerinol
+      - Bruizine
       - Puncturase
       - Pyrazine
       - Sigynate
@@ -1010,17 +1010,17 @@
   components:
   - type: RadiationSource
 
-- type: geneticMutation
-  id: Paranoia
-  name: "Paranoia"
-  desc: "Causes the subject to become easily startled."
-  popupText: "They're gonna get you!"
-  instability: 0
-  components:
-  - type: MutationParanoia
-    interval: 20.0
-    emoteChance: 0.6
-    emoteId: "Scream"
+# - type: geneticMutation
+#   id: Paranoia
+#   name: "Paranoia"
+#   desc: "Causes the subject to become easily startled."
+#   popupText: "They're gonna get you!"
+#   instability: 0
+#   components:
+#   - type: MutationParanoia
+#     interval: 20.0
+#     emoteChance: 0.6
+#     emoteId: "Scream"
 
 - type: geneticMutation
   id: PhysicallyUnfit
@@ -1362,29 +1362,29 @@
     mouthProto: CheekStorage
     openStorageAction: ActionOpenMouthStorage
 
-- type: geneticMutation
-  id: AdrenalineRush
-  name: "Adrenaline Rush"
-  desc: "Enables the subject to voluntarily empty glands of stimulants into their bloodstream."
-  popupText: "You feel hype!"
-  instability: 20
-  probabilityWeight: 5
-  researchPoints: 950
-  components:
-  - type: MutationAdrenalineRush
-    actionId: ActionAdrenalineRush
-- type: entity
-  id: ActionAdrenalineRush
-  name: "Adrenaline Rush"
-  description: "Triggers a powerful surge of adrenaline."
-  components:
-  - type: InstantAction
-    useDelay: 60
-    cooldown: 60
-    icon:
-      sprite: Objects/Misc/books.rsi
-      state: icon_lightning
-    event: !type:AdrenalineRushActionEvent
+#- type: geneticMutation
+#  id: AdrenalineRush
+#  name: "Adrenaline Rush"
+#  desc: "Enables the subject to voluntarily empty glands of stimulants into their bloodstream."
+#  popupText: "You feel hype!"
+#  instability: 20
+#  probabilityWeight: 5
+#  researchPoints: 950
+#  components:
+#  - type: MutationAdrenalineRush
+#    actionId: ActionAdrenalineRush
+#- type: entity
+#  id: ActionAdrenalineRush
+#  name: "Adrenaline Rush"
+#  description: "Triggers a powerful surge of adrenaline."
+#  components:
+#  - type: InstantAction
+#    useDelay: 60
+#    cooldown: 60
+#    icon:
+#      sprite: Objects/Misc/books.rsi
+#      state: icon_lightning
+#    event: !type:AdrenalineRushActionEvent
 
 #- type: geneticMutation
 #  id: Cryokinesis
@@ -1416,29 +1416,29 @@
 #    event: !type:ProjectileSpellEvent
 #      prototype: ProjectileIcicle
 
-- type: geneticMutation
-  id: InkGlands
-  name: "Ink Glands"
-  desc: "Subject has developed specialized glands capable of expelling thick black ink for escape."
-  popupText: "You feel strangely full and inky"
-  instability: 8
-  probabilityWeight: 8
-  researchPoints: 600
-  components:
-  - type: MutationInkGlands
-    actionId: ActionInkSpurt
-- type: entity
-  id: ActionInkSpurt
-  name: "Ink Spurt"
-  description: "Spurt a puddle of slippery black ink behind you."
-  components:
-  - type: InstantAction
-    useDelay: 45
-    cooldown: 45
-    icon:
-      sprite: Objects/Misc/pens.rsi
-      state: pen_centcom
-    event: !type:InkSpurtActionEvent
+#- type: geneticMutation
+#  id: InkGlands
+#  name: "Ink Glands"
+#  desc: "Subject has developed specialized glands capable of expelling thick black ink for escape."
+#  popupText: "You feel strangely full and inky"
+#  instability: 8
+#  probabilityWeight: 8
+#  researchPoints: 600
+#  components:
+#  - type: MutationInkGlands
+#    actionId: ActionInkSpurt
+#- type: entity
+#  id: ActionInkSpurt
+#  name: "Ink Spurt"
+#  description: "Spurt a puddle of slippery black ink behind you."
+#  components:
+#  - type: InstantAction
+#    useDelay: 45
+#    cooldown: 45
+#    icon:
+#      sprite: Objects/Misc/pens.rsi
+#      state: pen_centcom
+#    event: !type:InkSpurtActionEvent
 
 #- type: geneticMutation
 #  id: OpticEnergizer
