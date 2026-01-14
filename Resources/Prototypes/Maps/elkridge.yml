@@ -79,3 +79,5 @@
             MailCarrier: [ 1, 1 ]
             Prisoner: [ 3, 3 ]
             ForensicMantis: [ 1, 1 ]
+        - type: stationDeadDrop
+          maxDeadDrops: 7 # medium small station
