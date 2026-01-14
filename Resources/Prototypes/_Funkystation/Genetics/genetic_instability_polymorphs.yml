@@ -148,8 +148,6 @@
     spawned:
     - id: FoodMysteryMeat
       amount: 5
-
-
   - type: Sprite
     drawdepth: Mobs
     sprite: Mobs/Aliens/flesh.rsi
@@ -181,18 +179,6 @@
         clownedon: # Not 'creampied' bc I can already see Skyrat complaining about conflicts.
           True: {visible: true}
           False: {visible: false}
-      enum.CultHaloVisuals.CultHalo:
-        culthalo:
-          True: { visible: true }
-          False: { visible: false }
-      enum.CultEyesVisuals.CultEyes:
-          culteyes:
-            True: { visible: true }
-            False: { visible: false }
-      enum.PaperLabelVisuals.HasLabel:
-        enum.PaperLabelVisuals.Layer:
-          True: { visible: true }
-          False: { visible: false }
   - type: StatusIcon
     bounds: -0.5,-0.5,0.5,0.5
   - type: RotationVisuals
@@ -269,11 +255,6 @@
     - Flashed
     - RadiationProtection
     - Drowsiness
-    - Vulgarity # Goobstation - add Profanol
-#    - Brainrotted # Goobstation - skibidi rizz ohio update
-    - Adrenaline
-    - PainNumbness # DeltaV - Pain numbness status effect
-    - Anesthesia # DeltaV - Anesthesia
   - type: Identity
   - type: IdExaminable
   - type: Hands
@@ -282,9 +263,6 @@
   - type: FloatingVisuals
   - type: Climbing
   - type: Cuffable
-  - type: Ensnareable
-    sprite: Objects/Misc/ensnare.rsi
-    state: icon
   - type: AnimationPlayer
   - type: Buckle
   - type: CombatMode
