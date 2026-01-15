@@ -2,7 +2,6 @@
   name: stasis bolt
   id: BulletStasis
   parent: BaseBullet
-  noSpawn: true
   components:
   - type: Sprite
     noRot: true
