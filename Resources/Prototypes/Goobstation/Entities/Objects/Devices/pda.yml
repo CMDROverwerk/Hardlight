@@ -6,7 +6,6 @@
   components:
   - type: Pda
     id: ChronoIDCard
-    state: pda-chrono
     penSlot:
       startingItem: PenFuture
       whitelist:
