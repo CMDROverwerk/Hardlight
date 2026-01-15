@@ -4,7 +4,7 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/15/2026 20:52:45
+  time: 01/15/2026 21:03:05
   entityCount: 20623
 maps:
 - 1
@@ -7770,7 +7770,7 @@ entities:
       pos: -21.5,45.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -38753.766
+      secondsUntilStateChange: -38778.895
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8151,7 +8151,7 @@ entities:
       pos: 35.5,24.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -2242.2031
+      secondsUntilStateChange: -2267.3335
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8561,7 +8561,7 @@ entities:
       pos: -23.5,-12.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -125068.234
+      secondsUntilStateChange: -125093.37
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8573,7 +8573,7 @@ entities:
       pos: -23.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -125258.63
+      secondsUntilStateChange: -125283.766
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8606,7 +8606,7 @@ entities:
       pos: -23.5,-1.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -116897.29
+      secondsUntilStateChange: -116922.42
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8697,7 +8697,7 @@ entities:
       pos: 21.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -106287.734
+      secondsUntilStateChange: -106312.87
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8743,7 +8743,7 @@ entities:
       pos: 23.5,-5.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -76258.43
+      secondsUntilStateChange: -76283.56
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8957,7 +8957,7 @@ entities:
       pos: 20.5,17.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -75806.37
+      secondsUntilStateChange: -75831.5
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9391,6 +9391,11 @@ entities:
       parent: 2
 - proto: AirlockMedicalGlassLocked
   entities:
+  - uid: 13369
+    components:
+    - type: Transform
+      pos: 12.5,64.5
+      parent: 2
   - uid: 18227
     components:
     - type: Transform
@@ -9471,12 +9476,6 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 2.5,57.5
-      parent: 2
-  - uid: 19646
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 12.5,64.5
       parent: 2
   - uid: 20559
     components:
@@ -9706,7 +9705,7 @@ entities:
       pos: -23.5,39.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -33231.508
+      secondsUntilStateChange: -33256.637
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
