@@ -77,3 +77,5 @@
             ForensicMantis: [ 1, 1 ]
         - type: StationDeadDrop
           maxDeadDrops: 8 # medium station
+        - type: StationDeadDropReporting
+          messageSet: Nfsd
