@@ -9,6 +9,3 @@
     contents:
       - id: StasiziumAutoInjector
         amount: 8
-  - type: Sprite
-    sprite: Objects/Specific/Medical/firstaidkits.rsi
-    state: purplekit

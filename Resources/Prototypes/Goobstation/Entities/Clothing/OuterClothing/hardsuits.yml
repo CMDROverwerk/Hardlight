@@ -26,8 +26,8 @@
         Radiation: 0.05
         Caustic: 0.05
   - type: ClothingSpeedModifier
-    walkModifier: 0.70
-    sprintModifier: 0.70
+    walkModifier: 0.55
+    sprintModifier: 0.55
   - type: HeldSpeedModifier
   - type: StasisProtection
   - type: StasisBlinkProvider

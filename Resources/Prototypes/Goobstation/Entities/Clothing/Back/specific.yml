@@ -28,14 +28,14 @@
     tags:
     - StasisBattery
     - WhitelistChameleon
-    
+
 - type: entity
   parent: ClothingBackpackStasisBattery
   id: ClothingBackpackStasisBatteryUnremoveable
   suffix: Unremoveable
   components:
   - type: Unremoveable
-  
+
 - type: entity
   parent: ClothingBackpackStasisBatteryUnremoveable
   id: ClothingBackpackStasisBatteryUnremoveableFilled
@@ -55,3 +55,4 @@
       - id: HandHeldMassScanner
       - id: Flash
       - id: TimelineDisruptorFlatpack
+      - id: DeathAcidifierImplanter

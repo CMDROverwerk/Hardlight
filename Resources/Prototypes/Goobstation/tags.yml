@@ -1,8 +1,2 @@
 - type: Tag
   id: HEVSuit
-
-- type: Tag
-  id: StasisBattery
-
-- type: Tag
-  id: StasisCage
