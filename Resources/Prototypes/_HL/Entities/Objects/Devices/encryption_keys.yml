@@ -122,7 +122,7 @@
   parent: [EncryptionKey, RecyclableItemDeviceTiny]
   id: EncryptionKeyInterdyne
   name: Interdyne Pharmaceuticals Encryption Key
-  description: An encyption key used Viper Cell operatives to communicate securely.
+  description: An encyption key used by Interdyne doctors to communicate securely.
   components:
   - type: EncryptionKey
     channels:

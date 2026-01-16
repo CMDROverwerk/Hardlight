@@ -301,6 +301,16 @@
   - type: PdaBorderColor
     borderColor: "#4C4C4C"
     accentVColor: "#CC70B5"
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+    - CrewManifestCartridge
+    - NotekeeperCartridge
+    - NanoTaskCartridge
+    - NewsReaderCartridge
+    - BountyContractsCartridge # HardLight
+    - AstroNavCartridge # HardLight
+    - MedTekCartridge
 
 - type: entity
   parent: BasePDA
@@ -334,4 +344,14 @@
   - type: PdaBorderColor
     borderColor: "#A59DA5"
     accentVColor: "#CC70B5"
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+    - CrewManifestCartridge
+    - NotekeeperCartridge
+    - NanoTaskCartridge
+    - NewsReaderCartridge
+    - BountyContractsCartridge # HardLight
+    - AstroNavCartridge # HardLight
+    - MedTekCartridge
 

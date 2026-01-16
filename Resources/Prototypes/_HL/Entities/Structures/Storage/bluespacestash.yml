@@ -2,7 +2,7 @@
   id: bluespacestash
   parent: BaseStructureDynamic
   name: bluespace stash
-  description: A storage unit utilizing bluespace technology to maximize capacity. Items inside of this will not be seized by dockyard technicians when a ship is stored.
+  description: A storage unit utilizing bluespace technology to maximize capacity. Items inside of this will not be seized by dockyard technicians when a ship is stored. CC has decided that these are to be mutually exclusive to comms stashes.
   components:
   - type: Sprite
     sprite: _HL/Structures/Storage/bluespacestash.rsi
@@ -37,5 +37,42 @@
       - Access
       - Store
       - Cash
+      - Headset
+  - type: HLPersistOnShipSave
+
+- type: entity
+  id: bluespacecommsstash
+  parent: BaseStructureDynamic
+  name: bluespace comms stash
+  description: A storage unit utilizing bluespace technology to store a single headset. Items inside of this will not be seized by dockyard technicians when a ship is stored. CC has decided that these are to be mutually exclusive to regular stashes.
+  components:
+  - type: Sprite
+    sprite: _HL/Structures/Storage/bluespacestash.rsi
+    state: bluespace-stash
+    noRot: true
+  - type: Transform
+    noRot: true
+    anchored: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 15
+        layer:
+        - WallLayer
+  - type: InteractionOutline
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: Storage
+    grid:
+    - 0,0,0,1
+    maxItemSize: Ginormous
+    whitelist:
+      components:
+      - EncryptionKey
       - Headset
   - type: HLPersistOnShipSave

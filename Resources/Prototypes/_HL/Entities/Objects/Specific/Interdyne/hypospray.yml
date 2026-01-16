@@ -1,7 +1,7 @@
 ﻿- type: entity
   name: interdyne hypospray
-  parent: [BaseItem, BaseC3SyndicateContraband] # Frontier: add BaseC3SyndicateContraband
-  description: Using reverse engineered designs from NT, Interdyne produced these in limited quantities for their doctors and heads of staff.
+  parent: BaseItem
+  description: A hypospray developed by Interdyne, the coalition supplies their members with much higher quality gear than NT is willing to give out. This hypo is no exception. Bearing Interdyne’s colors, this one is handed out to all doctors and heads of staff.
   id: InterdyneHypo
   components:
   - type: Sprite
