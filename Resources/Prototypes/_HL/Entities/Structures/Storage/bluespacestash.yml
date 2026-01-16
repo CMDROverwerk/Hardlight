@@ -2,7 +2,7 @@
   id: bluespacestash
   parent: BaseStructureDynamic
   name: bluespace stash
-  description: A storage unit utilizing bluespace technology to maximize capacity. Items inside of this will not be seized by dockyard technicians when a ship is stored. CC has decided that these are to be mutually exclusive to comms stashes.
+  description: A storage unit utilizing bluespace technology to maximize capacity. Items inside of this will not be seized by dockyard technicians when a ship is stored.
   components:
   - type: Sprite
     sprite: _HL/Structures/Storage/bluespacestash.rsi
@@ -44,7 +44,7 @@
   id: bluespacecommsstash
   parent: BaseStructureDynamic
   name: bluespace comms stash
-  description: A storage unit utilizing bluespace technology to store a single headset. Items inside of this will not be seized by dockyard technicians when a ship is stored. CC has decided that these are to be mutually exclusive to regular stashes.
+  description: A storage unit utilizing bluespace technology to store a single headset. Items inside of this will not be seized by dockyard technicians when a ship is stored.
   components:
   - type: Sprite
     sprite: _HL/Structures/Storage/bluespacestash.rsi
