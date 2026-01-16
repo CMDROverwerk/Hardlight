@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/29/2025 21:30:51
-  entityCount: 37726
+  time: 01/16/2026 20:28:44
+  entityCount: 37731
 maps:
 - 353
 grids:
@@ -104996,6 +104996,21 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 32.5,76.5
       parent: 1
+- proto: ComputerMarketConsoleNFHigh
+  entities:
+  - uid: 20964
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 134.5,101.5
+      parent: 1
+- proto: ComputerMarketConsoleNFLow
+  entities:
+  - uid: 28255
+    components:
+    - type: Transform
+      pos: 155.5,108.5
+      parent: 1
 - proto: ComputerMassMedia
   entities:
   - uid: 5485
@@ -105994,6 +106009,23 @@ entities:
     components:
     - type: Transform
       pos: 110.5,90.5
+      parent: 1
+- proto: CrateMachine
+  entities:
+  - uid: 28260
+    components:
+    - type: Transform
+      pos: 155.5,109.5
+      parent: 1
+  - uid: 28261
+    components:
+    - type: Transform
+      pos: 155.5,110.5
+      parent: 1
+  - uid: 28262
+    components:
+    - type: Transform
+      pos: 134.5,100.5
       parent: 1
 - proto: CrateMedicalSurgery
   entities:
