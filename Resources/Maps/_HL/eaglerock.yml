@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/15/2026 21:21:57
-  entityCount: 20628
+  time: 01/16/2026 01:44:57
+  entityCount: 20631
 maps:
 - 1
 grids:
@@ -4994,7 +4994,8 @@ entities:
           1,15:
             0: 30583
           2,16:
-            0: 65535
+            0: 65407
+            7: 128
           2,17:
             0: 65532
           2,15:
@@ -5126,6 +5127,21 @@ entities:
           moles:
           - 0
           - 6666.982
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+          - 0
+        - volume: 2500
+          temperature: 293.14996
+          moles:
+          - 20.078888
+          - 75.53487
           - 0
           - 0
           - 0
@@ -7770,7 +7786,7 @@ entities:
       pos: -21.5,45.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -39076.336
+      secondsUntilStateChange: -39117.793
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8151,7 +8167,7 @@ entities:
       pos: 35.5,24.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -2564.7764
+      secondsUntilStateChange: -2606.233
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8561,7 +8577,7 @@ entities:
       pos: -23.5,-12.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -125390.81
+      secondsUntilStateChange: -125432.266
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8573,7 +8589,7 @@ entities:
       pos: -23.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -125581.21
+      secondsUntilStateChange: -125622.664
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8606,7 +8622,7 @@ entities:
       pos: -23.5,-1.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -117219.87
+      secondsUntilStateChange: -117261.32
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8697,7 +8713,7 @@ entities:
       pos: 21.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -106610.31
+      secondsUntilStateChange: -106651.766
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8743,7 +8759,7 @@ entities:
       pos: 23.5,-5.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -76581.01
+      secondsUntilStateChange: -76622.46
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8957,7 +8973,7 @@ entities:
       pos: 20.5,17.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -76128.945
+      secondsUntilStateChange: -76170.4
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9705,7 +9721,7 @@ entities:
       pos: -23.5,39.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -33554.08
+      secondsUntilStateChange: -33595.535
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -53764,6 +53780,13 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 33.5,52.5
+      parent: 2
+- proto: DnaScannerConsoleComputerCircuitboard
+  entities:
+  - uid: 13377
+    components:
+    - type: Transform
+      pos: 16.53697,33.475254
       parent: 2
 - proto: DogBed
   entities:
@@ -105205,6 +105228,13 @@ entities:
     - type: Transform
       pos: 29.571487,-1.4377095
       parent: 2
+  - uid: 13375
+    components:
+    - type: Transform
+      parent: 11940
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
 - proto: HappyHonkMime
   entities:
   - uid: 1631
@@ -105856,20 +105886,39 @@ entities:
     - type: Transform
       pos: 11.5,65.5
       parent: 2
+    - type: EntityStorage
+      air:
+        volume: 200
+        immutable: False
+        temperature: 293.14923
+        moles:
+        - 1.7459903
+        - 6.568249
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
     - type: ContainerContainer
       containers:
         entity_storage: !type:Container
           showEnts: False
           occludes: True
           ents:
-          - 13366
+          - 13375
           - 13365
-          - 13364
-          - 12217
-          - 12337
-          - 12367
-          - 13367
           - 12334
+          - 13367
+          - 12367
+          - 12337
+          - 12217
+          - 13364
+          - 13366
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
@@ -108395,6 +108444,13 @@ entities:
     components:
     - type: Transform
       pos: 8.5,66.5
+      parent: 2
+- proto: MedicalScannerMachineCircuitboard
+  entities:
+  - uid: 13376
+    components:
+    - type: Transform
+      pos: 16.63072,33.475254
       parent: 2
 - proto: MedicalTechFab
   entities:
