@@ -1,6 +1,6 @@
-﻿- type: entity
+- type: entity
   name: interdyne hypospray
-  parent: BaseItem
+  parent: [ BaseItem, BaseC2Contraband ]
   description: A hypospray developed by Interdyne, the coalition supplies their members with much higher quality gear than NT is willing to give out. This hypo is no exception. Bearing Interdyne’s colors, this one is handed out to all doctors and heads of staff.
   id: InterdyneHypo
   components:
@@ -17,7 +17,7 @@
   - type: SolutionContainerManager
     solutions:
       hypospray:
-        maxVol: 60
+        maxVol: 45
   - type: RefillableSolution
     solution: hypospray
   - type: ExaminableSolution
