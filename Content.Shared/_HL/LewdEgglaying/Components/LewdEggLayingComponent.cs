@@ -100,6 +100,13 @@ public sealed partial class LewdEggLayingComponent : Component
     [AutoNetworkedField]
     public float eggsFlavorAccum = 0;
 
+    /// <summary>
+    /// The number of eggs produced since last flavor text
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    [AutoNetworkedField]
+    public bool Temporary = false;
+
     public void addEggs(float amt)
     {
         eggs = Math.Clamp(eggs + amt, 0, MaxEggs);

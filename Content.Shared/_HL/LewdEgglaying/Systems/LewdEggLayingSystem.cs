@@ -3,6 +3,7 @@ using Content.Shared.Actions.Events;
 using Content.Shared.DoAfter;
 using Content.Shared.Animals.Components;
 using Content.Shared.Popups;
+using Content.Shared.Verbs;
 using Content.Shared.Storage;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.Audio.Systems;
@@ -13,6 +14,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.Serialization;
+using Content.Shared.IdentityManagement;
 
 namespace Content.Shared.Animals.Systems;
 
@@ -33,34 +35,33 @@ public sealed class LewdEggLayingSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<LewdEggLayingComponent, GetVerbsEvent<InnateVerb>>(AddLayEggInsideVerb);
         SubscribeLocalEvent<LewdEggLayingComponent, ComponentShutdown>(OnCompRemove);
         SubscribeLocalEvent<LewdEggLayingComponent, LewdEggLayingActionEvent>(OnEggLayingAction);
         SubscribeLocalEvent<LewdEggLayingComponent, LewdEggLayingDoAfterEvent>(OnEggLayingDoAfter);
+        SubscribeLocalEvent<LewdEggLayingComponent, LewdEggLayingInsideDoAfterEvent>(OnEggLayingInsideDoAfter);
         SubscribeLocalEvent<LewdEggLayingComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovespeed);
     }
 
-    private void OnCompRemove(EntityUid uid, LewdEggLayingComponent comp, ComponentShutdown args)
+    private void AddLayEggInsideVerb(Entity<LewdEggLayingComponent> user, ref GetVerbsEvent<InnateVerb> args)
     {
-        _actions.RemoveAction(uid, comp.ActionEntity);
-    }
-
-    private void OnRefreshMovespeed(EntityUid uid, LewdEggLayingComponent eggLaying, RefreshMovementSpeedModifiersEvent args)
-    {
-        if (eggLaying.isHeavyOfEggs())
-        {
-            args.ModifySpeed(eggLaying.EggSlowMult, eggLaying.EggSlowMult);
-        }
-    }
-
-    private void OnEggLayingAction(EntityUid uid, LewdEggLayingComponent eggLaying, LewdEggLayingActionEvent args)
-    {
-        if (!eggLaying.hasEggs())
-        {
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-no-eggs"), uid, uid);
+        // Todo figure out how to only make verb appear for player mobs
+        var target = args.Target;
+        if (!args.CanInteract || user.Owner == target)
             return;
-        }
 
-        var doAfter = new DoAfterArgs(EntityManager, uid, eggLaying.EggLayDelay, new LewdEggLayingDoAfterEvent(), uid)
+        InnateVerb verbLayEgg = new()
+        {
+            Act = () => AttemptLayInside(user, target),
+            Text = Loc.GetString($"lay-egg-inside-verb-get-text"),
+            Priority = 1
+        };
+        args.Verbs.Add(verbLayEgg);
+    }
+
+    private void AttemptLayInside(Entity<LewdEggLayingComponent> user, EntityUid target)
+    {
+        var doargs = new DoAfterArgs(EntityManager, user.Owner, user.Comp.EggLayDelay, new LewdEggLayingInsideDoAfterEvent(), user.Owner, target)
         {
             BreakOnMove = true,
             BlockDuplicate = true,
@@ -68,13 +69,46 @@ public sealed class LewdEggLayingSystem : EntitySystem
             CancelDuplicate = true,
         };
 
-        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-user-start"), uid, uid);
+        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-inside-start", ("entity", Identity.Entity(user.Owner, EntityManager)), ("target", Identity.Entity(target, EntityManager))), user, user);
+        _doAfter.TryStartDoAfter(doargs);
+    }
+
+    private void OnCompRemove(EntityUid user, LewdEggLayingComponent comp, ComponentShutdown args)
+    {
+        _actions.RemoveAction(user, comp.ActionEntity);
+    }
+
+    private void OnRefreshMovespeed(EntityUid user, LewdEggLayingComponent eggLaying, RefreshMovementSpeedModifiersEvent args)
+    {
+        if (eggLaying.isHeavyOfEggs())
+        {
+            args.ModifySpeed(eggLaying.EggSlowMult, eggLaying.EggSlowMult);
+        }
+    }
+
+    private void OnEggLayingAction(EntityUid user, LewdEggLayingComponent eggLaying, LewdEggLayingActionEvent args)
+    {
+        if (!eggLaying.hasEggs())
+        {
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-no-eggs"), user, user);
+            return;
+        }
+
+        var doAfter = new DoAfterArgs(EntityManager, user, eggLaying.EggLayDelay, new LewdEggLayingDoAfterEvent(), user)
+        {
+            BreakOnMove = true,
+            BlockDuplicate = true,
+            BreakOnDamage = true,
+            CancelDuplicate = true,
+        };
+
+        _popup.PopupClient(Loc.GetString("action-popup-lay-egg-user-start"), user, user);
         _doAfter.TryStartDoAfter(doAfter);
     }
 
-    public void Inseminate(EntityUid uid, float amount, LewdEggLayingComponent? eggLaying = null)
+    public void Inseminate(EntityUid user, float amount, LewdEggLayingComponent? eggLaying = null)
     {
-        if (!Resolve(uid, ref eggLaying))
+        if (!Resolve(user, ref eggLaying) || eggLaying.Temporary)
             return;
 
         amount *= eggLaying.ProductionMult;
@@ -87,60 +121,126 @@ public sealed class LewdEggLayingSystem : EntitySystem
 
         if(eggLaying.hasEggs() && !hasEggsBefore)
         {
-            _actions.AddAction(uid, ref eggLaying.ActionEntity, eggLaying.Action);
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-firstegg"), uid, uid);
+            _actions.AddAction(user, ref eggLaying.ActionEntity, eggLaying.Action);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-firstegg"), user, user);
         }
         else if(eggLaying.isHeavyOfEggs() && !isHeavyBefore)
         {
-            _movementSpeedModifier.RefreshMovementSpeedModifiers(uid);
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-heavyeggs"), uid, uid);
+            _movementSpeedModifier.RefreshMovementSpeedModifiers(user);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-heavyeggs"), user, user);
         }
         else if(eggLaying.isFullOfEggs() && !isFullBefore)
         {
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-fulleggs"), uid, uid);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-fulleggs"), user, user);
         }
         else if(eggLaying.doFlavor(amount))
         {
-            _popup.PopupClient(Loc.GetString(_random.Pick(eggLaying.FlavorMessages)), uid, uid);
+            _popup.PopupClient(Loc.GetString(_random.Pick(eggLaying.FlavorMessages)), user, user);
         }
 
-        DirtyField(uid, eggLaying, nameof(LewdEggLayingComponent.eggs));
-        DirtyField(uid, eggLaying, nameof(LewdEggLayingComponent.eggsFlavorAccum));
+        DirtyField(user, eggLaying, nameof(LewdEggLayingComponent.eggs));
+        DirtyField(user, eggLaying, nameof(LewdEggLayingComponent.eggsFlavorAccum));
     }
 
-    private void OnEggLayingDoAfter(EntityUid uid, LewdEggLayingComponent eggLaying, LewdEggLayingDoAfterEvent args)
+    private void OnEggLayingInsideDoAfter(EntityUid user, LewdEggLayingComponent myEggs, LewdEggLayingInsideDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || args.Target == null)
+            return;
+
+        if (myEggs.Deleted || !myEggs.hasEggs())
+        {
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-noeggs"), user, user);
+            return;
+        }
+        var target = args.Target.Value;
+
+        _audio.PlayPvs(myEggs.EggLaySound, user);
+        if (!TryComp<LewdEggLayingComponent>(target, out var theirEggs))
+        {
+            theirEggs = (LewdEggLayingComponent)Factory.GetComponent(Factory.GetComponentName<LewdEggLayingComponent>());
+            EntityManager.AddComponent(target, theirEggs);
+            theirEggs.Temporary = true;
+            DirtyField(target, theirEggs, nameof(LewdEggLayingComponent.Temporary));
+        }
+
+        myEggs.addEggs(-1.0f);
+        Inseminate(target, 1.0f/myEggs.ProductionMult, theirEggs);
+
+        bool remove = false;
+        if(myEggs.hasEggs())
+        {
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-inside-give-more", ("entity", Identity.Entity(target, EntityManager))), user, user);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-inside-receive-more", ("entity", Identity.Entity(user, EntityManager))), target, target);
+            args.Repeat = true;
+        }
+        else
+        {
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-inside-give-done", ("entity", Identity.Entity(target, EntityManager))), user, user);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-inside-receive-done", ("entity", Identity.Entity(user, EntityManager))), target, target);
+            _actions.RemoveAction(user, myEggs.ActionEntity);
+
+            if(myEggs.Temporary)
+                remove = true;
+        }
+
+        _movementSpeedModifier.RefreshMovementSpeedModifiers(user);
+
+        if(remove)
+        {
+            EntityManager.RemoveComponent<LewdEggLayingComponent>(user);
+            return;
+        }
+        else
+        {
+            DirtyField(user, myEggs, nameof(LewdEggLayingComponent.eggs));
+        }
+    }
+
+    private void OnEggLayingDoAfter(EntityUid user, LewdEggLayingComponent eggLaying, LewdEggLayingDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled)
             return;
 
         if (eggLaying.Deleted || !eggLaying.hasEggs())
         {
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-noeggs"), uid, uid);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-noeggs"), user, user);
             return;
         }
 
         foreach (var ent in EntitySpawnCollection.GetSpawns(eggLaying.EggSpawn, _random))
         {
-            Spawn(ent, Transform(uid).Coordinates);
+            Spawn(ent, Transform(user).Coordinates);
         }
-        _audio.PlayPvs(eggLaying.EggLaySound, uid);
+        _audio.PlayPvs(eggLaying.EggLaySound, user);
 
         eggLaying.addEggs(-1.0f);
-        _movementSpeedModifier.RefreshMovementSpeedModifiers(uid);
 
+        bool remove = false;
         if(eggLaying.hasEggs())
         {
-            _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-user-more"), uid, uid);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-user-more"), user, user);
             args.Repeat = true;
         }
         else
         {
-            _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-user-done"), uid, uid);
-            _actions.RemoveAction(uid, eggLaying.ActionEntity);
-        }
-        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-others", ("entity", uid)), uid, Filter.PvsExcept(uid), true);
+            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-user-done"), user, user);
+            _actions.RemoveAction(user, eggLaying.ActionEntity);
 
-        DirtyField(uid, eggLaying, nameof(LewdEggLayingComponent.eggs));
+            if(eggLaying.Temporary)
+                remove = true;
+        }
+        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-others", ("entity", user)), user, Filter.PvsExcept(user), true);
+        _movementSpeedModifier.RefreshMovementSpeedModifiers(user);
+
+        if(remove)
+        {
+            EntityManager.RemoveComponent<LewdEggLayingComponent>(user);
+            return;
+        }
+        else
+        {
+            DirtyField(user, eggLaying, nameof(LewdEggLayingComponent.eggs));
+        }
     }
 }
 
@@ -155,4 +255,10 @@ public sealed partial class LewdEggLayingActionEvent : InstantActionEvent { }
 /// </summary>
 [Serializable, NetSerializable]
 public sealed partial class LewdEggLayingDoAfterEvent : SimpleDoAfterEvent { }
+
+/// <summary>
+/// Is relayed at the end of the egglaying doafter.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class LewdEggLayingInsideDoAfterEvent : SimpleDoAfterEvent { }
 
