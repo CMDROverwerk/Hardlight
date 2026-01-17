@@ -4,19 +4,19 @@
   name: civilian chameleon backpack
   description: A civilian variant of the chameleon backpack.
 
-#- type: entity
-#  parent: [ClothingBeltSecurityWebbing, BaseCivilianContraband]
-#  id: ClothingBeltSecurityWebbingChameleon
-#  name: Civilian chameleon Webbing
-#  description: A Civilian variant of the chameleon Webbing.
-#  components:
-#    - type: ChameleonClothing
-#      slot: [belt]
-#      default: ClothingBeltBase
-#    - type: UserInterface
-#      interfaces:
-#        enum.ChameleonUiKey.Key:
-#          type: ChameleonBoundUserInterface
+- type: entity
+  parent: [ClothingBeltSecurityWebbing, BaseCivilianContraband]
+  id: ClothingBeltSecurityWebbingChameleon
+  name: Civilian chameleon Webbing
+  description: A Civilian variant of the chameleon Webbing.
+  components:
+    - type: ChameleonClothing
+      slot: [belt]
+      default: ClothingBeltBase
+    - type: UserInterface
+      interfaces:
+        enum.ChameleonUiKey.Key:
+          type: ChameleonBoundUserInterface
 
 - type: entity
   parent: [ClothingHeadsetChameleon, BaseCivilianContraband]
