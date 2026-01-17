@@ -47,7 +47,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
     {
         // Todo figure out how to only make verb appear for player mobs
         var target = args.Target;
-        if (!args.CanInteract || user.Owner == target || !user.Comp.hasEggs())
+        if (!args.CanInteract || user.Owner == target || !user.Comp.hasEggs())// || !TryComp(target, out ActorComponent? actor))
             return;
 
         InnateVerb verbLayEgg = new()
@@ -69,7 +69,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
             CancelDuplicate = true,
         };
 
-        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-inside-start", ("entity", Identity.Entity(user.Owner, EntityManager)), ("target", Identity.Entity(target, EntityManager))), user, user);
+        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-inside-start", ("entity", Identity.Entity(user.Owner, EntityManager)), ("target", Identity.Entity(target, EntityManager))), user);
         _doAfter.TryStartDoAfter(doargs);
     }
 
@@ -122,20 +122,20 @@ public sealed class LewdEggLayingSystem : EntitySystem
         if(eggLaying.hasEggs() && !hasEggsBefore)
         {
             _actions.AddAction(user, ref eggLaying.ActionEntity, eggLaying.Action);
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-firstegg"), user, user);
+            _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-firstegg"), user, user);
         }
         else if(eggLaying.isHeavyOfEggs() && !isHeavyBefore)
         {
             _movementSpeedModifier.RefreshMovementSpeedModifiers(user);
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-heavyeggs"), user, user);
+            _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-heavyeggs"), user, user);
         }
         else if(eggLaying.isFullOfEggs() && !isFullBefore)
         {
-            _popup.PopupClient(Loc.GetString("action-popup-lay-egg-fulleggs"), user, user);
+            _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-fulleggs"), user, user);
         }
-        else if(eggLaying.doFlavor(amount))
+        else if(eggLaying.doFlavor())
         {
-            _popup.PopupClient(Loc.GetString(_random.Pick(eggLaying.FlavorMessages)), user, user);
+            _popup.PopupEntity(Loc.GetString(_random.Pick(eggLaying.FlavorMessages)), user, user);
         }
 
         DirtyField(user, eggLaying, nameof(LewdEggLayingComponent.eggs));
@@ -144,8 +144,10 @@ public sealed class LewdEggLayingSystem : EntitySystem
 
     private void OnEggLayingInsideDoAfter(EntityUid user, LewdEggLayingComponent myEggs, LewdEggLayingInsideDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || args.Target == null)
+        if (args.Cancelled || args.Handled || args.Target == null || !_timing.IsFirstTimePredicted)
             return;
+            
+        args.Handled = true;
 
         if (myEggs.Deleted || !myEggs.hasEggs())
         {
@@ -155,6 +157,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
         var target = args.Target.Value;
 
         _audio.PlayPvs(myEggs.EggLaySound, user);
+
         if (!TryComp<LewdEggLayingComponent>(target, out var theirEggs))
         {
             theirEggs = (LewdEggLayingComponent)Factory.GetComponent(Factory.GetComponentName<LewdEggLayingComponent>());
@@ -188,7 +191,6 @@ public sealed class LewdEggLayingSystem : EntitySystem
         if(remove)
         {
             EntityManager.RemoveComponent<LewdEggLayingComponent>(user);
-            return;
         }
         else
         {
@@ -200,6 +202,8 @@ public sealed class LewdEggLayingSystem : EntitySystem
     {
         if (args.Cancelled || args.Handled)
             return;
+            
+        args.Handled = true;
 
         if (eggLaying.Deleted || !eggLaying.hasEggs())
         {
@@ -211,6 +215,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
         {
             Spawn(ent, Transform(user).Coordinates);
         }
+
         _audio.PlayPvs(eggLaying.EggLaySound, user);
 
         eggLaying.addEggs(-1.0f);
@@ -235,7 +240,6 @@ public sealed class LewdEggLayingSystem : EntitySystem
         if(remove)
         {
             EntityManager.RemoveComponent<LewdEggLayingComponent>(user);
-            return;
         }
         else
         {
