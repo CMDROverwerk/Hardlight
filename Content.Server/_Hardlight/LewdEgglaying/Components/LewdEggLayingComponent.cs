@@ -3,22 +3,22 @@ using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
-namespace Content.Shared.Animals.Components;
+namespace Content.Server.Animals.Components;
 
 /// <summary>
 ///     This component handles egg laying for the Egg layer trait
 /// </summary>
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent]
 public sealed partial class LewdEggLayingComponent : Component
 {
     /// <summary>
     /// The entity needed to actually preform sericulture. This will be granted (and removed) depending on if eggs are layable
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntProtoId ActionPrototype = "ActionLewdLayEgg";
 
-    [DataField, AutoNetworkedField]
+    [DataField, ViewVariables(VVAccess.ReadOnly)]
     public EntityUid? Action;
 
     /// <summary>
