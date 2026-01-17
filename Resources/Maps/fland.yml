@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 12/29/2025 21:33:47
-  entityCount: 35987
+  time: 01/16/2026 20:33:24
+  entityCount: 35992
 maps:
 - 1
 grids:
@@ -19570,7 +19570,7 @@ entities:
       pos: -15.5,-4.5
       parent: 13329
     - type: Door
-      secondsUntilStateChange: -13489.637
+      secondsUntilStateChange: -13526.166
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -97590,6 +97590,21 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 59.5,44.5
       parent: 13329
+- proto: ComputerMarketConsoleNFHigh
+  entities:
+  - uid: 4745
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 9.5,-11.5
+      parent: 13329
+- proto: ComputerMarketConsoleNFLow
+  entities:
+  - uid: 4746
+    components:
+    - type: Transform
+      pos: 14.5,-22.5
+      parent: 13329
 - proto: ComputerMassMedia
   entities:
   - uid: 303
@@ -98452,11 +98467,6 @@ entities:
     - type: Transform
       pos: -0.5,-10.5
       parent: 13329
-  - uid: 11779
-    components:
-    - type: Transform
-      pos: 9.5,-10.5
-      parent: 13329
   - uid: 12175
     components:
     - type: Transform
@@ -99046,6 +99056,28 @@ entities:
     components:
     - type: Transform
       pos: -19.5,7.5
+      parent: 13329
+- proto: CrateMachine
+  entities:
+  - uid: 4744
+    components:
+    - type: Transform
+      pos: 9.5,-10.5
+      parent: 13329
+  - uid: 4747
+    components:
+    - type: Transform
+      pos: 14.5,-21.5
+      parent: 13329
+  - uid: 4887
+    components:
+    - type: Transform
+      pos: 13.5,-21.5
+      parent: 13329
+  - uid: 4888
+    components:
+    - type: Transform
+      pos: 13.5,-22.5
       parent: 13329
 - proto: CrateMaterialSteel
   entities:
