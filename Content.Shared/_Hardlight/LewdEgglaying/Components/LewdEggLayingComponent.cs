@@ -1,11 +1,7 @@
-using Content.Shared.Animals.Systems;
 using Content.Shared.Storage;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Generic;
 
 namespace Content.Shared.Animals.Components;
 
@@ -13,18 +9,17 @@ namespace Content.Shared.Animals.Components;
 ///     This component handles egg laying for the Egg layer trait
 /// </summary>
 
-[RegisterComponent, NetworkedComponent, Access(typeof(LewdEggLayingSystem)), AutoGenerateComponentState(fieldDeltas: true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class LewdEggLayingComponent : Component
 {
     /// <summary>
     /// The entity needed to actually preform sericulture. This will be granted (and removed) depending on if eggs are layable
     /// </summary>
-    [DataField]
-    public EntProtoId Action = "ActionLewdLayEgg";
+    [DataField, AutoNetworkedField]
+    public EntProtoId ActionPrototype = "ActionLewdLayEgg";
 
-    [DataField]
-    [AutoNetworkedField]
-    public EntityUid? ActionEntity;
+    [DataField, AutoNetworkedField]
+    public EntityUid? Action;
 
     /// <summary>
     ///     Messages while producing eggs
@@ -78,7 +73,7 @@ public sealed partial class LewdEggLayingComponent : Component
     ///     How much the user is slowed by eggs
     /// </summary>
     [DataField]
-    public float EggSlowMult = 0.8f;
+    public float EggSlowMult = 0.5f;
 
     /// <summary>
     ///     How long it takes for the egg to come out
@@ -90,19 +85,16 @@ public sealed partial class LewdEggLayingComponent : Component
     /// The number of eggs in your belly
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [AutoNetworkedField]
     public float eggs = 0;
 
     /// <summary>
     /// The number of eggs produced since last flavor text
     /// </summary>
-    [AutoNetworkedField]
     public float eggsFlavorAccum = 0;
 
     /// <summary>
     /// The number of eggs produced since last flavor text
     /// </summary>
-    [AutoNetworkedField]
     public bool Temporary = false;
 
     public void addEggs(float amt)

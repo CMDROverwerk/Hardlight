@@ -5,12 +5,12 @@
   category: Physical
   components:
     - type: LewdEggLaying
-      action: ActionLewdLayEgg
+      actionPrototype: ActionLewdLayEgg
       eggSpawn:
       - id: FoodEggLaid
       productionMult: 0.1
       flavorFreq: 6
       maxEggs: 24
       eggSlowThreshold: 10
-      eggSlowMult: 0.8
+      eggSlowMult: 0.5
       eggLayDelay: 5

@@ -1,7 +1,7 @@
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects;
 using Content.Shared.Animals.Components;
-using Content.Shared.Animals.Systems;
+using Content.Server.Animals.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.EntityEffects.Effects
