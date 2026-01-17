@@ -47,7 +47,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
     {
         // Todo figure out how to only make verb appear for player mobs
         var target = args.Target;
-        if (!args.CanInteract || user.Owner == target)
+        if (!args.CanInteract || user.Owner == target || !user.Comp.hasEggs())
             return;
 
         InnateVerb verbLayEgg = new()

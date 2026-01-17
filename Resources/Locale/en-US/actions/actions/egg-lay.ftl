@@ -19,3 +19,5 @@ action-popup-lay-egg-inside-give-more = You feel an egg pop into {$entity}, sque
 action-popup-lay-egg-inside-receive-more = {$entity}'s wet oviduct pushes warm slimy bulges into you.
 action-popup-lay-egg-inside-give-done = Pressing your egg laying hole tightly against {$entity}, the last egg forces its way inside them!
 action-popup-lay-egg-inside-receive-done = You feel full as {$entity}'s last egg stretches into your orifice.
+
+lay-egg-inside-verb-get-text = Lay egg inside
