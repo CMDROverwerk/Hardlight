@@ -12,13 +12,10 @@ namespace Content.Server.Animals.Components;
 [RegisterComponent]
 public sealed partial class LewdEggLayingComponent : Component
 {
-    /// <summary>
-    /// The entity needed to actually preform sericulture. This will be granted (and removed) depending on if eggs are layable
-    /// </summary>
     [DataField]
     public EntProtoId ActionPrototype = "ActionLewdLayEgg";
 
-    [DataField, ViewVariables(VVAccess.ReadOnly)]
+    [DataField]
     public EntityUid? Action;
 
     /// <summary>

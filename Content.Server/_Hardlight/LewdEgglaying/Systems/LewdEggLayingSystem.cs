@@ -46,7 +46,6 @@ public sealed class LewdEggLayingSystem : EntitySystem
     private void OnHostInit(EntityUid user, LewdEggLayingComponent eggLaying, ComponentInit args)
     {
         _actions.AddAction(user, ref eggLaying.Action, eggLaying.ActionPrototype);
-        _actions.SetEnabled(eggLaying.Action, false);
     }
 
     private void OnHostShutdown(EntityUid user, LewdEggLayingComponent eggLaying, ComponentShutdown args)
@@ -232,5 +231,3 @@ public sealed class LewdEggLayingSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-others", ("entity", user)), user, Filter.PvsExcept(user), true);
     }
 }
-
-public sealed partial class LewdEggLayingActionEvent : InstantActionEvent { }

@@ -5,7 +5,6 @@
   category: Physical
   components:
     - type: LewdEggLaying
-      actionPrototype: ActionLewdLayEgg
       eggSpawn:
       - id: FoodEggLaid
       productionMult: 0.1
