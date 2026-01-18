@@ -7,7 +7,7 @@
     - type: LewdEggLaying
       eggSpawn:
       - id: FoodEggLaid
-      productionMult: 0.1
+      productionMult: 0.2
       flavorFreq: 6
       maxEggs: 24
       eggSlowThreshold: 10

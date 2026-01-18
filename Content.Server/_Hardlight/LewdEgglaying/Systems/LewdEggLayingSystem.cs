@@ -34,18 +34,12 @@ public sealed class LewdEggLayingSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<LewdEggLayingComponent, ComponentInit>(OnHostInit);
         SubscribeLocalEvent<LewdEggLayingComponent, ComponentShutdown>(OnHostShutdown);
         SubscribeLocalEvent<LewdEggLayingComponent, GetVerbsEvent<InnateVerb>>(AddLayEggInsideVerb);
         SubscribeLocalEvent<LewdEggLayingComponent, LewdEggLayingActionEvent>(OnEggLayingAction);
         SubscribeLocalEvent<LewdEggLayingComponent, LewdEggLayingDoAfterEvent>(OnEggLayingDoAfter);
         SubscribeLocalEvent<LewdEggLayingComponent, LewdEggLayingInsideDoAfterEvent>(OnEggLayingInsideDoAfter);
         SubscribeLocalEvent<LewdEggLayingComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovespeed);
-    }
-    
-    private void OnHostInit(EntityUid user, LewdEggLayingComponent eggLaying, ComponentInit args)
-    {
-        _actions.AddAction(user, ref eggLaying.Action, eggLaying.ActionPrototype);
     }
 
     private void OnHostShutdown(EntityUid user, LewdEggLayingComponent eggLaying, ComponentShutdown args)
@@ -127,7 +121,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
         if(eggLaying.hasEggs() && !hasEggsBefore)
         {
             _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-firstegg"), user, user);
-            _actions.SetEnabled(eggLaying.Action, true);
+            _actions.AddAction(user, ref eggLaying.Action, eggLaying.ActionPrototype);
         }
         else if(eggLaying.isHeavyOfEggs() && !isHeavyBefore)
         {
@@ -165,7 +159,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
             theirEggs = (LewdEggLayingComponent)Factory.GetComponent(Factory.GetComponentName<LewdEggLayingComponent>());
             EntityManager.AddComponent(target, theirEggs);
             theirEggs.Temporary = true;
-            _actions.SetEnabled(theirEggs.Action, true);
+            _actions.AddAction(target, ref theirEggs.Action, theirEggs.ActionPrototype);
         }
 
         myEggs.addEggs(-1.0f);
@@ -187,7 +181,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
             if(myEggs.Temporary)
                 EntityManager.RemoveComponent<LewdEggLayingComponent>(user);
             else
-                _actions.SetEnabled(myEggs.Action, false);
+                _actions.RemoveAction(user, myEggs.Action);
         }
     }
 
@@ -226,7 +220,7 @@ public sealed class LewdEggLayingSystem : EntitySystem
             if(eggLaying.Temporary)
                 EntityManager.RemoveComponent<LewdEggLayingComponent>(user);
             else
-                _actions.SetEnabled(eggLaying.Action, false);
+                _actions.RemoveAction(user, eggLaying.Action);
         }
         _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-others", ("entity", user)), user, Filter.PvsExcept(user), true);
     }

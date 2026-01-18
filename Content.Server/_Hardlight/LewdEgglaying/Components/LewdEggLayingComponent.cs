@@ -46,7 +46,7 @@ public sealed partial class LewdEggLayingComponent : Component
     ///     How many eggs produced per unit of cum
     /// </summary>
     [DataField]
-    public float ProductionMult = 0.1f;
+    public float ProductionMult = 0.2f;
 
     /// <summary>
     ///     How many eggs between each flavor text

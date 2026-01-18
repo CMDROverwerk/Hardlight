@@ -30,7 +30,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
-    enabled: False
     icon: { sprite: Objects/Consumable/Food/egg.rsi, state: icon }
     useDelay: 5
     event: !type:LewdEggLayingActionEvent
