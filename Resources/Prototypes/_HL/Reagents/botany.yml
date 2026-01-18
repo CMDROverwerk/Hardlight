@@ -4,7 +4,7 @@
   group: Medicine
   desc: reagent-desc-alphoranthine
   physicalDesc: reagent-physical-desc-soapy
-  flavor: flavor-old-socks
+  flavor: old-socks
   color: "#b3ffb3"
   plantMetabolism:
     - !type:PlantPhalanximine
@@ -26,7 +26,7 @@
   group: Toxins
   desc: reagent-desc-havokanthine
   physicalDesc: reagent-physical-desc-crystalline
-  flavor: flavor-liquid-suffering
+  flavor: liquid-suffering
   color: "#ffff00"
   plantMetabolism:
   - !type:PlantAdjustMutationLevel
