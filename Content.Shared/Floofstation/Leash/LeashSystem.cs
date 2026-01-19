@@ -38,7 +38,7 @@ public sealed class LeashSystem : EntitySystem
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
 
     public static VerbCategory LeashLengthConfigurationCategory =
-        new("verb-categories-leash-config", "/Textures/Interface/VerbIcons/resize.svg.192dpi.png");
+        new("verb-categories-leash-config", "/Textures/Interface/VerbIcons/Spare/resize.svg.192dpi.png");
 
     #region Lifecycle
 
@@ -337,7 +337,7 @@ public sealed class LeashSystem : EntitySystem
         if (ent.Comp.Kind.HasFlag(LeashAnchorComponent.AnchorKind.Clothing)
             && TryComp<ClothingComponent>(ent, out var clothing)
             && clothing.InSlot != null
-            && _container.TryGetContainingContainer(ent, out var container))
+            && _container.TryGetContainingContainer((ent.Owner, (TransformComponent?) null, (MetaDataComponent?) null), out var container))
         {
             leashTarget = container.Owner;
             return true;
