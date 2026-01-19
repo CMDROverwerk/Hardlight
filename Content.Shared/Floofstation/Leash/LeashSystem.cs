@@ -519,7 +519,7 @@ public sealed class LeashSystem : EntitySystem
         var jointId = leashed.Comp.JointId;
         RemCompDeferred<LeashedComponent>(leashed); // Has to be deferred else the client explodes for some reason
 
-        if (_container.TryGetContainer(leashed, LeashedComponent.VisualsContainerName, out var visualsContainer))
+        if (_container.TryGetContainer(leashed, LeashedComponent.VisualsContainerName, out var visualsContainer) && !TerminatingOrDeleted(visualsContainer.Owner))
             _container.CleanContainer(visualsContainer);
 
         if (Resolve(leash, ref leash.Comp, false))
