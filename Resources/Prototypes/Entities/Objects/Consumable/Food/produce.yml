@@ -2576,7 +2576,6 @@
   - type: FlavorProfile
     flavors:
       - cotton
-  - type: Food
   - type: SolutionContainerManager
     solutions:
       food:
@@ -2605,7 +2604,6 @@
   - type: FlavorProfile
     flavors:
       - pyrotton
-  - type: Food
   - type: SolutionContainerManager
     solutions:
       food:
