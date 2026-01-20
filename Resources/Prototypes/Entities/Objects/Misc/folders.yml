@@ -75,7 +75,7 @@
       - id: Paper
         prob: 0.2
   - type: ExplosionResistance #HL
-    damageCoefficient: 0.1 #HL
+    damageCoefficient: 0.0 #HL
 
 - type: entity
   id: BoxFolderRed
