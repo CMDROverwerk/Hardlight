@@ -2577,7 +2577,6 @@
     flavors:
       - cotton
   - type: Food
-    requiresSpecialDigestion: true
   - type: SolutionContainerManager
     solutions:
       food:
@@ -2607,7 +2606,6 @@
     flavors:
       - pyrotton
   - type: Food
-    requiresSpecialDigestion: true
   - type: SolutionContainerManager
     solutions:
       food:
