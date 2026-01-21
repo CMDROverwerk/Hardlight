@@ -27,6 +27,8 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
   - type: Tag
     tags:
     - Cartridge
