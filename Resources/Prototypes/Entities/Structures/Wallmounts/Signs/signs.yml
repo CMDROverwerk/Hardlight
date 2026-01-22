@@ -4,7 +4,7 @@
   name: monkey painting
   description: Return to monky.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: PaintingMonkey
   - type: Sprite
@@ -16,7 +16,7 @@
   id: BaseSignDirectional
   abstract: true
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: BaseSignDirectional
   - type: Sprite
@@ -28,7 +28,7 @@
   name: atmos sign
   description: A direction sign, pointing out which way the Atmospherics department is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalAtmos
   - type: Sprite
@@ -40,7 +40,7 @@
   name: bar sign
   description: A direction sign, pointing out which way the bar is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalBar
   - type: Sprite
@@ -52,7 +52,7 @@
   name: bridge sign
   description: A direction sign, pointing out which way the Bridge is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalBridge
   - type: Sprite
@@ -64,7 +64,7 @@
   name: brig sign
   description: A direction sign, pointing out which way the Brig is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalBrig
   - type: Sprite
@@ -76,7 +76,7 @@
   name: chapel sign
   description: A direction sign, pointing out which way the Chapel is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalChapel
   - type: Sprite
@@ -88,7 +88,7 @@
   name: chemistry sign
   description: A direction sign, pointing out which way the chemistry lab is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalChemistry
   - type: Sprite
@@ -100,7 +100,7 @@
   name: cryo sign
   description: A direction sign, pointing out the way to cryogenics.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalCryo
   - type: Sprite
@@ -112,7 +112,7 @@
   name: dorms sign
   description: A direction sign, pointing out which way the Dorms are.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalDorms
   - type: Sprite
@@ -124,7 +124,7 @@
   name: engineering sign
   description: A direction sign, pointing out which way the Engineering department is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalEng
   - type: Sprite
@@ -136,7 +136,7 @@
   name: evac sign
   description: A direction sign, pointing out which way evac is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalEvac
   - type: Sprite
@@ -148,7 +148,7 @@
   name: exam sign
   description: A direction sign, pointing out which way the examination room(s) are.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalExam
   - type: Sprite
@@ -160,7 +160,7 @@
   name: food sign
   description: A direction sign, pointing out which way the kitchen is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalFood
   - type: Sprite
@@ -172,7 +172,7 @@
   name: gravity sign
   description: A direction sign, pointing out which way the gravity generator is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalGravity
   - type: Sprite
@@ -184,7 +184,7 @@
   name: hop sign
   description: A direction sign, pointing out which way the head of personnel's office is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalHop
   - type: Sprite
@@ -196,7 +196,7 @@
   name: hydro sign
   description: A direction sign, pointing out which way hydroponics is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalHydro
   - type: Sprite
@@ -208,7 +208,7 @@
   name: icu sign
   description: A direction sign, pointing out which way the ICU is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalIcu
   - type: Sprite
@@ -220,7 +220,7 @@
   name: janitor sign
   description: A direction sign, pointing out which way the janitor's closet is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalJanitor
   - type: Sprite
@@ -232,7 +232,7 @@
   name: library sign
   description: A direction sign, pointing out which way the library is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalLibrary
   - type: Sprite
@@ -244,7 +244,7 @@
   name: medical sign
   description: A direction sign, pointing out which way the Medical department is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalMed
   - type: Sprite
@@ -256,7 +256,7 @@
   name: salvage sign
   description: A direction sign, pointing out which way the Salvage department is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalSalvage
   - type: Sprite
@@ -268,7 +268,7 @@
   name: science sign
   description: A direction sign, pointing out which way the Science department is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalSci
   - type: Sprite
@@ -280,7 +280,7 @@
   name: sec sign
   description: A direction sign, pointing out which way Security is.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalSec
   - type: Sprite
@@ -292,7 +292,7 @@
   name: solars sign
   description: A direction sign, pointing out which way solars are.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalSolar
   - type: Sprite
@@ -304,7 +304,7 @@
   name: supply sign
   description: A direction sign, pointing to some supplies.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalSupply
   - type: Sprite
@@ -316,7 +316,7 @@
   name: washroom sign
   description: A direction sign, pointing to the way to a washroom.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalWash
   - type: Sprite
@@ -328,7 +328,7 @@
   name: escape pods sign
   description: A direction sign, pointing out the way to an escape pod dock.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDirectionalEscapePod
   - type: Sprite
@@ -342,7 +342,7 @@
   name: ai sign
   description: A sign, indicating an AI is present.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignAi
   - type: Sprite
@@ -354,7 +354,7 @@
   name: ai upload sign
   description: A sign, indicating an AI is present.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignAiUpload
   - type: Sprite
@@ -366,7 +366,7 @@
   name: arcade sign
   description: A sign indicating the arcade.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignArcade
   - type: Sprite
@@ -378,7 +378,7 @@
   name: armory sign
   description: A sign indicating the armory.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignArmory
   - type: Sprite
@@ -390,7 +390,7 @@
   name: tool storage sign
   description: A sign indicating the tool storage room.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignToolStorage
   - type: Sprite
@@ -402,7 +402,7 @@
   name: xenoarcheology lab sign
   description: A sign indicating the xenoarchaeology lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignAnomaly
   - type: Sprite
@@ -414,7 +414,7 @@
   name: anomaly lab sign
   description: A sign indicating the anomalous research lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignAnomaly2
   - type: Sprite
@@ -426,7 +426,7 @@
   name: atmos sign
   description: A sign indicating the atmospherics area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignAtmos
   - type: Sprite
@@ -438,7 +438,7 @@
   name: bar sign
   description: A sign indicating the bar.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBar
   - type: Sprite
@@ -450,7 +450,7 @@
   name: bathroom sign
   description: A sign indicating the bathroom.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBath
   - type: Sprite
@@ -462,7 +462,7 @@
   name: kitchen sign
   description: The heart of the home. And disease.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignKitchen
   - type: Sprite
@@ -474,7 +474,7 @@
   name: theater sign
   description: Would it even be Space Station without drama?
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignTheater
   - type: Sprite
@@ -494,7 +494,7 @@
   name: barbershop sign
   description: A sign indicating the barbershop.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBarbershop
   - type: Sprite
@@ -506,7 +506,7 @@
   name: bio sign
   description: A sign indicating the biology lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBio
   - type: Sprite
@@ -518,7 +518,7 @@
   name: biohazard sign
   description: A sign indicating a biohazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBiohazard
   - type: Sprite
@@ -530,7 +530,7 @@
   name: bridge sign
   description: A sign indicating the bridge.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBridge
   - type: Sprite
@@ -542,7 +542,7 @@
   name: canisters sign
   description: A sign warning the viewer about pressurised canisters.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCanisters
   - type: Sprite
@@ -554,7 +554,7 @@
   name: cargo sign
   description: A sign indicating the cargo area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCargo
   - type: Sprite
@@ -566,7 +566,7 @@
   name: cargo dock sign
   description: A sign indicating a cargo dock.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCargoDock
   - type: Sprite
@@ -578,7 +578,7 @@
   name: chapel sign
   description: A sign indicating the chapel.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignChapel
   - type: Sprite
@@ -590,7 +590,7 @@
   name: chemistry sign
   description: A sign indicating the chemistry lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignChem
   - type: Sprite
@@ -602,7 +602,7 @@
   name: cloning sign
   description: A sign indicating the cloning lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCloning
   - type: Sprite
@@ -614,7 +614,7 @@
   name: conference room sign
   description: Where work happens.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignConference
   - type: Sprite
@@ -626,7 +626,7 @@
   name: cryosleep sign
   description: Just like that? You're gonna chicken out?
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCryo
   - type: Sprite
@@ -639,7 +639,7 @@
   name: disposal sign
   description: A sign indicating a disposal area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDisposalSpace
   - type: Sprite
@@ -651,7 +651,7 @@
   name: doors sign
   description: A sign indicating doors.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDoors
   - type: Sprite
@@ -663,7 +663,7 @@
   name: restroom sign
   description: A sign indicating where you go to... What do you do here again?
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRestroom
   - type: Sprite
@@ -675,7 +675,7 @@
   name: materials sign
   description: An omen to the juicy vault of steel, glass, and plastic that lays before you.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMaterials
   - type: Sprite
@@ -687,7 +687,7 @@
   name: power sign
   description: Where the powa happens.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignEngine
   - type: Sprite
@@ -699,7 +699,7 @@
   name: engineering sign
   description: A sign indicating the engineering area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignEngineering
   - type: Sprite
@@ -711,7 +711,7 @@
   name: escape pods sign
   description: A sign indicating the escape pods.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignEscapePods
   - type: Sprite
@@ -723,7 +723,7 @@
   name: EVA sign
   description: A sign indicating an EVA area. EVA equipment may be required beyond this point.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignEVA
   - type: Sprite
@@ -735,7 +735,7 @@
   name: electrical sign
   description: A sign indicating an electrical hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignElectrical
   - type: Sprite
@@ -747,7 +747,7 @@
   name: examination room sign
   description: A sign indicating a medical examination room.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignExamroom
   - type: Sprite
@@ -759,7 +759,7 @@
   name: fire sign
   description: A sign indicating a fire hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignFire
   - type: Sprite
@@ -771,7 +771,7 @@
   name: gravity sign
   description: A sign indicating the gravity generator.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignGravity
   - type: Sprite
@@ -783,7 +783,7 @@
   name: head sign
   description: An official sign indicating the dwellings of a Nanotrasen-certified head of department.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignHead
   - type: Sprite
@@ -795,7 +795,7 @@
   name: hydro sign
   description: A sign indicating a hydroponics area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignHydro1
   - type: Sprite
@@ -807,7 +807,7 @@
   name: interrogation sign
   description: A sign indicating an interrogation room.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignInterrogation
   - type: Sprite
@@ -819,7 +819,7 @@
   name: janitor sign
   description: A sign labelling an area where the janitor works.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignJanitor
   - type: Sprite
@@ -831,7 +831,7 @@
   name: laundromat sign
   description: A sign indicating the laundromat.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignLaundromat
   - type: Sprite
@@ -843,7 +843,7 @@
   name: law sign
   description: A sign indicating the presence of the (typically absent) rule of law.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignLawyer
   - type: Sprite
@@ -855,7 +855,7 @@
   name: library sign
   description: A sign indicating the library.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignLibrary
   - type: Sprite
@@ -867,7 +867,7 @@
   name: mail sign
   description: A sign indicating mail.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMail
   - type: Sprite
@@ -879,7 +879,7 @@
   name: medbay sign
   description: A sign indicating the medical bay.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMedical
   - type: Sprite
@@ -891,7 +891,7 @@
   name: morgue sign
   description: A sign indicating the morgue.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMorgue
   - type: Sprite
@@ -903,7 +903,7 @@
   name: news sign
   description: A sign indicating where the Reporter works.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNews
   - type: Sprite
@@ -915,7 +915,7 @@
   name: no smoking sign
   description: A sign indicating that smoking is not allowed in the vicinity.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNosmoking
   - type: Sprite
@@ -927,7 +927,7 @@
   name: genpop sign
   description: A sign indicating the genpop prison.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignGenpop
   - type: Sprite
@@ -939,7 +939,7 @@
   name: prison sign
   description: A sign indicating the prison.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignPrison
   - type: Sprite
@@ -951,7 +951,7 @@
   name: psychology sign
   description: A sign labelling an area where the Psychologist works.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignPsychology
   - type: Sprite
@@ -963,7 +963,7 @@
   name: reception sign
   description: A sign indicating the reception.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignReception
   - type: Sprite
@@ -975,7 +975,7 @@
   name: research and development sign
   description: A sign indicating the research and development lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRND
   - type: Sprite
@@ -987,7 +987,7 @@
   name: robo sign
   description: A sign indicating the robotics lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRobo
   - type: Sprite
@@ -999,7 +999,7 @@
   name: salvage sign
   description: A sign indicating the salvage area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSalvage
   - type: Sprite
@@ -1011,7 +1011,7 @@
   name: science sign
   description: A sign indicating the science area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignScience
   - type: Sprite
@@ -1023,7 +1023,7 @@
   name: server sign
   description: Ever heard of Big Data? This is it, chump. The biggest.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignServer
   - type: Sprite
@@ -1035,7 +1035,7 @@
   name: canisters sign
   description: A sign indicating the auspicious presence of gas canisters.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCans
   - type: Sprite
@@ -1046,7 +1046,7 @@
   id: SignCansScience
   suffix: science
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCansScience
   - type: Sprite
@@ -1058,7 +1058,7 @@
   name: evac sign
   description: A sign indicating the where the evac shuttle will (likely) arrive.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignShipDock
   - type: Sprite
@@ -1070,7 +1070,7 @@
   name: space sign
   description: A sign warning that the area ahead is nothing but cold, empty space.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSpace
   - type: Sprite
@@ -1082,7 +1082,7 @@
   name: surgery sign
   description: A sign indicating the operating theater.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSurgery
   - type: Sprite
@@ -1094,7 +1094,7 @@
   name: telecomms sign
   description: A sign indicating the telecommunications room.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignTelecomms
   - type: Sprite
@@ -1106,7 +1106,7 @@
   name: toxins sign
   description: A sign indicating the toxin lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignToxins
   - type: Sprite
@@ -1118,7 +1118,7 @@
   name: vault sign
   description: A sign indicating the vault. Who knows what secrets lie inside?
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignVault
   - type: Sprite
@@ -1130,7 +1130,7 @@
   name: virology sign
   description: A sign indicating the virology lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignVirology
   - type: Sprite
@@ -1142,7 +1142,7 @@
   name: corrosives warning sign
   description: A sign indicating a corrosive materials hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCorrosives
   - type: Sprite
@@ -1154,7 +1154,7 @@
   name: cryogenics warning sign
   description: A sign indicating a cryogenic materials hazard. Bring a jacket!
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCryogenics
   - type: Sprite
@@ -1166,7 +1166,7 @@
   name: danger warning sign
   description: A sign warning against some danger.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDanger
   - type: Sprite
@@ -1178,7 +1178,7 @@
   name: explosives warning sign
   description: A sign indicating an explosive materials hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignExplosives
   - type: Sprite
@@ -1190,7 +1190,7 @@
   name: flammable warning sign
   description: A sign indicating a flammable materials hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignFlammable
   - type: Sprite
@@ -1202,7 +1202,7 @@
   name: laser warning sign
   description: A sign indicating a laser hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignLaser
   - type: Sprite
@@ -1214,7 +1214,7 @@
   name: magnetics warning sign
   description: A sign indicating a magnetic materials hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMagnetics
   - type: Sprite
@@ -1226,7 +1226,7 @@
   name: memetic warning sign
   description: A sign indicating a memetic hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMemetic
   - type: Sprite
@@ -1238,7 +1238,7 @@
   name: secure sign
   description: A sign indicating that the area ahead is a secure area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecure
   - type: Sprite
@@ -1250,7 +1250,7 @@
   name: secure area sign
   description: A sign indicating that the area ahead is a secure area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecurearea
   - type: Sprite
@@ -1263,7 +1263,7 @@
   name: shock sign
   description: A sign indicating an electrical hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignShock
   - type: Sprite
@@ -1275,7 +1275,7 @@
   name: optical warning sign
   description: A sign indicating an optical radiation hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignOptical
   - type: Sprite
@@ -1287,7 +1287,7 @@
   name: oxidants warning sign
   description: A sign indicating an oxidizing agent hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignOxidants
   - type: Sprite
@@ -1299,7 +1299,7 @@
   name: radiation warning sign
   description: A sign indicating an ionizing radiation hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRadiation
   - type: Sprite
@@ -1311,7 +1311,7 @@
   name: xenobio sign
   description: A sign indicating the xenobiology lab.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignXenobio
   - type: Sprite
@@ -1323,7 +1323,7 @@
   name: zombie lab sign
   description: The final remains of a shut-down Nanotrasen research project that aimed to harness the powers of Romerol. I wonder how that went...
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignZomlab
   - type: Sprite
@@ -1335,7 +1335,7 @@
   name: red secure sign
   description: A sign indicating that the area ahead is a secure area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecureMedRed
   - type: Sprite
@@ -1347,7 +1347,7 @@
   name: small secure sign
   description: A sign indicating that the area ahead is a secure area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecureSmall
   - type: Sprite
@@ -1359,7 +1359,7 @@
   name: small red secure sign
   description: A sign indicating that the area ahead is a secure area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecureSmallRed
   - type: Sprite
@@ -1371,7 +1371,7 @@
   name: blank sign
   description: A blank sign.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBlankMed
   - type: Sprite
@@ -1383,7 +1383,7 @@
   name: magnetics sign
   description: A sign indicating the use of magnets.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignMagneticsMed
   - type: Sprite
@@ -1395,7 +1395,7 @@
   name: danger sign
   description: A sign warning against some form of danger.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignDangerMed
   - type: Sprite
@@ -1407,7 +1407,7 @@
   name: explosives sign
   description: A sign indicating explosive materials.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: ExplosivesSignMed
   - type: Sprite
@@ -1419,7 +1419,7 @@
   name: cryogenics sign
   description: A sign indicating cryogenic materials.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignCryogenicsMed
   - type: Sprite
@@ -1431,7 +1431,7 @@
   name: electrical sign
   description: A sign indicating an electrical hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignElectricalMed
   - type: Sprite
@@ -1443,7 +1443,7 @@
   name: biohazard sign
   description: A sign indicating a biohazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignBiohazardMed
   - type: Sprite
@@ -1455,7 +1455,7 @@
   name: radiation sign
   description: A sign indicating an ionizing radiation hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRadiationMed
   - type: Sprite
@@ -1467,7 +1467,7 @@
   name: flammable sign #when flammable component is done, this sign needs it
   description: A sign indicating flammable materials.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignFlammableMed
   - type: Sprite
@@ -1479,7 +1479,7 @@
   name: laser sign
   description: A sign indicating a laser hazard.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignLaserMed
   - type: Sprite
@@ -1491,7 +1491,7 @@
   name: secure sign
   description: A sign indicating that the area ahead is a secure area.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecureMed
   - type: Sprite
@@ -1504,7 +1504,7 @@
   name: vox area sign
   description: A sign indicating that the area ahead is intended for Vox crew members and does not have an oxygen atmosphere.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignVox
   - type: Sprite
@@ -1518,7 +1518,7 @@
   name: air warning sign
   description: WARNING! Air flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningAir
   - type: Sprite
@@ -1530,7 +1530,7 @@
   name: CO2 warning sign
   description: WARNING! CO2 flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningCO2
   - type: Sprite
@@ -1542,7 +1542,7 @@
   name: N2 warning sign
   description: WARNING! N2 flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningN2
   - type: Sprite
@@ -1554,7 +1554,7 @@
   name: N2O warning sign
   description: WARNING! N2O flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningN2O
   - type: Sprite
@@ -1566,7 +1566,7 @@
   name: O2 warning sign
   description: WARNING! O2 flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningO2
   - type: Sprite
@@ -1578,7 +1578,7 @@
   name: plasma waste sign
   description: WARNING! Plasma flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningPlasma
   - type: Sprite
@@ -1590,7 +1590,7 @@
   name: tritium waste sign
   description: WARNING! Tritium flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningTritium
   - type: Sprite
@@ -1602,7 +1602,7 @@
   name: atmos waste sign
   description: WARNING! Waste flow tube. Ensure the flow is disengaged before working.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: WarningWaste
   - type: Sprite
@@ -1614,7 +1614,7 @@
   name: no smoking sign
   description: A warning sign which reads 'NO SMOKING'.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSmoking
   - type: Sprite
@@ -1626,7 +1626,7 @@
   name: old sign
   description: Technical information of some sort, shame it's too worn-out to read.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSomethingOld
   - type: Sprite
@@ -1638,7 +1638,7 @@
   name: old sign
   description: Looks like a planet crashing by some station above it. It's kinda scary.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSomethingOld2
   - type: Sprite
@@ -1650,7 +1650,7 @@
   name: security sign
   description: A sign depicting the security insignia.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSecurity
   - type: Sprite
@@ -1662,7 +1662,7 @@
   name: golden plaque
   description: A prestigious golden plaque.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignPlaque
   - type: Sprite
@@ -1674,7 +1674,7 @@
   name: kiddie plaque
   description: A modest plaque.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignKiddiePlaque
   - type: Sprite
@@ -1686,7 +1686,7 @@
   name: nanotrasen sign 1
   description: Part 1.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNanotrasen1
   - type: Sprite
@@ -1699,7 +1699,7 @@
   name: nanotrasen sign 2
   description: Part 2.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNanotrasen2
   - type: Sprite
@@ -1712,7 +1712,7 @@
   name: nanotrasen sign 3
   description: Part 3.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNanotrasen3
   - type: Sprite
@@ -1725,7 +1725,7 @@
   name: nanotrasen sign 4
   description: Part 4.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNanotrasen4
   - type: Sprite
@@ -1738,7 +1738,7 @@
   name: nanotrasen sign 5
   description: Part 5.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNanotrasen5
   - type: Sprite
@@ -1751,7 +1751,7 @@
   name: one sign
   description: A sign with a digit, one is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedOne
   - type: Sprite
@@ -1763,7 +1763,7 @@
   name: two sign
   description: A sign with a digit, two is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedTwo
   - type: Sprite
@@ -1775,7 +1775,7 @@
   name: three sign
   description: A sign with a digit, three is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedThree
   - type: Sprite
@@ -1787,7 +1787,7 @@
   name: four sign
   description: A sign with a digit, four is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedFour
   - type: Sprite
@@ -1799,7 +1799,7 @@
   name: five sign
   description: A sign with a digit, five is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedFive
   - type: Sprite
@@ -1811,7 +1811,7 @@
   name: six sign
   description: A sign with a digit, six is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedSix
   - type: Sprite
@@ -1823,7 +1823,7 @@
   name: seven sign
   description: A sign with a digit, seven is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedSeven
   - type: Sprite
@@ -1835,7 +1835,7 @@
   name: eight sign
   description: A sign with a digit, eight is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedEight
   - type: Sprite
@@ -1847,7 +1847,7 @@
   name: nine sign
   description: A sign with a digit, nine is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedNine
   - type: Sprite
@@ -1859,7 +1859,7 @@
   name: zero sign
   description: A sign with a digit, zero is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignRedZero
   - type: Sprite
@@ -1871,7 +1871,7 @@
   name: survival sign
   description: A sign. "Survival" is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignSurvival
   - type: Sprite
@@ -1883,7 +1883,7 @@
   name: mine sign
   description: A sign. "Mine" is written on it.
   components:
-  - type: Construction
+  - type: Construction # HardLight
     graph: Sign
     node: SignNTMine
   - type: Sprite

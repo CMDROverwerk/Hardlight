@@ -1,7 +1,7 @@
 - type: constructionGraph
   id: Poster
   start: start
-  graph:
+  graph: &posterGraph
     - node: start
       actions:
         - !type:DestroyEntity {}
@@ -596,7 +596,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -608,7 +608,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -620,7 +620,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -632,7 +632,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -644,7 +644,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -656,7 +656,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -668,7 +668,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -680,7 +680,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -692,7 +692,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -704,7 +704,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -716,7 +716,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -728,7 +728,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -740,7 +740,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -752,7 +752,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -764,7 +764,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -776,7 +776,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -788,7 +788,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -800,7 +800,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -812,7 +812,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -824,7 +824,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -836,7 +836,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -848,7 +848,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -860,7 +860,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -872,7 +872,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -884,7 +884,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -896,7 +896,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -908,7 +908,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -920,7 +920,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -932,7 +932,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -944,7 +944,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -956,7 +956,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -968,7 +968,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -980,7 +980,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -992,7 +992,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1004,7 +1004,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1016,7 +1016,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1028,7 +1028,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1040,7 +1040,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1052,7 +1052,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1063,7 +1063,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1075,7 +1075,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1087,7 +1087,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1099,7 +1099,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1111,7 +1111,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1123,7 +1123,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1135,7 +1135,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1147,7 +1147,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1159,7 +1159,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1171,7 +1171,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1183,7 +1183,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1195,7 +1195,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1207,7 +1207,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1219,7 +1219,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1231,7 +1231,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1243,7 +1243,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1255,7 +1255,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1267,7 +1267,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1279,7 +1279,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1291,7 +1291,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1303,7 +1303,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1315,7 +1315,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1328,7 +1328,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1340,7 +1340,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1352,7 +1352,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1364,7 +1364,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1376,7 +1376,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1388,7 +1388,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1400,7 +1400,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1412,7 +1412,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1424,7 +1424,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1436,7 +1436,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1448,7 +1448,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1460,7 +1460,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1472,7 +1472,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1484,7 +1484,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1496,7 +1496,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1508,7 +1508,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1520,7 +1520,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1532,7 +1532,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1544,7 +1544,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1556,7 +1556,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1568,7 +1568,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1580,7 +1580,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1592,7 +1592,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1604,7 +1604,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1616,7 +1616,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1628,7 +1628,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1640,7 +1640,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1652,7 +1652,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1664,7 +1664,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1676,7 +1676,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1688,7 +1688,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1700,7 +1700,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1712,7 +1712,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1724,7 +1724,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1736,7 +1736,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1748,7 +1748,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1760,7 +1760,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1772,7 +1772,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1784,7 +1784,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1796,7 +1796,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1808,7 +1808,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1820,7 +1820,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1832,7 +1832,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1844,7 +1844,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1856,7 +1856,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1868,7 +1868,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1880,7 +1880,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1892,7 +1892,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1904,7 +1904,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1916,7 +1916,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1928,7 +1928,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1940,7 +1940,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1952,7 +1952,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1964,7 +1964,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
@@ -1976,7 +1976,7 @@
         - to: start
           completed:
             - !type:SpawnPrototype
-              prototype: MaterialPaper1
+              prototype: SheetPaper
               amount: 1
           steps:
             - tool: Prying
