@@ -1,8 +1,3 @@
-- type: latheRecipe
-  parent: [ BaseCircuitboardRecipe, BaseEngineeringComputerRecipeCategory ]
-  id: MassDriverComputerCircuitboard
-  result: MassDriverComputerCircuitboard
-
 # region: Desktop Computers
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseGeneralComputerRecipeCategory ]
