@@ -75,7 +75,7 @@ public sealed class TurbineBoundUserInterface : BoundUserInterface
                     break;
 
                 case TurbineChangeStatorLoadMessage setStatorLoad:
-                    turbineState.StatorLoad = Math.Clamp(setStatorLoad.StatorLoad, 0f, comp.StatorLoadMax);
+                    turbineState.StatorLoad = Math.Max(setStatorLoad.StatorLoad, 1000f);
                     break;
             }
         }
