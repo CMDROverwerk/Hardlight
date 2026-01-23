@@ -28639,7 +28639,7 @@ entities:
     - type: Transform
       pos: 6.5,-4.5
       parent: 1
-- proto: VendingMachinePride
+- proto: passionDrobe
   entities:
   - uid: 5719
     components:

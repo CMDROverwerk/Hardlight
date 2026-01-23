@@ -110469,7 +110469,7 @@ entities:
     - type: Transform
       pos: -5.5,-17.5
       parent: 2
-- proto: VendingMachinePride
+- proto: passionDrobe
   entities:
   - uid: 13514
     components:

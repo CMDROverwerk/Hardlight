@@ -148296,7 +148296,7 @@ entities:
     - type: Transform
       pos: 13.5,11.5
       parent: 2
-- proto: VendingMachinePride
+- proto: passionDrobe
   entities:
   - uid: 22647
     components:
