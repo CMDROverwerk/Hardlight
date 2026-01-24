@@ -8,12 +8,10 @@
     sprite: DeltaV/Clothing/OuterClothing/Coats/cybersunwindbreaker.rsi
   - type: Clothing
     sprite: DeltaV/Clothing/OuterClothing/Coats/cybersunwindbreaker.rsi
-  - type: TemperatureProtection
-    coefficient: 0.1
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.90
         Slash: 0.90
         Piercing: 0.90
-        Heat: 0.75
+        Heat: 0.70
