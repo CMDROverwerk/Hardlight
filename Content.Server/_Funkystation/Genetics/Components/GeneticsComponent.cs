@@ -1,5 +1,4 @@
 using Content.Shared._Funkystation.Genetics;
-using Robust.Shared.GameStates;
 
 namespace Content.Server._Funkystation.Genetics.Components;
 
