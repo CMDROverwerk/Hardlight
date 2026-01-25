@@ -259,7 +259,7 @@
   - type: Transform
     anchored: false
   - type: GasPressurePump
-    highFlow: true
+    HighFlow: true
   - type: Anchorable
   - type: Rotatable
   - type: Sprite
