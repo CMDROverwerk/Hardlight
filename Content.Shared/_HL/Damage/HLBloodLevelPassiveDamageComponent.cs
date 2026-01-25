@@ -3,13 +3,14 @@ using Content.Shared.FixedPoint;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 using Robust.Shared.GameStates;
 using Content.Shared.Damage;
+using Robust.Shared.Prototypes;
+using Content.Shared.Damage.Prototypes;
 
 namespace Content.Shared._HL.Damage;
 
 /// <summary>
 /// Passively damages the entity based on their blood level. Scales with higher blood levels.
 /// </summary>
-[Access(typeof(HLBloodLevelPassiveDamageSystem))]
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class HLBloodLevelPassiveDamageComponent : Component
 {
@@ -19,11 +20,26 @@ public sealed partial class HLBloodLevelPassiveDamageComponent : Component
     [DataField, AutoNetworkedField]
     public List<MobState> AllowedStates = new();
 
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<DamageGroupPrototype>> AllowedDamageGroups = new();
+
     /// <summary>
     /// Damage / Healing per interval dealt to the entity every interval
     /// </summary>
     [DataField, AutoNetworkedField]
     public DamageSpecifier Damage = new();
+
+    /// <summary>
+    /// Minimum bleed amount it takes for blood level to stop decreasing while healing / damaging.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float MinimumBleedAmount = 2.0f;
+
+    /// <summary>
+    /// Below this percentage of blood level, the blood level will no longer decrease passively while healing / damaging.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float MaximumBloodPercentage = 0.2f;
 
     /// <summary>
     /// Amount of blood level to decrease every interval.

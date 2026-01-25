@@ -3,7 +3,7 @@ using Robust.Shared.GameStates;
 
 namespace Content.Server._Funkystation.Genetics.Components;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent]
 [AutoGenerateComponentState(true)]
 public sealed partial class GeneticsComponent : Component
 {
