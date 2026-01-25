@@ -116,7 +116,7 @@
     allowedDamageGroups:
     - Brute
     - Burn
-    bloodLevelDecrease: 1.4
+    bloodLevelDecrease: 1.1
     damage:
       groups:
         Brute: -7
