@@ -35,7 +35,7 @@ public sealed partial class HLBloodLevelPassiveDamageComponent : Component
     /// Accumulative multiplier to decrease damage/healing as blood level drops.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public FixedPoint2 BloodLevelDamageMultiplier = 0.9;
+    public float BloodLevelDamageMultiplier = 0.9f;
 
     /// <summary>
     /// Delay between damage events.

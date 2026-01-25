@@ -59,14 +59,16 @@ public sealed class HLBloodLevelPassiveDamageSystem : EntitySystem
                     continue;
 
                 var bloodLevelPercentage = _hlBloodstream.GetBloodLevelPercentage(uid);
-                var damageToGive = comp.Damage * (bloodLevelPercentage * comp.BloodLevelDamageMultiplier);
+
+                // For example, 10% blood level would muliply damage by the BloodLevelDamageMultiplier to the power of 9
+                var power = (1 - bloodLevelPercentage) / 1 * 10;
+                var multiplier = MathF.Pow(comp.BloodLevelDamageMultiplier, power);
+                var damageToGive = comp.Damage * multiplier;
 
                 _damageable.TryChangeDamage(uid, damageToGive, true, false, damage);
                 _hlBloodstream.TryModifyBloodLevel(uid, -comp.BloodLevelDecrease);
                 break;
             }
-
-            Dirty(uid, comp);
         }
     }
 }
