@@ -944,7 +944,7 @@
     emagStaticPacks:
     - HostileCubesStatic
     - NFBioGenIngredientsDangerous
-	- BioGenEmagStatic
+    - BioGenEmagStatic
   - type: ItemMapper
     mapLayers:
       beaker:
