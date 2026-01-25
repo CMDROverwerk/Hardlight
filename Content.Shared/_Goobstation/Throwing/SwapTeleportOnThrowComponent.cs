@@ -1,9 +1,10 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.GameObjects;
 
 namespace Content.Goobstation.Shared.Throwing;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, ComponentProtoName("SwapTeleportOnThrow"), NetworkedComponent]
 public sealed partial class SwapTeleportOnThrowComponent : Component
 {
     /// <summary>
