@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/26/2026 00:34:21
-  entityCount: 20934
+  time: 01/26/2026 21:18:32
+  entityCount: 20951
 maps:
 - 1
 grids:
@@ -7892,7 +7892,7 @@ entities:
       pos: -21.5,45.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -46888.426
+      secondsUntilStateChange: -46925.133
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8286,7 +8286,7 @@ entities:
       pos: 35.5,24.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -10376.868
+      secondsUntilStateChange: -10413.577
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8696,7 +8696,7 @@ entities:
       pos: -23.5,-12.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -133202.9
+      secondsUntilStateChange: -133239.61
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8708,7 +8708,7 @@ entities:
       pos: -23.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -133393.3
+      secondsUntilStateChange: -133430
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8741,7 +8741,7 @@ entities:
       pos: -23.5,-1.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -125031.95
+      secondsUntilStateChange: -125068.664
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8832,7 +8832,7 @@ entities:
       pos: 21.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -114422.4
+      secondsUntilStateChange: -114459.11
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8878,7 +8878,7 @@ entities:
       pos: 23.5,-5.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -84393.09
+      secondsUntilStateChange: -84429.805
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9092,7 +9092,7 @@ entities:
       pos: 20.5,17.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -83941.03
+      secondsUntilStateChange: -83977.74
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9862,7 +9862,7 @@ entities:
       pos: -23.5,39.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -41366.168
+      secondsUntilStateChange: -41402.875
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -27199,7 +27199,7 @@ entities:
   - uid: 3864
     components:
     - type: Transform
-      pos: 11.5,52.5
+      pos: 23.5,60.5
       parent: 2
   - uid: 3865
     components:
@@ -27895,6 +27895,91 @@ entities:
     components:
     - type: Transform
       pos: -13.5,36.5
+      parent: 2
+  - uid: 20935
+    components:
+    - type: Transform
+      pos: 23.5,61.5
+      parent: 2
+  - uid: 20936
+    components:
+    - type: Transform
+      pos: 23.5,62.5
+      parent: 2
+  - uid: 20937
+    components:
+    - type: Transform
+      pos: 23.5,63.5
+      parent: 2
+  - uid: 20938
+    components:
+    - type: Transform
+      pos: 23.5,64.5
+      parent: 2
+  - uid: 20939
+    components:
+    - type: Transform
+      pos: 23.5,65.5
+      parent: 2
+  - uid: 20940
+    components:
+    - type: Transform
+      pos: 23.5,66.5
+      parent: 2
+  - uid: 20941
+    components:
+    - type: Transform
+      pos: 23.5,67.5
+      parent: 2
+  - uid: 20942
+    components:
+    - type: Transform
+      pos: 23.5,68.5
+      parent: 2
+  - uid: 20943
+    components:
+    - type: Transform
+      pos: 22.5,64.5
+      parent: 2
+  - uid: 20944
+    components:
+    - type: Transform
+      pos: 21.5,64.5
+      parent: 2
+  - uid: 20945
+    components:
+    - type: Transform
+      pos: 20.5,64.5
+      parent: 2
+  - uid: 20946
+    components:
+    - type: Transform
+      pos: 20.5,68.5
+      parent: 2
+  - uid: 20947
+    components:
+    - type: Transform
+      pos: 21.5,68.5
+      parent: 2
+  - uid: 20948
+    components:
+    - type: Transform
+      pos: 22.5,68.5
+      parent: 2
+  - uid: 20949
+    components:
+    - type: Transform
+      pos: 20.5,61.5
+      parent: 2
+  - uid: 20950
+    components:
+    - type: Transform
+      pos: 21.5,61.5
+      parent: 2
+  - uid: 20951
+    components:
+    - type: Transform
+      pos: 22.5,61.5
       parent: 2
 - proto: CableApcStack
   entities:
