@@ -4,7 +4,7 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/26/2026 00:20:51
+  time: 01/26/2026 00:34:21
   entityCount: 20934
 maps:
 - 1
@@ -7892,7 +7892,7 @@ entities:
       pos: -21.5,45.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -46813.25
+      secondsUntilStateChange: -46888.426
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8286,7 +8286,7 @@ entities:
       pos: 35.5,24.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -10301.693
+      secondsUntilStateChange: -10376.868
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8696,7 +8696,7 @@ entities:
       pos: -23.5,-12.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -133127.73
+      secondsUntilStateChange: -133202.9
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8708,7 +8708,7 @@ entities:
       pos: -23.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -133318.12
+      secondsUntilStateChange: -133393.3
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8741,7 +8741,7 @@ entities:
       pos: -23.5,-1.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -124956.78
+      secondsUntilStateChange: -125031.95
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8832,7 +8832,7 @@ entities:
       pos: 21.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -114347.23
+      secondsUntilStateChange: -114422.4
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8878,7 +8878,7 @@ entities:
       pos: 23.5,-5.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -84317.92
+      secondsUntilStateChange: -84393.09
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9092,7 +9092,7 @@ entities:
       pos: 20.5,17.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -83865.86
+      secondsUntilStateChange: -83941.03
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9862,7 +9862,7 @@ entities:
       pos: -23.5,39.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -41290.992
+      secondsUntilStateChange: -41366.168
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -68921,35 +68921,47 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -10.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20775
     components:
     - type: Transform
       pos: -10.5,44.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20838
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -13.5,28.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20839
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -14.5,28.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20845
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -14.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20858
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -12.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
 - proto: GasPipeBendAlt2
   entities:
   - uid: 10323
@@ -71066,35 +71078,47 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -10.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20777
     components:
     - type: Transform
       pos: -10.5,42.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20837
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -11.5,28.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20840
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -14.5,28.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20843
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -11.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20844
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -14.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
 - proto: GasPipeFourway
   entities:
   - uid: 10596
@@ -82017,117 +82041,157 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -21.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20750
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -20.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20751
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -19.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20752
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -18.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20759
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -13.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20760
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -14.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20761
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -15.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20762
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -16.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20771
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,39.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20772
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,38.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20773
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,37.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20779
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,41.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20780
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,42.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20781
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,43.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20851
     components:
     - type: Transform
       pos: -14.5,30.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20852
     components:
     - type: Transform
       pos: -14.5,29.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20853
     components:
     - type: Transform
       pos: -14.5,31.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20859
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,33.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20860
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,34.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20861
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,35.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
 - proto: GasPipeStraightAlt2
   entities:
   - uid: 12001
@@ -91652,105 +91716,141 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -18.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20754
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -16.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20755
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -15.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20756
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -14.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20757
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -13.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20768
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,37.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20769
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,38.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20770
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,39.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20778
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -10.5,40.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20846
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -13.5,28.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20847
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -12.5,28.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20848
     components:
     - type: Transform
       pos: -14.5,29.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20849
     components:
     - type: Transform
       pos: -14.5,30.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20850
     components:
     - type: Transform
       pos: -14.5,31.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20854
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -13.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20855
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,33.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20856
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,34.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20857
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,35.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
 - proto: GasPipeTJunction
   entities:
   - uid: 13231
@@ -94209,35 +94309,47 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -22.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20746
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -17.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20747
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -11.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20758
     components:
     - type: Transform
       pos: -12.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20774
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -10.5,40.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
   - uid: 20841
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -13.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
 - proto: GasPipeTJunctionAlt2
   entities:
   - uid: 13544
@@ -96391,33 +96503,45 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -19.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20745
     components:
     - type: Transform
       pos: -17.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20748
     components:
     - type: Transform
       pos: -11.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20763
     components:
     - type: Transform
       pos: -12.5,36.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20776
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -10.5,41.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
   - uid: 20842
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -12.5,32.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
 - proto: GasPort
   entities:
   - uid: 13822
@@ -100711,6 +100835,8 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -11.5,44.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
     - type: DeviceNetwork
       deviceLists:
       - 20789
@@ -100723,6 +100849,8 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -11.5,40.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
     - type: DeviceNetwork
       deviceLists:
       - 20789
@@ -100734,6 +100862,8 @@ entities:
     - type: Transform
       pos: -17.5,37.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
     - type: DeviceNetwork
       configurators:
       - invalid
@@ -100747,6 +100877,8 @@ entities:
     - type: Transform
       pos: -11.5,37.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
     - type: DeviceNetwork
       configurators:
       - invalid
@@ -100760,6 +100892,8 @@ entities:
     - type: Transform
       pos: -13.5,33.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
     - type: DeviceNetwork
       deviceLists:
       - 20829
@@ -100771,6 +100905,8 @@ entities:
     - type: Transform
       pos: -13.5,29.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#0335FCFF'
     - type: DeviceNetwork
       deviceLists:
       - 20830
@@ -104559,6 +104695,8 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -11.5,42.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 20789
@@ -104571,6 +104709,8 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -11.5,41.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 20789
@@ -104583,6 +104723,8 @@ entities:
       rot: 3.141592653589793 rad
       pos: -17.5,35.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: DeviceNetwork
       configurators:
       - invalid
@@ -104597,6 +104739,8 @@ entities:
       rot: 3.141592653589793 rad
       pos: -11.5,35.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: DeviceNetwork
       configurators:
       - invalid
@@ -104610,6 +104754,8 @@ entities:
     - type: Transform
       pos: -11.5,33.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 20829
@@ -104621,6 +104767,8 @@ entities:
     - type: Transform
       pos: -11.5,29.5
       parent: 2
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 20830
