@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 01/26/2026 21:18:32
-  entityCount: 20951
+  time: 01/26/2026 22:56:30
+  entityCount: 20946
 maps:
 - 1
 grids:
@@ -7892,7 +7892,7 @@ entities:
       pos: -21.5,45.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -46925.133
+      secondsUntilStateChange: -47046.027
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8286,7 +8286,7 @@ entities:
       pos: 35.5,24.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -10413.577
+      secondsUntilStateChange: -10534.472
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8696,7 +8696,7 @@ entities:
       pos: -23.5,-12.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -133239.61
+      secondsUntilStateChange: -133360.5
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8708,7 +8708,7 @@ entities:
       pos: -23.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -133430
+      secondsUntilStateChange: -133550.89
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8741,7 +8741,7 @@ entities:
       pos: -23.5,-1.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -125068.664
+      secondsUntilStateChange: -125189.555
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8832,7 +8832,7 @@ entities:
       pos: 21.5,-13.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -114459.11
+      secondsUntilStateChange: -114580
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -8878,7 +8878,7 @@ entities:
       pos: 23.5,-5.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -84429.805
+      secondsUntilStateChange: -84550.695
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9092,7 +9092,7 @@ entities:
       pos: 20.5,17.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -83977.74
+      secondsUntilStateChange: -84098.63
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -9862,7 +9862,7 @@ entities:
       pos: -23.5,39.5
       parent: 2
     - type: Door
-      secondsUntilStateChange: -41402.875
+      secondsUntilStateChange: -41523.77
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -57209,18 +57209,6 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -40.5,46.5
-      parent: 2
-  - uid: 9260
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 8.5,46.5
-      parent: 2
-  - uid: 9261
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 8.5,49.5
       parent: 2
   - uid: 9262
     components:
@@ -116252,28 +116240,11 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 12.5,4.5
       parent: 2
-  - uid: 16104
-    components:
-    - type: Transform
-      pos: 17.5,1.5
-      parent: 2
   - uid: 16105
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 17.5,4.5
-      parent: 2
-  - uid: 16106
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 8.5,49.5
-      parent: 2
-  - uid: 16107
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 8.5,46.5
       parent: 2
 - proto: PoweredSmallLight
   entities:
