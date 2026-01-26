@@ -1159,10 +1159,13 @@
   - ContractorNFBoxSurvivalExtendedNitrogen
   - ContractorNFBoxSurvivalSheleg
   - ContractorNFBoxSurvivalExtendedSheleg
+  - ContractorNFBoxSurvivalAvali
+  - ContractorNFBoxSurvivalExtendedAvali
   fallbacks:
   - ContractorNFBoxSurvival
   - ContractorNFBoxSurvivalNitrogen
   - ContractorNFBoxSurvivalSheleg
+  - ContractorNFBoxSurvivalAvali
 
 - type: loadoutGroup
   id: ContractorEncryptionKey

@@ -104,3 +104,40 @@
     layers:
       - state: internals
       - state: extendedtank
+      
+#Avali
+- type: entity
+  parent: BoxSurvival
+  id: NFBoxSurvivalAvali
+  suffix: Oxygen
+  components:
+  - type: StorageFill
+    contents:
+      - id: EmergencyOxygenTankFilled
+      - id: SpaceMedipen
+      - id: AvaliAutoInjector
+      - id: FoodPSB
+      - id: DrinkWaterBottleFull
+      - id: Flare
+  - type: Sprite
+    layers:
+      - state: internals
+      - state: emergencytank
+
+- type: entity
+  parent: BoxSurvivalEngineering
+  id: NFBoxSurvivalExtendedAvali
+  suffix: Oxygen
+  components:
+  - type: StorageFill
+    contents:
+      - id: DoubleEmergencyOxygenTankFilled
+      - id: SpaceMedipen
+      - id: AvaliAutoInjector
+      - id: FoodPSB
+      - id: DrinkWaterBottleFull
+      - id: CrowbarPocket
+  - type: Sprite
+    layers:
+      - state: internals
+      - state: extendedtank
