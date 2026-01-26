@@ -1,4 +1,6 @@
 using Content.Server.DoAfter;
+using Content.Server.Stack;
+using Content.Shared.Stacks;
 using Content.Server.Nutrition.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Nutrition;
@@ -27,6 +29,9 @@ public sealed class SliceableFoodSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly StackSystem _stackSystem = default!;
+    // Track original stack counts for targets when a slice DoAfter is started.
+    private readonly Dictionary<EntityUid, int> _originalStackCounts = new();
     public override void Initialize()
     {
         base.Initialize();
@@ -41,6 +46,13 @@ public sealed class SliceableFoodSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // Record original stack count (if any) so we slice the intended number
+        // even if the stack is modified during the DoAfter.
+        if (TryComp<StackComponent>(entity.Owner, out var startStack) && startStack.Count > 1)
+        {
+            _originalStackCounts[entity.Owner] = startStack.Count;
+        }
+
         var doAfterArgs = new DoAfterArgs(EntityManager,
             args.User,
             entity.Comp.SliceTime,
@@ -53,13 +65,51 @@ public sealed class SliceableFoodSystem : EntitySystem
             BreakOnMove = true,
             NeedHand = true,
         };
+
         _doAfter.TryStartDoAfter(doAfterArgs);
     }
 
     private void OnSlicedoAfter(Entity<SliceableFoodComponent> entity, ref SliceFoodDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || args.Args.Target == null)
+        if (args.Args.Target == null)
             return;
+
+        if (args.Cancelled)
+        {
+            if (args.Args.Target.HasValue)
+                _originalStackCounts.Remove(args.Args.Target.Value);
+            return;
+        }
+
+        // If this is a stacked target, split and process each item individually so
+        // slicing scales with the stack size.
+        if (TryComp<StackComponent>(entity.Owner, out var stack) && stack.Count > 1)
+        {
+            var toProcess = _originalStackCounts.TryGetValue(entity.Owner, out var orig) ? orig : stack.Count;
+            for (var i = 0; i < toProcess; i++)
+            {
+                EntityUid processTarget;
+
+                if (TryComp<StackComponent>(entity.Owner, out stack) && stack.Count > 1)
+                {
+                    var spawnPos = Transform(entity.Owner).Coordinates;
+                    var split = _stackSystem.Split(entity.Owner, 1, spawnPos, stack);
+                    if (split == null)
+                        continue;
+                    processTarget = split.Value;
+                }
+                else
+                {
+                    processTarget = entity.Owner;
+                }
+
+                TrySliceFood(processTarget, args.User, args.Used);
+            }
+
+            args.Handled = true;
+            _originalStackCounts.Remove(entity.Owner);
+            return;
+        }
 
         if (TrySliceFood(entity, args.User, args.Used, entity.Comp))
             args.Handled = true;
