@@ -17,6 +17,7 @@ using System.Linq;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Server._NF.Contraband.Systems; // Frontier
+using Content.Shared.Stacks;
 
 namespace Content.Server.Botany.Systems;
 
@@ -42,6 +43,35 @@ public sealed partial class BotanySystem : EntitySystem
         SubscribeLocalEvent<SeedComponent, ComponentStartup>(OnSeedStartup);
         SubscribeLocalEvent<ProduceComponent, ComponentStartup>(OnProduceStartup);
         SubscribeLocalEvent<ProduceComponent, SolutionContainerChangedEvent>(OnProduceSolutionChanged);
+        SubscribeLocalEvent<SeedComponent, StackSplitEvent>(OnSeedStackSplit);
+    }
+
+    private void OnSeedStackSplit(EntityUid uid, SeedComponent component, ref StackSplitEvent args)
+    {
+        var newId = args.NewId;
+
+        // Ensure the new entity has a SeedComponent and copy seed data.
+        var newSeedComp = EnsureComp<SeedComponent>(newId);
+        if (component.Seed != null)
+            newSeedComp.Seed = component.Seed.Clone();
+
+        newSeedComp.HealthOverride = component.HealthOverride;
+
+        // Copy extracted seed ownership if present.
+        if (TryComp<ExtractedSeedOwnerComponent>(uid, out var owner))
+        {
+            var newOwner = EnsureComp<ExtractedSeedOwnerComponent>(newId);
+            newOwner.Owner = owner.Owner;
+        }
+
+        // Copy metadata name if it exists.
+        if (TryComp<MetaDataComponent>(uid, out var meta) && TryComp<MetaDataComponent>(newId, out var newMeta))
+        {
+            _metaData.SetEntityName(newId, meta.EntityName, newMeta);
+        }
+
+        // Update stack signature for the new seed packet.
+        UpdateSeedStackSignature(newId, newSeedComp);
     }
 
     public bool TryGetSeed(SeedComponent comp, [NotNullWhen(true)] out SeedData? seed)

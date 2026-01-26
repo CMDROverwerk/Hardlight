@@ -40,10 +40,15 @@ public sealed class SeedExtractorSystem : EntitySystem
         _popupSystem.PopupCursor(Loc.GetString("seed-extractor-component-interact-message", ("name", args.Used)),
             args.User, PopupType.Medium);
 
+        // If the used produce is stacked, scale seeds by the stack count.
+        var stackCount = 1;
+        if (TryComp(args.Used, out Content.Shared.Stacks.StackComponent? stackComp))
+            stackCount = stackComp.Count;
+
         QueueDel(args.Used);
         args.Handled = true;
 
-        var amount = (int) _random.NextFloat(seedExtractor.BaseMinSeeds, seedExtractor.BaseMaxSeeds + 1) * seedExtractor.SeedAmountMultiplier;
+        var amount = (int) _random.NextFloat(seedExtractor.BaseMinSeeds, seedExtractor.BaseMaxSeeds + 1) * seedExtractor.SeedAmountMultiplier * stackCount;
         var coords = Transform(uid).Coordinates;
 
         var packetSeed = seed;
@@ -53,7 +58,7 @@ public sealed class SeedExtractorSystem : EntitySystem
         for (var i = 0; i < amount; i++)
         {
             var seedPacket = _botanySystem.SpawnSeedPacket(packetSeed, coords, args.User);
-            
+
             // Add ownership component to track who extracted this seed
             // Store the player's NetUserId from their ActorComponent so ownership persists across body changes
             if (TryComp<ActorComponent>(args.User, out var actor))

@@ -8,7 +8,7 @@ namespace Content.Server.Botany.Components;
 /// Component that tracks the actor/player who extracted this seed using a seed extractor.
 /// Seeds with this component can only be used by the player who extracted them.
 /// </summary>
-[RegisterComponent, Access(typeof(SeedExtractorSystem), typeof(PlantHolderSystem))]
+[RegisterComponent, Access(typeof(SeedExtractorSystem), typeof(PlantHolderSystem), typeof(Content.Server.Botany.Systems.BotanySystem))]
 public sealed partial class ExtractedSeedOwnerComponent : Component
 {
     /// <summary>

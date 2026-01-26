@@ -31,6 +31,7 @@ using Content.Server.Station.Systems; // Frontier
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared;
+using Content.Server.Stack;
 
 namespace Content.Server.Botany.Systems;
 
@@ -49,6 +50,7 @@ public sealed class PlantHolderSystem : EntitySystem
     [Dependency] private readonly RandomHelperSystem _randomHelper = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly StackSystem _stack = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private readonly StationSystem _station = default!; // Frontier
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
@@ -250,11 +252,19 @@ public sealed class PlantHolderSystem : EntitySystem
                 }
                 component.LastCycle = _gameTiming.CurTime;
 
-                if (TryComp<PaperLabelComponent>(args.Used, out var paperLabel))
+                // If this is a stacked seed packet, only consume one from the stack.
+                if (TryComp<Content.Shared.Stacks.StackComponent>(args.Used, out var stackComp) && stackComp.Count > 1)
                 {
-                    _itemSlots.TryEjectToHands(args.Used, paperLabel.LabelSlot, args.User);
+                    _stack.SetCount(args.Used, stackComp.Count - 1, stackComp);
                 }
-                QueueDel(args.Used);
+                else
+                {
+                    if (TryComp<PaperLabelComponent>(args.Used, out var paperLabel))
+                    {
+                        _itemSlots.TryEjectToHands(args.Used, paperLabel.LabelSlot, args.User);
+                    }
+                    QueueDel(args.Used);
+                }
 
                 CheckLevelSanity(uid, component);
                 UpdateSprite(uid, component);

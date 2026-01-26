@@ -234,9 +234,13 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
         if (!Resolve(item, ref composition, false))
             return;
 
+        var stackCount = 1;
+        if (TryComp(item, out Content.Shared.Stacks.StackComponent? stackComp))
+            stackCount = stackComp.Count;
+
         foreach (var (material, amount) in composition.MaterialComposition)
         {
-            var outputAmount = (int) (amount * efficiency);
+            var outputAmount = (int) (amount * efficiency * stackCount);
             _materialStorage.TryChangeMaterialAmount(reclaimer, material, outputAmount, storage);
         }
 
@@ -272,10 +276,14 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
 
         if (Resolve(item, ref composition, false))
         {
+            var stackCount = 1;
+            if (TryComp(item, out Content.Shared.Stacks.StackComponent? stackComp))
+                stackCount = stackComp.Count;
+
             foreach (var (key, value) in composition.ChemicalComposition)
             {
                 // TODO use ReagentQuantity
-                totalChemicals.AddReagent(key, value * efficiency, false);
+                totalChemicals.AddReagent(key, value * efficiency * stackCount, false);
             }
         }
 
