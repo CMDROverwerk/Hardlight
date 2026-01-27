@@ -17,9 +17,9 @@
   - type: Clothing
     sprite: _DEN/Clothing/Mask/dronegasmask.rsi
   - type: HideLayerClothing
-    slots:
-    - Hair
-    - HeadTop
-    - HeadSide
-    - Snout
+    layers:
+      Hair: MASK
+      HeadTop: MASK
+      HeadSide: MASK
+      Snout: MASK
     hideOnToggle: true
