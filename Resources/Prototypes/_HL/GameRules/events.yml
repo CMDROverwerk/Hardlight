@@ -1952,3 +1952,26 @@
     entries:
     - id: MobEmotionalSupportScurret
       prob: 0.05
+
+# Dynamic Job Allocation Rule
+# Adjusts Contractor, Mercenary, and Pilot job slots based on player count
+# Runs at round start and every 10 minutes
+- type: entity
+  id: DynamicJobAllocation
+  parent: BaseGameRule
+  components:
+  - type: StationEvent
+    startAnnouncement: true
+    startDelay: 0
+    earliestStart: 0
+    minimumPlayers: 0
+    weight: 0  # Set to 0 so it doesn't trigger randomly, only via game preset
+    duration: null  # Runs continuously
+  - type: DynamicJobAllocationRule
+    checkInterval: 600  # Check every 10 minutes (600 seconds)
+    contractorPercentage: 0.25  # 25%
+    pilotPercentage: 0.05  # 5%
+    mercenaryPercentage: 0.20  # 20%
+    contractorCap: 25
+    pilotCap: 5
+    mercenaryCap: 20
