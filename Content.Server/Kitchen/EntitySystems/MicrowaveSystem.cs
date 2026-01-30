@@ -214,7 +214,8 @@ namespace Content.Server.Kitchen.EntitySystems
             var totalReagentsToRemove = new Dictionary<string, FixedPoint2>(recipe.IngredientsReagents);
 
             // this is spaghetti ngl
-            foreach (var item in component.Storage.ContainedEntities)
+            // iterate over a snapshot to avoid modifying the collection while iterating
+            foreach (var item in component.Storage.ContainedEntities.ToArray())
             {
                 // use the same reagents as when we selected the recipe
                 if (!_solutionContainer.TryGetDrainableSolution(item, out var solutionEntity, out var solution))
@@ -246,7 +247,8 @@ namespace Content.Server.Kitchen.EntitySystems
             {
                 for (var i = 0; i < recipeSolid.Value; i++)
                 {
-                    foreach (var item in component.Storage.ContainedEntities)
+                    // iterate over a snapshot to avoid modifying the collection while iterating
+                    foreach (var item in component.Storage.ContainedEntities.ToArray())
                     {
                         string? itemID = null;
                         StackComponent? stackComp = null;
@@ -287,11 +289,11 @@ namespace Content.Server.Kitchen.EntitySystems
 
                         if (stackComp is not null)
                         {
-                            if (stackComp.Count == 1)
+                            _stack.Use(item, 1, stackComp);
+                            if (_stack.GetCount(item) <= 0)
                             {
                                 _container.Remove(item, component.Storage);
                             }
-                            _stack.Use(item, 1, stackComp);
                             break;
                         }
                         else
