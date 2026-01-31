@@ -1,11 +1,11 @@
 - type: construction
-  name: directional wall
+  name: directional_wall_name
   id: WallDirectional
   graph: WallDirectional
   startNode: start
   targetNode: wallDirectional
   category: construction-category-structures
-  description: Cheap and cheerful metal plating.
+  description: directional_wall_desc
   icon:
     sprite: _Goobstation/Structures/Walls/directional.rsi
     state: directionalwall
