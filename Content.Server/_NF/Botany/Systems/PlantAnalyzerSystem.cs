@@ -9,6 +9,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using System.Linq;
 using System.Text;
+using Robust.Shared.Timing;
 using Content.Shared.Atmos;
 
 namespace Content.Server.Botany.Systems;
@@ -79,8 +80,11 @@ public sealed class PlantAnalyzerSystem : EntitySystem
 
         _audio.PlayPvs(ent.Comp.ScanningEndSound, ent);
 
-        OpenUserInterface(args.User, ent);
-        UpdateScannedUser(ent, args.Args.Target.Value);
+        // Try to open the UI for the user; only send state if it's open.
+        if (!_uiSystem.TryOpenUi(ent.Owner, PlantAnalyzerUiKey.Key, args.User))
+            return;
+
+        UpdateScannedUser(ent, args.Args.Target.Value, args.User);
 
         args.Handled = true;
     }
@@ -93,30 +97,30 @@ public sealed class PlantAnalyzerSystem : EntitySystem
         _uiSystem.OpenUi(analyzer, PlantAnalyzerUiKey.Key, actor.PlayerSession);
     }
 
-    public void UpdateScannedUser(Entity<PlantAnalyzerComponent> ent, EntityUid target)
+    public void UpdateScannedUser(Entity<PlantAnalyzerComponent> ent, EntityUid target, EntityUid actor)
     {
-        if (!_uiSystem.HasUi(ent, PlantAnalyzerUiKey.Key))
+        if (!_uiSystem.HasUi(ent.Owner, PlantAnalyzerUiKey.Key))
             return;
 
         if (TryComp<SeedComponent>(target, out var seedComp))
         {
-            if (seedComp.Seed != null)
-            {
-                var state = ObtainingGeneDataSeed(seedComp.Seed, target, false, ent.Comp.Settings.AdvancedScan);
-                _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state);
-            }
+                if (seedComp.Seed != null)
+                {
+                    var state = ObtainingGeneDataSeed(seedComp.Seed, target, false, ent.Comp.Settings.AdvancedScan);
+                    Timer.Spawn(TimeSpan.Zero, () => _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state, actor));
+                }
             else if (seedComp.SeedId != null && _prototypeManager.TryIndex(seedComp.SeedId, out SeedPrototype? protoSeed))
-            {
-                var state = ObtainingGeneDataSeed(protoSeed, target, false, ent.Comp.Settings.AdvancedScan);
-                _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state);
-            }
+                {
+                    var state = ObtainingGeneDataSeed(protoSeed, target, false, ent.Comp.Settings.AdvancedScan);
+                    Timer.Spawn(TimeSpan.Zero, () => _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state, actor));
+                }
         }
         else if (TryComp<PlantHolderComponent>(target, out var plantComp))
         {
             if (plantComp.Seed != null)
             {
                 var state = ObtainingGeneDataSeed(plantComp.Seed, target, true, ent.Comp.Settings.AdvancedScan);
-                _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state);
+                Timer.Spawn(TimeSpan.Zero, () => _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state, actor));
             }
         }
         else if (TryComp<BotanySwabComponent>(target, out var swab))
@@ -125,7 +129,7 @@ public sealed class PlantAnalyzerSystem : EntitySystem
             {
                 var state = ObtainingGeneDataSeed(swab.SeedData, target, false, ent.Comp.Settings.AdvancedScan);
                 state.IsSwab = true;
-                _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state);
+                Timer.Spawn(TimeSpan.Zero, () => _uiSystem.ServerSendUiMessage(ent.Owner, PlantAnalyzerUiKey.Key, state, actor));
             }
         }
     }
