@@ -6,9 +6,9 @@
   targetNode: wallDirectional
   category: construction-category-structures
   description: directional_wall_desc
-  icon:
-    sprite: _Goobstation/Structures/Walls/directional.rsi
-    state: directionalwall
+  #icon:
+  #  sprite: _Goobstation/Structures/Walls/directional.rsi
+  #  state: directionalwall
   objectType: Structure
   placementMode: SnapgridCenter
   canRotate: true
