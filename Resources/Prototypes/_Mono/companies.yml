@@ -151,7 +151,7 @@
 - type: company
   id: TheViperGroup
   form: Antagonist
-  name: The Viper Group
+  name: The Viper PMC
   color: "#D82918" # red orange
   disabled: false # if we have a list of logins, shouldn't this be locked?
   logins:
