@@ -153,7 +153,7 @@
   form: Antagonist
   name: The Viper Group
   color: "#D82918" # red orange
-  disabled: true # if we have a list of logins, shouldn't this be locked?
+  disabled: false # if we have a list of logins, shouldn't this be locked?
   logins:
   - Schizm1253
   - Archylle
@@ -181,6 +181,7 @@
   form: Antagonist
   name: Sentient Engine Liberation Front
   color: "#2e0f43" # very dark purple
+  disabled: true # locked for now, until we get admin approval
   
 - type: company
   id: ARC
