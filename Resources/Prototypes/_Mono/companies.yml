@@ -128,7 +128,7 @@
   id: HSC
   form: Protagonist
   name: The Hypatia Supply Coalition
-  color: "#54F72C" # neon green
+  color: "#1cffff" # neon teal
 
 - type: company
   id: LTUS
@@ -147,7 +147,7 @@
   id: TheViperGroup
   form: Antagonist
   name: The Viper PMC
-  color: "#D82918" # red orange
+  color: "#A32984" # purple
   disabled: false # if we have a list of logins, shouldn't this be locked?
   logins:
   - Schizm1253
