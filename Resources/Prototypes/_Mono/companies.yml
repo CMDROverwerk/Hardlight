@@ -44,18 +44,13 @@
   form: Protagonist
   name: NanoTrasen
   color: "#334E6D" # navy blue
+  disabled: true # locked for now, private admin company
   
 - type: company
   id: Interdyne
   form: Protagonist
   name: Interdyne Pharmaceuticals
   color: "#EA7FC7" # pink
-  
-- type: company
-  id: Gorlex
-  form: Protagonist
-  name: Gorlex Marauders
-  color: "#880808" # blood red
   
 - type: company
   id: TigerCo
@@ -188,3 +183,10 @@
   form: Antagonist
   name: Animal Rights Consortium
   color: "#65BEDB" # sky blue
+  
+- type: company
+  id: Gorlex
+  form: Antagonist
+  name: Gorlex Marauders
+  color: "#880808" # blood red
+  disabled: true # locked because literally nukies
