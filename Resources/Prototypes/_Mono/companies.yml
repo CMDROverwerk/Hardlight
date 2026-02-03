@@ -142,6 +142,16 @@
   name: Dominos Robotics
   color: "#9900ff" # neon purple
 
+- type: company
+  id: WF
+  form: Protagonist
+  name: The Wayfarer
+  color: "#0066ff" # blue
+  disabled: true
+  logins:
+  - DeoxNirvi
+  - tastefulmedi
+  
 # ====Rogue / Antag. Companies====
 - type: company
   id: TheViperGroup
