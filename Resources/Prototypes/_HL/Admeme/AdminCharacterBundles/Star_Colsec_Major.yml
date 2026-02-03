@@ -166,9 +166,9 @@
       - id: WeaponPistolBolter
       - id: BaseMagazine75Bolt
         amount: 2
-        - id: Magazine75BolTaser
+      - id: Magazine75BolTaser
         amount: 2
-        - id: Magazine75BoltInecendiary
+      - id: Magazine75BoltInecendiary
         amount: 2
 
 # backpack
