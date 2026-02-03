@@ -4,10 +4,10 @@
     pocket1: PocketBluespaceTankStar
     pocket2: BarberScissors
     head: ClothingHeadHatBeretSecurity
-    neck: ClothingNeckCloackCCPoncho
+    neck: ClothingNeckCloakCCPoncho
     mask: ClothingMaskGasSwat
     eyes: ClothingEyesGlassesSecurity
-    ears: ClothingHeadsetColComm
+    ears: ClothingHeadsetColCom
     gloves: ClothingHandsGlovesCombat
     shoes: ClothingShoesBootsJackFilled
     outerClothing: ClothingOuterVestWebEliteCentcomm
@@ -166,9 +166,9 @@
       - id: WeaponPistolBolter
       - id: BaseMagazine75Bolt
         amount: 2
-      - id: Magazine75BolTaser
+      - id: Magazine75BoltTaser
         amount: 2
-      - id: Magazine75BoltInecendiary
+      - id: Magazine75BoltIncendiary
         amount: 2
 
 # backpack
