@@ -1,123 +1,99 @@
 using System;
 using System.Linq;
 using Content.Server.GameTicking;
-using Content.Server.GameTicking.Rules;
-using Content.Server.Roles.Jobs;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.StationEvents.Components;
+using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.Roles;
 using JetBrains.Annotations;
 using Robust.Server.Player;
-using Robust.Shared.Timing;
+using Robust.Shared.Enums;
+using Robust.Shared.Player;
 
 namespace Content.Server.StationEvents.Events;
 
 [UsedImplicitly]
-public sealed class DynamicJobAllocationRule : GameRuleSystem<DynamicJobAllocationRuleComponent>
+public sealed class DynamicJobAllocationRule : StationEventSystem<DynamicJobAllocationRuleComponent>
 {
     [Dependency] private readonly StationJobsSystem _stationJobs = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly JobSystem _jobs = default!;
 
     public override void Initialize()
     {
         base.Initialize();
-        
-        SubscribeLocalEvent<DynamicJobAllocationRuleComponent, ComponentStartup>(OnStartup);
+
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
+        _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
-    private void OnStartup(EntityUid uid, DynamicJobAllocationRuleComponent component, ComponentStartup args)
+    public override void Shutdown()
     {
-        Log.Info("DynamicJobAllocation: Component startup triggered!");
+        base.Shutdown();
+        _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
+    }
+
+    protected override void Started(EntityUid uid, DynamicJobAllocationRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    {
+        base.Started(uid, component, gameRule, args);
         AdjustJobSlots(uid, component);
     }
 
-    public override void Update(float frameTime)
+    protected override void ActiveTick(EntityUid uid, DynamicJobAllocationRuleComponent component, GameRuleComponent gameRule, float frameTime)
     {
-        base.Update(frameTime);
+        base.ActiveTick(uid, component, gameRule, frameTime);
 
-        var query = EntityQueryEnumerator<DynamicJobAllocationRuleComponent, GameRuleComponent>();
-        while (query.MoveNext(out var uid, out var comp, out var gameRule))
+        component.TimeSinceLastCheck += frameTime;
+
+        if (component.TimeSinceLastCheck >= component.CheckInterval)
         {
-            if (!GameTicker.IsGameRuleActive(uid, gameRule))
-                continue;
+            component.TimeSinceLastCheck = 0f;
+            AdjustJobSlots(uid, component);
+        }
+    }
 
-            comp.TimeSinceLastCheck += frameTime;
+    private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
+    {
+        UpdateActiveRules();
+    }
 
-            if (comp.TimeSinceLastCheck >= comp.CheckInterval)
-            {
-                comp.TimeSinceLastCheck = 0f;
-                AdjustJobSlots(uid, comp);
-            }
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs e)
+    {
+        if (e.NewStatus == SessionStatus.Disconnected || e.NewStatus == SessionStatus.InGame)
+            UpdateActiveRules();
+    }
+
+    private void UpdateActiveRules()
+    {
+        var query = QueryActiveRules();
+        while (query.MoveNext(out var uid, out _, out var component, out _))
+        {
+            AdjustJobSlots(uid, component);
         }
     }
 
     private void AdjustJobSlots(EntityUid uid, DynamicJobAllocationRuleComponent component)
     {
-        Log.Info("DynamicJobAllocation: AdjustJobSlots called!");
-        
-        var query = EntityQueryEnumerator<StationJobsComponent>();
-        if (!query.MoveNext(out var stationUid, out var stationJobs))
-        {
-            Log.Warning("DynamicJobAllocation: Could not find a station with jobs!");
+        if (!TryGetRandomStation(out var chosenStation, HasComp<StationJobsComponent>))
             return;
-        }
 
         // Count players who are actually in the game (not in lobby)
         var playerCount = _playerManager.NetworkedSessions.Count(x => x.AttachedEntity != null);
-        
-        Log.Info($"DynamicJobAllocation: Player count = {playerCount}");
 
-        // Calculate how many total slots we want
-        int desiredTotalSlots;
-        
         // At 0-9 players, set all jobs to 0
         if (playerCount < 10)
         {
-            desiredTotalSlots = 0;
-            Log.Info($"DynamicJobAllocation: Setting {component.MercenaryJob} to 0 total slots (less than 10 players)");
+            _stationJobs.TrySetJobSlot(chosenStation.Value, component.MercenaryJob, 0);
+            return;
         }
-        else
-        {
-            // Calculate slots based on percentages (rounded up)
-            desiredTotalSlots = (int)Math.Ceiling(playerCount * component.MercenaryPercentage);
-            
-            // Apply caps
-            desiredTotalSlots = Math.Min(desiredTotalSlots, component.MercenaryCap);
-        }
-        
-        // Get the current and max slots for this job
-        var jobs = _stationJobs.GetJobs(stationUid);
-        var currentFilled = 0;
-        var currentMax = 0;
-        
-        if (jobs.TryGetValue(component.MercenaryJob, out var jobSlot))
-        {
-            currentMax = jobSlot ?? 0;
-            // Count how many players currently have this job
-            var allPlayers = _playerManager.Sessions;
-            foreach (var session in allPlayers)
-            {
-                if (session.AttachedEntity != null)
-                {
-                    if (_jobs.MindTryGetJob(session.AttachedEntity.Value, out var jobPrototype) && 
-                        jobPrototype.ID == component.MercenaryJob)
-                    {
-                        currentFilled++;
-                    }
-                }
-            }
-        }
-        
-        // Calculate available slots (can't be negative)
-        var availableSlots = Math.Max(0, desiredTotalSlots - currentFilled);
-        
-        Log.Info($"DynamicJobAllocation: Setting {component.MercenaryJob} - Desired total: {desiredTotalSlots}, Currently filled: {currentFilled}, Setting available to: {availableSlots}");
 
-        // Set the job slots to the available amount
-        _stationJobs.TrySetJobSlot(stationUid, component.MercenaryJob, availableSlots);
+        // Calculate slots based on percentages (rounded up)
+        var mercenarySlots = (int)Math.Ceiling(playerCount * component.MercenaryPercentage);
+
+        // Apply caps
+        mercenarySlots = Math.Min(mercenarySlots, component.MercenaryCap);
+
+        // Set the job slots
+        _stationJobs.TrySetJobSlot(chosenStation.Value, component.MercenaryJob, mercenarySlots);
     }
 }
