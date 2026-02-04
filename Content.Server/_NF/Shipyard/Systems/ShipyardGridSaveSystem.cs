@@ -1260,7 +1260,16 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
                             solutionMap["canReact"] = new ValueDataNode("false");
                         }
                     }
-
+                    
+                    // ReagentDispenser: Clear storage slot data to force regeneration
+                    if (typeName == "ReagentDispenser")
+                    {
+                        compMap.Remove("storageSlots");      
+                        compMap.Remove("storageSlotIds");    
+                        compMap.Remove("autoLabel");         
+                        
+                        Logger.Info("Cleared ReagentDispenser storage slots for regeneration");
+                    }
                     newComps.Add(compMap);
                 }
 
