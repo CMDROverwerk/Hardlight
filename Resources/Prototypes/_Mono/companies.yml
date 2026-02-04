@@ -47,7 +47,7 @@
   disabled: true # locked for now, private admin company
   
 - type: company
-  id: Interdyne
+  id: InterdynePharmaceuticals
   form: Protagonist
   name: Interdyne Pharmaceuticals
   color: "#EA7FC7" # pink
@@ -149,7 +149,7 @@
   color: "#0066ff" # blue
   disabled: true
   logins:
-  - DeoxNirvi
+  - DeoxNirviS
   - tastefulmedi
   
 # ====Rogue / Antag. Companies====
