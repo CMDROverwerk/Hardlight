@@ -114,15 +114,15 @@
   - Virryi
 
 - type: company
-  id: Sequioa
+  id: Sequoia
   form: Protagonist
-  name: Sequioa Pharmaceuticals
+  name: Sequoia Pharmaceuticals
   color: "#D2B48C" # tan
   disabled: true
   logins:
   - Suraru
   - BagOBricks
-  - cmdrseliuu
+  - commanderniiue
 
 - type: company
   id: HSC
