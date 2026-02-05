@@ -1,5 +1,5 @@
 - type: palette
-  id: Departmental
-  name: Departmental
+  id: Factions
+  name: Factions
   colors:
     dominos robotics: "#9900ff"
