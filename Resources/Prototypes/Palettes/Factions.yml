@@ -1,0 +1,5 @@
+- type: palette
+  id: Departmental
+  name: Departmental
+  colors:
+    dominos robotics: "#9900ff"
