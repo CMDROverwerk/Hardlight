@@ -22,7 +22,7 @@
     damageModifierSet: Kitsune
   - type: Speech
     speechSounds: Alto
-    allowedEmotes: ['Growl', 'Squeak']
+    allowedEmotes: ['Growl', 'Squeak', 'Yip', 'Whine', 'Yap', 'Howl'] #HL
   - type: Vocal
     sounds:
       Male: MaleKitsune
