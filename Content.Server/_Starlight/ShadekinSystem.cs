@@ -76,9 +76,7 @@ public sealed class ShadekinSystem : EntitySystem
         if (!TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
             return;
 
-        humanoid.EyeColor = Color.Black;
-        humanoid.EyeGlowing = true;
-        Dirty(uid, humanoid);
+        humanoid.EyeGlowing = false;
     }
 
     public void UpdateAlert(EntityUid uid, ShadekinComponent component)
