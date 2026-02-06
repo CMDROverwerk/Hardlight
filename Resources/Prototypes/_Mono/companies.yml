@@ -156,6 +156,12 @@
   logins:
   - DeoxNirviS
   - tastefulmedi
+
+- type: company
+  id: COSS
+  form: Protagonist
+  name: Church of the Shattered Stars
+  color: "#8A0303" # crimson
   
 # ====Rogue / Antag. Companies====
 - type: company
