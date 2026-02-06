@@ -93,7 +93,7 @@ public sealed class ShadekinSystem : EntitySystem
         {
             var msg = Loc.GetString("shadekin-alert-" + ent.Comp.LightExposure);
             _chatManager.ChatMessageToOne(ChatChannel.Notifications, msg, msg, EntityUid.Invalid, false, actor.PlayerSession.Channel);
-        }        
+        }
         args.Handled = true;
     }
 
