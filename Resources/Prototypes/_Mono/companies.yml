@@ -45,6 +45,11 @@
   name: NanoTrasen
   color: "#334E6D" # navy blue
   disabled: true # locked for now, private admin company
+  logins:
+  - Generic_Eagle
+  - Warcrazed
+  - Raccoon_Chan
+  - DizzyEevee
   
 - type: company
   id: InterdynePharmaceuticals
