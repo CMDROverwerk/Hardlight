@@ -148,7 +148,7 @@
       symmetry: Left
     - type: MovementBodyPart
       sprintSpeed : 5.625
-      maxDensity: 55
+#      maxDensity: 55
     - type: MovementBodyPartHinderedByShoes
       hinderModifier: 0.08
 
@@ -168,7 +168,7 @@
       symmetry: Right
     - type: MovementBodyPart
       sprintSpeed : 5.625
-      maxDensity: 55
+#      maxDensity: 55
     - type: MovementBodyPartHinderedByShoes
       hinderModifier: 0.08
 
