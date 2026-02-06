@@ -505,3 +505,19 @@
       map: ["base"]
     - state: pillow_body_dr_dino_back
       map: ["back"]
+
+- type: entity
+  id: PillowBodyPICO
+  parent: PillowBodyBase
+  name: PICO-6 4512V210 body pillow
+  description: who the hell would make a body pillow of a 900 speso IPC? Are they stupid?
+  components:
+  - type: Item
+    heldPrefix: whitepillow
+  - type: Sprite
+    sprite: _HL/Objects/Fun/pillows_body.rsi
+    layers:
+    - state: pillow_body_pico_front
+      map: [ "base" ]
+    - state: pillow_body_pico_back
+      map: [ "back" ]
