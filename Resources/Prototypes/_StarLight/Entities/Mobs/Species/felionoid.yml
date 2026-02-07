@@ -18,7 +18,7 @@
   - type: Sprite
     scale: 0.8, 0.8
   - type: HumanoidAppearance
-    species: Felioniod
+    species: Felionoid
     hideLayersOnEquip: # Frontier
     - Hair # Frontier
     - HeadTop # Frontier
