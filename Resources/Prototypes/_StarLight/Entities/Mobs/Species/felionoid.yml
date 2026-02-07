@@ -91,7 +91,7 @@
     - reagents: [ Water, SpaceCleaner ]
       methods: [ Touch ]
       effects:
-      - !type:WashCreamPie
+      - !type:WashCreamPieReaction
       - !type:Emote
         emote: Hisses
         showInChat: false

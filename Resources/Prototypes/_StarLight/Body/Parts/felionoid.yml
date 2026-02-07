@@ -35,8 +35,8 @@
     - type: Icon
       sprite: _Starlight/Mobs/Species/Felionoid/parts.rsi
       state: "torso"
-    - type: BodyPart
-      partType: Torso
+#    - type: BodyPart
+#      partType: Torso
     - type: Extractable
       juiceSolution:
         reagents:
