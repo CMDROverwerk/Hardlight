@@ -93,7 +93,7 @@
       effects:
       - !type:WashCreamPieReaction
       - !type:Emote
-        emote: Hisses
+        emote: Hiss
         showInChat: false
   - type: Icon
     sprite: _Starlight/Mobs/Species/Felionoid/parts.rsi
