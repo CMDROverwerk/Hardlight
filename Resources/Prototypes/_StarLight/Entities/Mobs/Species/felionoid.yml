@@ -59,7 +59,7 @@
         Slash: 3
   - type: Speech
     speechVerb: Felionoid
-    allowedEmotes: ['Mew', 'Hisses', 'Meow', 'Growl', 'Purr', 'Trill']
+    allowedEmotes: ['Mew', 'Hiss', 'Meow', 'Growl', 'Purr', 'Trill']
   - type: DamageOnHighSpeedImpact # Landing on all fours!
     damage:
       types:
