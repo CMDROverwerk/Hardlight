@@ -140,7 +140,7 @@
   components:
     - type: EncryptionKey
       channels:
-        - Dominos Robotics
+        - DominosRobotics
       defaultChannel: DominosRobotics
     - type: Sprite
       layers:
