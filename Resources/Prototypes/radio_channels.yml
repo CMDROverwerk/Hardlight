@@ -119,7 +119,7 @@
 
 - type: radioChannel
   id: DominosRobotics
-  name: Dominos Robotics
+  name: DominosRobotics
   keycode: "/"
   frequency: 1995
   color: "#9900ff"
