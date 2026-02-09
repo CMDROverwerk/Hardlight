@@ -22,7 +22,7 @@ public sealed partial class NFSolarPanelComponent : Component
     /// Maximum supply output by this panel (coverage = 1)
     /// </summary>
     [DataField]
-    public int MaxSupply = 750;
+    public int MaxSupply = 1500;
 
     // Mono
     /// <summary>
