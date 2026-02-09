@@ -83,17 +83,6 @@ namespace Content.Client.Atmos.UI
             _window.SetFilteredGases(cast.FilterGases ?? new HashSet<Gas>());
             // Funky Station - UI updated using hashset of gases
             _maxTransferRate = cast.HighFlow ? cast.MaxTransferRate * 5f : cast.MaxTransferRate;
-            if (cast.FilteredGas is not null)
-            {
-                var atmos = EntMan.System<AtmosphereSystem>();
-                var gas = atmos.GetGas((Gas) cast.FilteredGas);
-                var gasName = Loc.GetString(gas.Name);
-                _window.SetGasFiltered(gas.ID, gasName);
-            }
-            else
-            {
-                _window.SetGasFiltered(null, Loc.GetString("comp-gas-filter-ui-filter-gas-none"));
-            }
         }
 
         protected override void Dispose(bool disposing)

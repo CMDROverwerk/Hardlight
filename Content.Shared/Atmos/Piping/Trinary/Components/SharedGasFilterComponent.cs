@@ -25,10 +25,20 @@ namespace Content.Shared.Atmos.Piping.Trinary.Components
         public bool Enabled { get; }
         public HashSet<Gas>? FilterGases { get; } // Funky Station
 
-        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, HashSet<Gas>? filterGases) // Funky Station
         public bool HighFlow { get; }
         public float MaxTransferRate { get; }
-        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, Gas? filteredGas, bool highFlow, float maxTransferRate)
+
+        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, HashSet<Gas>? filterGases)
+        {
+            FilterLabel = filterLabel;
+            TransferRate = transferRate;
+            Enabled = enabled;
+            FilterGases = filterGases; // Funky Station
+            HighFlow = false;
+            MaxTransferRate = transferRate;
+        }
+
+        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, HashSet<Gas>? filterGases, bool highFlow, float maxTransferRate)
         {
             FilterLabel = filterLabel;
             TransferRate = transferRate;
