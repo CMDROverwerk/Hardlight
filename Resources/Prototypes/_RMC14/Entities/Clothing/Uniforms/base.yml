@@ -59,7 +59,3 @@
   abstract: true
   parent: RMCArmoredUniformBase
   id: RMCMarineUniformBase
-  components:
-  - type: Tag
-    tags:
-    - RMCUniformMarine

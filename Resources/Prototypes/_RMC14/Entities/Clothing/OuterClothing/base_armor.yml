@@ -44,7 +44,6 @@
       tags:
       - Handcuffs
       - Flashlight
-      - Binoculars
 
 - type: entity
   parent: RMCBaseArmorNoAccessory
