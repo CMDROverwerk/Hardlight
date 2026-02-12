@@ -1000,9 +1000,6 @@
   id: Mushroom  # ConstructionGraph: Soil
 
 - type: Tag
-  id: Mushroom
-
-- type: Tag
   id: NoBlockAnchoring
 
 - type: Tag

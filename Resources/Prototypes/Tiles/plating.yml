@@ -25,15 +25,7 @@
     - FloorAsteroidIronsandBorderless
     - FloorAsteroidSandRedBorderless
 
-- type: tile
-  id: FloorHullReinforced
-  parent: BasePlating
-  name: tiles-hull-reinforced
-  sprite: /Textures/Tiles/hull_reinforced.png
-  footstepSounds:
-    collection: FootstepPlating
-  friction: 1
-  heatCapacity: 10000
+  # (removed duplicate FloorHullReinforced - defined in Tiles/floors.yml)
 
 - type: tile
   id: PlatingDamaged
