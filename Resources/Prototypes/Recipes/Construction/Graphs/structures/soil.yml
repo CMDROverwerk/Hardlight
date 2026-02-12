@@ -15,7 +15,7 @@
         amount: 10
         doAfter: 10
       - tag: Mushroom
-        name: any Mushroom
+        name: recipes-any-mushroom
         icon:
           sprite: Objects/Misc/spaceshroom.rsi
           state: object

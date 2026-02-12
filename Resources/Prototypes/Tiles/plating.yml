@@ -10,21 +10,6 @@
   id: PlatingRCD
   parent: Plating
   name: tiles-rcd-plating
-  baseWhitelist:
-    - Space
-    - TrainLattice
-    - FloorPlanetDirt
-    - FloorDesert
-    - FloorLowDesert
-    - FloorPlanetGrass
-    - FloorSnow
-    - FloorDirt
-    - FloorAsteroidIronsand
-    - FloorAsteroidSand
-    - FloorAsteroidSandBorderless
-    - FloorAsteroidIronsandBorderless
-    - FloorAsteroidSandRedBorderless
-
   # (removed duplicate FloorHullReinforced - defined in Tiles/floors.yml)
 
 - type: tile
