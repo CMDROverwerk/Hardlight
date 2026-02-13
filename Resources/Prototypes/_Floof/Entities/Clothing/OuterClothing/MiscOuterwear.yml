@@ -1,4 +1,4 @@
-- type: entity
+- type: entity # Den
   parent: ClothingOuterWinterCoat
   id: ClothingOuterMarsHoodie
   name: pink hoodie
@@ -7,5 +7,5 @@
     sprite: _Floof/Clothing/OuterClothing/Misc/marshoodie.rsi
   - type: Clothing
     sprite: _Floof/Clothing/OuterClothing/Misc/marshoodie.rsi
-#  - type: ToggleableClothing                                   # From the Den, under AGPL, cannot port
-#    clothingPrototype: ClothingHeadHatHoodMarsHoodieHood
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHatHoodMarsHoodieHood
