@@ -15,7 +15,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 100
+        maxVol: 250
   - type: Sprite
     state: produce
   - type: Stack
@@ -42,7 +42,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 100
+        maxVol: 250
   - type: Sprite
     state: produce
   - type: Stack
@@ -2795,7 +2795,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 100
+        maxVol: 250
         canReact: false
         reagents:
         - ReagentId: Potassium
