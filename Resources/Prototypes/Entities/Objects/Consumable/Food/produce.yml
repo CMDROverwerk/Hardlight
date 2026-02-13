@@ -1230,6 +1230,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
+        maxVol: 20
         reagents:
         - ReagentId: Cornmeal
           Quantity: 10
@@ -2366,6 +2367,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
+        maxVol: 7
         reagents:
         - ReagentId: Nutriment
           Quantity: 2
@@ -2656,6 +2658,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
+        maxVol: 1
         reagents:
         - ReagentId: Toxin
           Quantity: 1
