@@ -1,4 +1,4 @@
-- type: entity # Den
+- type: entity
   parent: ClothingOuterWinterCoat
   id: ClothingOuterMarsHoodie
   name: pink hoodie
@@ -7,5 +7,5 @@
     sprite: _Floof/Clothing/OuterClothing/Misc/marshoodie.rsi
   - type: Clothing
     sprite: _Floof/Clothing/OuterClothing/Misc/marshoodie.rsi
-  - type: ToggleableClothing
+  - type: ToggleableClothing # Den
     clothingPrototype: ClothingHeadHatHoodMarsHoodieHood
