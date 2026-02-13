@@ -7,5 +7,5 @@
     sprite: _Floof/Clothing/OuterClothing/Misc/marshoodie.rsi
   - type: Clothing
     sprite: _Floof/Clothing/OuterClothing/Misc/marshoodie.rsi
-  - type: ToggleableClothing # Den
+  - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodMarsHoodieHood

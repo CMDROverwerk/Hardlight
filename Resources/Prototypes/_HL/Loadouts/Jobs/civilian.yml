@@ -60,7 +60,7 @@
   equipment:
     jumpsuit: ClothingUniformMusicianThong
 
-- type: loadout
+- type: loadout # Floof
   id: LoadoutClothingOuterMarsHoodie
   effects:
   - !type:GroupLoadoutEffect
