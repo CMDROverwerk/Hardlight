@@ -904,8 +904,6 @@
     - Wizard
   - type: NanoChatCard # DeltaV
     notificationsMuted: true
-    - Xenoborg
-    - Pirate # Mono
   - type: Tag #  Ignore Chameleon tags
     tags:
     - Admin
