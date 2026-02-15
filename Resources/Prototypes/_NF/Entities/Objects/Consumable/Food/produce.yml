@@ -255,7 +255,7 @@
   - type: SolutionContainerManager
     solutions:
       food:
-      maxVol: 100
+        maxVol: 100
         reagents:
         - ReagentId: Nutriment
           Quantity: 1.5
