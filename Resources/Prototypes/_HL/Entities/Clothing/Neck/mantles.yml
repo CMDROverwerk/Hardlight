@@ -121,6 +121,6 @@
   description: Worn by the acting and previous directors of the Colonial Command.
   components:
   - type: Sprite
-    sprite: _HL\Clothing\Neck\mantles\ccdirectoratemantle.rsi
+    sprite: _HL/Clothing/Neck/mantles/ccdirectoratemantle.rsi
   - type: Clothing
-    sprite: _HL\Clothing\Neck\mantles\ccdirectoratemantle.rsi
+    sprite: _HL/Clothing/Neck/mantles/ccdirectoratemantle.rsi
