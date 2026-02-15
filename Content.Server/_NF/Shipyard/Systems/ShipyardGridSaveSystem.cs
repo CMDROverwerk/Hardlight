@@ -819,7 +819,8 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
             "BasePirateUplink",
             "BasePirateUplinkRadioPirateCaptain",
             "BasePirateUplinkPirateCrew",
-
+			// Added AME controller, it breaks constantly anyways and now you can get them from vending machines. Should reduce space trash and general frustration.
+			"AmeController"
         };
 
         foreach (var protoNode in protoSeq)
