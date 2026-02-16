@@ -64,7 +64,7 @@
     kind: Clothing
 
 - type: entity
-  parent: [ClothingOuterVestTank, BaseCivilianContraband]
+  parent: [ClothingOuterBase, BaseCivilianContraband]
   id: ClothingOuterChameleonCiv
   name: civilian chameleon vest
   description: A civilian variant of the chameleon vest.
