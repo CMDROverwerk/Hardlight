@@ -33,14 +33,6 @@
     Steel: 200
 
 - type: latheRecipe
-  id: SyringeDart
-  result: SyringeDart
-  completetime: 1
-  materials:
-    Plastic: 400
-    Steel: 200
-
-- type: latheRecipe
   id: NFDartTracking
   result: NFDartTracking
   completetime: 1
