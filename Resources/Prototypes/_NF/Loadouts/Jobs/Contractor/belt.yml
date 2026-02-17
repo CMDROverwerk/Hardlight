@@ -244,11 +244,11 @@
     belt: ClothingBeltSheathFilledHilt
 
 #- type: loadout
-#  id: ContractorClothingBeltSecurityWebbingChameleon
+#  id: ContractorClothingBeltChameleonCiv
 #  effects:
 #  - !type:GroupLoadoutEffect
 #    proto: ContractorT2
 #  price: 4000
 #  equipment:
-#    belt: ClothingBeltSecurityWebbingChameleon
+#    belt: ClothingBeltChameleonCiv
 #
