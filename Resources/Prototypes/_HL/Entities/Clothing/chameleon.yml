@@ -5,7 +5,7 @@
   description: A civilian variant of the chameleon backpack.
 
 - type: entity
-  parent: [ClothingBeltSecurityWebbing, BaseCivilianContraband]
+  parent: [NFClothingBeltStorageBase, BaseCivilianContraband]
   id: ClothingBeltChameleonCiv
   name: civilian chameleon belt
   description: A civilian variant of the chameleon belt.
@@ -13,6 +13,8 @@
     - type: Tag
       tags: [] # ignore "WhitelistChameleon" tag
     - type: Sprite
+      sprite: Clothing/Belt/utility.rsi
+    - type: Clothing
       sprite: Clothing/Belt/utility.rsi
     - type: ChameleonClothing
       slot: [belt]
