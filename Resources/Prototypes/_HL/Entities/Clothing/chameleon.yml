@@ -9,6 +9,7 @@
   id: ClothingBeltChameleonCiv
   name: civilian chameleon belt
   description: A civilian variant of the chameleon belt.
+  suffix: Chameleon
   components:
     - type: Tag
       tags: [] # ignore "WhitelistChameleon" tag
@@ -72,6 +73,7 @@
   id: ClothingOuterChameleonCiv
   name: civilian chameleon vest
   description: A civilian variant of the chameleon vest.
+  suffix: Chameleon
   components:
     - type: Tag
       tags: [] # ignore "WhitelistChameleon" tag
