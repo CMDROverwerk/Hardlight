@@ -7,14 +7,18 @@
 - type: entity
   parent: [ClothingBeltSecurityWebbing, BaseCivilianContraband]
   id: ClothingBeltSecurityWebbingChameleon
-  name: Civilian chameleon Webbing
-  description: A Civilian variant of the chameleon Webbing.
+  name: civilian chameleon webbing
+  description: A civilian variant of the chameleon webbing.
   components:
+    - type: Tag
+      tags: [] # ignore "WhitelistChameleon" tag
     - type: ChameleonClothing
       slot: [belt]
-      default: ClothingBeltBase
+      default: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
     - type: UserInterface
       interfaces:
+#        enum.StorageUiKey.Key:
+#          type: StorageBoundUserInterface
         enum.ChameleonUiKey.Key:
           type: ChameleonBoundUserInterface
 
