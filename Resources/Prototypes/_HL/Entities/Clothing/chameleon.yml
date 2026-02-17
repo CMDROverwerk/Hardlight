@@ -54,14 +54,10 @@
   description: A civilian variant of the chameleon gas mask.
 
 - type: entity
-  parent: [ClothingNeckChameleon, BaseCivilianContraband]
+  parent: [ClothingNeckChameleon, ClothingNeckCollarBase, BaseCivilianContraband]
   id: ClothingNeckChameleonCiv
   name: civilian chameleon scarf
   description: A civilian variant of the chameleon scarf.
-  components:
-  - type: LeashAnchor
-    offset: 0, 0.22
-    kind: Clothing
 
 - type: entity
   parent: [ClothingOuterStorageBase, BaseCivilianContraband]
