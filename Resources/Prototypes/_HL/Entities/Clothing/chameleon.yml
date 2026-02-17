@@ -15,11 +15,9 @@
       tags: [] # ignore "WhitelistChameleon" tag
     - type: Sprite
       sprite: Clothing/Belt/utility.rsi
-    - type: Clothing
-      sprite: Clothing/Belt/utility.rsi
     - type: ChameleonClothing
       slot: [belt]
-      default: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
+      default: ClothingBeltUtility
     - type: UserInterface
       interfaces:
         enum.StorageUiKey.Key:
@@ -77,6 +75,8 @@
   components:
     - type: Tag
       tags: [] # ignore "WhitelistChameleon" tag
+    - type: Sprite
+      sprite: Clothing/OuterClothing/Vests/vest.rsi
     - type: ChameleonClothing
       slot: [outerClothing]
       default: ClothingOuterVest

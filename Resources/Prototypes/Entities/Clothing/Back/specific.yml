@@ -11,7 +11,7 @@
       sprite: Clothing/Back/Backpacks/backpack.rsi
     - type: ChameleonClothing
       slot: [back]
-      default: NFClothingBackpack # Frontier: ClothingBackpack<NFClothingBackpack
+      default: NFClothingBackpack
     - type: UserInterface
       interfaces:
         enum.StorageUiKey.Key:
