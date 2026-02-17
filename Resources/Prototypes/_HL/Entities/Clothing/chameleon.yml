@@ -64,16 +64,20 @@
     kind: Clothing
 
 - type: entity
-  parent: [ClothingOuterBase, BaseCivilianContraband]
+  parent: [ClothingOuterStorageBase, BaseCivilianContraband]
   id: ClothingOuterChameleonCiv
   name: civilian chameleon vest
   description: A civilian variant of the chameleon vest.
   components:
+    - type: Tag
+      tags: [] # ignore "WhitelistChameleon" tag
     - type: ChameleonClothing
       slot: [outerClothing]
-      default: DummyOuterInvisible
+      default: ClothingOuterVest
     - type: UserInterface
       interfaces:
+        enum.StorageUiKey.Key:
+          type: StorageBoundUserInterface
         enum.ChameleonUiKey.Key:
           type: ChameleonBoundUserInterface
 
