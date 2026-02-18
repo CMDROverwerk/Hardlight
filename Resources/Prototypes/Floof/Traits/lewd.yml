@@ -211,6 +211,6 @@
   category: Physical
   components:
     - type: PissProducer
-      maxVol: 25
-      reVol: 5
+      maxVol: 100
+      reVol: 15
       reHunger: 1
