@@ -17,6 +17,9 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Atmos;
 using Content.Shared.Database;
 using Content.Shared.Popups;
+using Content.Shared.Rejuvenate;
+using Content.Shared.Repairable;
+using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Random;
@@ -83,7 +86,8 @@ public sealed class TurbineSystem : SharedTurbineSystem
         SubscribeLocalEvent<TurbineComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<TurbineComponent, ComponentShutdown>(OnShutdown);
 
-        SubscribeLocalEvent<TurbineComponent, DamageChangedEvent>(OnDamaged);
+        SubscribeLocalEvent<GasTurbineComponent, DamageChangedEvent>(OnDamaged);
+        SubscribeLocalEvent<GasTurbineComponent, RejuvenateEvent>(OnRejuvenate);
 
         SubscribeLocalEvent<TurbineComponent, ItemSlotInsertAttemptEvent>(OnInsertAttempt);
         SubscribeLocalEvent<TurbineComponent, ItemSlotEjectAttemptEvent>(OnEjectAttempt);
@@ -415,7 +419,7 @@ public sealed class TurbineSystem : SharedTurbineSystem
             else
                 value.SetFlowRate = turbine.FlowRate;
         }
-            
+
         UpdateUI(uid, turbine);
 
         return;
@@ -428,7 +432,7 @@ public sealed class TurbineSystem : SharedTurbineSystem
                 turbine.FlowRate = newSet;
                 return true;
             }
-            return false; 
+            return false;
         }
     }
 
@@ -460,7 +464,7 @@ public sealed class TurbineSystem : SharedTurbineSystem
                 turbine.StatorLoad = newSet;
                 return true;
             }
-            return false; 
+            return false;
         }
     }
 
@@ -613,7 +617,20 @@ public sealed class TurbineSystem : SharedTurbineSystem
         comp.Ruined = true;
     }
 
-    private void OnEjectAttempt(EntityUid uid, TurbineComponent comp, ref ItemSlotEjectAttemptEvent args)
+    private void OnRejuvenate(EntityUid uid, GasTurbineComponent comp, ref RejuvenateEvent args)
+    {
+        comp.RPM = 0;
+        comp.CurrentBlade ??= SpawnInContainerOrDrop("SteelGasTurbineBlade", uid, BladeContainer);
+        comp.CurrentStator ??= SpawnInContainerOrDrop("SteelGasTurbineStator", uid, StatorContainer);
+        UpdatePartValues(comp);
+        comp.Ruined = false;
+        comp.FlowRate = 200;
+        comp.StatorLoad = 35000;
+        comp.IsSmoking = false;
+        comp.IsSparking = false;
+    }
+
+    private void OnEjectAttempt(EntityUid uid, GasTurbineComponent comp, ref ItemSlotEjectAttemptEvent args)
     {
         if (args.Cancelled)
             return;

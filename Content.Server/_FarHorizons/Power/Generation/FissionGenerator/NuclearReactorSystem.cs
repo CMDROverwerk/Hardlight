@@ -38,6 +38,7 @@ using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Throwing;
 using Content.Shared.Damage.Systems;
 using System.Diagnostics.CodeAnalysis;
@@ -94,6 +95,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         SubscribeLocalEvent<NuclearReactorComponent, ComponentShutdown>(OnShutdown);
 
         SubscribeLocalEvent<NuclearReactorComponent, DamageChangedEvent>(OnDamaged);
+        SubscribeLocalEvent<NuclearReactorComponent, RejuvenateEvent>(OnRejuvenate);
 
         // Atmos events
         SubscribeLocalEvent<NuclearReactorComponent, AtmosDeviceUpdateEvent>(OnUpdate);
@@ -557,6 +559,13 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
                     MeltdownBadness += ((RC.Properties.Radioactivity * 2) + (RC.Properties.NeutronRadioactivity * 5) + (RC.Properties.FissileIsotopes * 10)) * (RC.Melted ? 2 : 1);
                     if (RC.HasRodType(ReactorPartComponent.RodTypes.GasChannel))
                         _atmosphereSystem.Merge(comp.AirContents, RC.AirContents ?? new());
+                        (RC.AirContents ?? new()).Clear();
+                    }
+
+                    comp.ComponentGrid[x, y] = null;
+                    comp.NeutronGrid[x, y] = 0;
+                    comp.FluxGrid[x, y] = [];
+                    QueueDel(comp.GridEntities[new(x, y)]);
                 }
             }
         }
@@ -840,7 +849,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
             // Data is sent to a log queue to avoid spamming the admin log when adjusting values rapidly
             if(!_logQueue.TryGetValue(new(args.Actor, ent.Owner), out var value))
                 _logQueue.Add(new(args.Actor, ent.Owner), new LogData {
-                    CreationTime = _gameTiming.RealTime, 
+                    CreationTime = _gameTiming.RealTime,
                     SetControlRodInsertion = ent.Comp.ControlRodInsertion
                 });
             else
@@ -1015,5 +1024,18 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
                     UpdateGridVisual((uid, comp));
                     UpdateGasVolume(comp);
                 }
+    }
+
+    private void OnRejuvenate(EntityUid uid, NuclearReactorComponent comp, ref RejuvenateEvent args)
+    {
+        comp.Temperature = Atmospherics.T20C;
+        comp.LastSendTemperature = comp.Temperature;
+        comp.Melted = false;
+        comp.IsBurning = false;
+        comp.IsSmoking = false;
+        comp.RadiationLevel = 0;
+        comp.ThermalPower = 0;
+        comp.ControlRodInsertion = 2;
+        comp.ApplyPrefab = true;
     }
 }

@@ -127,7 +127,8 @@
 - type: entity
   id: MeatReactorFuelRod
   parent: BaseReactorFuelRod
-  name: meat fuel rod
+  suffix: Admeme
+  name: Meat Fuel Rod
   description: A fuel rod fo- wait, is it alive?
   components:
   - type: ReactorPart
