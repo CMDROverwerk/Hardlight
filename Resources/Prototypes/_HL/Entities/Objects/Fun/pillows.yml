@@ -247,17 +247,17 @@
     sprite: _HL/Objects/Fun/pillows_special.rsi
     state: pillow_long_red_reigal
 
-#- type: entity
-#  id: PillowLunarNonanimated
-#  parent: BasePillow
-#  name: lunar pillow
-#  description: A pillow with a moon on it.
-#  components:
-#  - type: Item
-#    heldPrefix: whitepillow
-#  - type: Sprite
-#    sprite: _HL/Objects/Fun/pillows_special.rsi
-#    state: pillow_lunar_nonanimated
+- type: entity
+  id: PillowLunarNonanimated
+  parent: BasePillow
+  name: lunar pillow
+  description: A pillow with a moon on it.
+  components:
+  - type: Item
+    heldPrefix: whitepillow
+  - type: Sprite
+    sprite: _HL/Objects/Fun/pillows_special.rsi
+    state: pillow_lunar_nonanimated
 
 - type: entity
   id: PillowLunarNonanimatedHalfmoon
@@ -554,18 +554,6 @@
   - type: Sprite
     sprite: _HL/Objects/Fun/pillows_special.rsi
     state: pillow_head_humpper
-
-- type: entity
-  id: PillowLunarAnimated
-  parent: BasePillow
-  name: lunar animated pillow
-  description: A pillow with an animated moon on it.
-  components:
-  - type: Item
-    heldPrefix: whitepillow
-  - type: Sprite
-    sprite: _HL/Objects/Fun/pillows_special.rsi
-    state: pillow_lunar_animated
 
 - type: entity
   id: PillowPirate
