@@ -528,7 +528,7 @@
     accentVColor: "#a23e3e"
   - type: Icon
     state: pda-qm
-      - NanoChatCartridge # DeltaV
+
 
 - type: entity
   parent: BasePDA
@@ -1063,7 +1063,7 @@
     tags:
     - Admin
     - DoorBumpOpener
-      - NanoChatCartridge # DeltaV
+    - NanoChatCartridge # DeltaV
 
 - type: entity
   parent: CentcomPDA

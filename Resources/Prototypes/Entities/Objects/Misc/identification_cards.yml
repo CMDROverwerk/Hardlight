@@ -902,12 +902,12 @@
     - NuclearOperative
     - SyndicateAgent
     - Wizard
-  - type: NanoChatCard # DeltaV
-    notificationsMuted: true
   - type: Tag #  Ignore Chameleon tags
     tags:
     - Admin
     - DoorBumpOpener
+  - type: NanoChatCard # DeltaV
+    notificationsMuted: true
     listNumber: false
   - type: AgentIDCard
   - type: ActivatableUI
