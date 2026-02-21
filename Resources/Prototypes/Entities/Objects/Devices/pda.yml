@@ -1059,11 +1059,12 @@
       - LogProbeCartridge
       - WantedListCartridge
       - MedTekCartridge
+      - NanoChatCartridge # DeltaV
   - type: Tag #  Ignore Chameleon tags
     tags:
     - Admin
     - DoorBumpOpener
-    - NanoChatCartridge # DeltaV
+
 
 - type: entity
   parent: CentcomPDA

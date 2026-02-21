@@ -313,13 +313,6 @@
     sprite: /Textures/Objects/Fun/toys.rsi
     state: narplush
 
-- type: nanoChatEmoji
-  id: mothroach
-  category: Plushies
-  sprite:
-    sprite: /Textures/_Funkystation/Objects/Fun/toys.rsi
-    state: plushie_mothroach
-
 # Other
 - type: nanoChatEmoji
   id: floorgoblin
