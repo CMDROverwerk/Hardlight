@@ -16,7 +16,7 @@ public sealed class CompanySystem : EntitySystem
 
     // Dictionary to store original company preferences for players
     private readonly Dictionary<string, string> _playerOriginalCompanies = new();
-
+// Hardlight start
     private readonly HashSet<string> _commandJobs = new()
     {
         "StationCaptain",
@@ -39,7 +39,7 @@ public sealed class CompanySystem : EntitySystem
         "BrigMedic",
         "SecurityCadet"
     };
-
+// Hardlight end
     private readonly HashSet<string> _rogueJobs = new()
     {
         "PirateCaptain",
@@ -88,19 +88,20 @@ public sealed class CompanySystem : EntitySystem
         {
             _playerOriginalCompanies[playerId] = profileCompany;
         }
-
-        // Check if player's job is a command member
+        // Hardlight Start
+        // Check if player's job is a command member, 
         if (args.JobId != null && _commandJobs.Contains(args.JobId))
         {
             // Assign Station Command company
             companyComp.CompanyName = "StationCommand";
         }
-         // Check if player's job is a ColSec job
+         // Check if player's job is a ColSec job, 
         else if (args.JobId != null && _colsecJobs.Contains(args.JobId))
         {
             // Assign ColSec company
             companyComp.CompanyName = "ColSec";
         }
+        // Hardlight End
         // Check if player's job is one of the Rogue jobs
         else if (args.JobId != null && _rogueJobs.Contains(args.JobId))
         {

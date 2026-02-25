@@ -26,7 +26,8 @@
   name: Colonial Command
   color: "#2E9935"
   disabled: true
-  logins: # admins only here !!! or your PR will be CLOSED!!!! also serves as a example for ur whitelisted factions
+  # logins: - admins only here !!! or your PR will be CLOSED!!!! also serves as a example for ur whitelisted factions
+
 
 - type: company
   id: ColSec
