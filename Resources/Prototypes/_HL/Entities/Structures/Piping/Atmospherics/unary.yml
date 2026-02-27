@@ -1,0 +1,22 @@
+- type: entity
+  parent: [RecyclableItemSteelSmall, GasPipeBase]
+  id: GasPortStorage
+  name: storage port
+  description: For attaching portable canisters for storage only; allows anchoring but does not form a pipe connection.
+  placement:
+    mode: SnapgridCenter
+  components:
+    - type: SubFloorHide
+      visibleLayers:
+      - enum.SubfloorLayers.FirstLayer
+    - type: Sprite
+      sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
+      layers:
+        - state: gasCanisterPort
+          map: [ "enum.SubfloorLayers.FirstLayer" ]
+      # Use only the gas canister port visual on the subfloor first layer.
+    - type: Appearance
+    - type: GasPort
+    - type: Construction
+      graph: GasUnary
+      node: portstorage
