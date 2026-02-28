@@ -73,6 +73,12 @@
         enum.PowerDeviceVisualLayers.Powered:
           True: { visible: True }
           False: { visible: False }
+  - type: AutomationSlots # Goobstation
+    slots:
+    - !type:AutomatedBeakerSlot
+      input: PlumbingDispenser
+      output: PlumbingDispenser
+      slotName: mixer
   - type: Machine
     board: ElectrolysisUnitMachineCircuitboard
 
@@ -113,6 +119,12 @@
         enum.PowerDeviceVisualLayers.Powered:
           True: { visible: True }
           False: { visible: False }
+  - type: AutomationSlots # Goobstation
+    slots:
+    - !type:AutomatedBeakerSlot
+      input: PlumbingDispenser
+      output: PlumbingDispenser
+      slotName: mixer
   - type: ItemSlots
     slots:
       mixer:
