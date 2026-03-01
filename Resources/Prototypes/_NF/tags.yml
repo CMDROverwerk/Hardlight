@@ -168,4 +168,7 @@
   id: DemagImmune
 
 - type: Tag
+  id: Flammable
+
+- type: Tag
   id: NFHotdog
