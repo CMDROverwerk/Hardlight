@@ -21,6 +21,16 @@
   name: Radio host's over-ear headset
   description: An over-ear headset with extra foam padding around the ears.
   components:
+  - type: ActiveRadio
+    intrinsicChannels:
+    - Service
+    - Common
+    - RadioShow
+  - type: EncryptionKeyHolder
+    intrinsicChannels:
+    - Service
+    - Common
+    - RadioShow
   - type: Sprite
     sprite: _Goobstation/Clothing/Ears/Headsets/radiohost.rsi
   - type: Clothing
