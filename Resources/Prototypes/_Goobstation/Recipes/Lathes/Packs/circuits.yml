@@ -15,7 +15,4 @@
   id: ServiceBoardsGoob
   recipes:
   - VinylPlayerCircuitboard
-  - TapeDeckCircuitboard
-  - StationRadioServerCircuitboard
-  - StationRadioRigCircuitboard
   - StationRadioCircuitboard

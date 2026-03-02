@@ -14,7 +14,6 @@
   recipeUnlocks:
   - StationRadioCircuitboard
   - VinylPlayerCircuitboard
-  position: 2,6
 
 - type: technology
   id: HONKWeapons
