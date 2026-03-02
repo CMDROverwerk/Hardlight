@@ -18,7 +18,7 @@
   equipment:
     shoes: ClothingShoesColorWhite
     id: ReporterPDA
-    ears: ClothingHeadsetService
+    ears: ClothingHeadsetAltRadioHost
   storage:
     back:
     - RadioServerFlatpack
