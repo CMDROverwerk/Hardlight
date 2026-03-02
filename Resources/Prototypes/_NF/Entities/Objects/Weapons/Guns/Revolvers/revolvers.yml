@@ -63,7 +63,7 @@
   - type: Clothing
     sprite: Objects/Weapons/Guns/Revolvers/python.rsi
 
-- type: entity //Hardlight Addition Begin
+- type: entity #Hardlight Addition Begin
   id: NFWeaponRevolverRitland45Anom 
   parent: [ NFBaseWeaponRevolverChamber45, NFBaseWeaponFrameRevolverGorlex, BaseC3SyndicateContrabandNoValue ]
   name: ritland-45-Anom
@@ -73,7 +73,7 @@
   - type: Sprite
     sprite: Objects/Weapons/Guns/Revolvers/python.rsi
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Revolvers/python.rsi //Hardlight Addition End 
+    sprite: Objects/Weapons/Guns/Revolvers/python.rsi #Hardlight Addition End 
 
 - type: entity
   id: NFWeaponRevolverPirate
