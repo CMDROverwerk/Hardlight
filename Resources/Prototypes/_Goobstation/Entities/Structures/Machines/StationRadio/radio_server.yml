@@ -22,6 +22,7 @@
   - type: RadioMicrophone
     powerRequired: true
     broadcastChannel: RadioShow
+    frequency: 145
 
 - type: entity
   id: StationRadioRig
