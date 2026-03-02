@@ -1,11 +1,11 @@
 - type: entity
   parent: BaseFlatpack
-  id: StationRadioRig
+  id: RadioRigFlatpack
   name: radio rig flatpack
   description: A flatpack used for constructing a radio rig.
   components:
   - type: Flatpack
-    entity: ComputerCrewMonitoring
+    entity: StationRadioRig
 
 - type: entity
   parent: BaseFlatpack
