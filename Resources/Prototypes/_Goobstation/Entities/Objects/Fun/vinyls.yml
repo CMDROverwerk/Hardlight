@@ -886,7 +886,7 @@
     state: darkblue-vinyl-disk
   - type: Vinyl
     song:
-      path: /Audio/_Goobstation/RadioStation/music/showbegins.ogg
+      path: /Audio/_HL/RadioStation/music/showbegins.ogg
 
 - type: entity
   name: "vinyl disk: Young Spirits"
@@ -897,4 +897,4 @@
     state: darkblue-vinyl-disk
   - type: Vinyl
     song:
-      path: /Audio/_Goobstation/RadioStation/music/youngspirit.ogg
+      path: /Audio/_HL/RadioStation/music/youngspirit.ogg
