@@ -48,6 +48,11 @@ public sealed partial class NuclearReactorComponent : Component
     public ReactorPartComponent?[,] ComponentGrid;
 
     /// <summary>
+    /// Dictionary mapping grid positions to spawned entity UIDs for reactor parts removed from the grid
+    /// </summary>
+    public Dictionary<Vector2i, EntityUid> GridEntities = new();
+
+    /// <summary>
     /// Dictionary of data that determines the reactor grid's visuals
     /// </summary>
     [AutoNetworkedField]

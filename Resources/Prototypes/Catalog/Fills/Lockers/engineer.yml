@@ -231,7 +231,6 @@
     - id: GeigerCounter
       amount: !type:ConstantNumberSelector
         value: 2
-      amount: 2
     - id: RadiationBlockingProjector # Far Horizons
     - id: PillCanisterPotassiumIodide # Far Horizons
       prob: 0.75
