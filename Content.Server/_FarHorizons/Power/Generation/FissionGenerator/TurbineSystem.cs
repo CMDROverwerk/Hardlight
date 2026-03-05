@@ -86,8 +86,8 @@ public sealed class TurbineSystem : SharedTurbineSystem
         SubscribeLocalEvent<TurbineComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<TurbineComponent, ComponentShutdown>(OnShutdown);
 
-        SubscribeLocalEvent<GasTurbineComponent, DamageChangedEvent>(OnDamaged);
-        SubscribeLocalEvent<GasTurbineComponent, RejuvenateEvent>(OnRejuvenate);
+        SubscribeLocalEvent<TurbineComponent, DamageChangedEvent>(OnDamaged);
+        SubscribeLocalEvent<TurbineComponent, RejuvenateEvent>(OnRejuvenate);
 
         SubscribeLocalEvent<TurbineComponent, ItemSlotInsertAttemptEvent>(OnInsertAttempt);
         SubscribeLocalEvent<TurbineComponent, ItemSlotEjectAttemptEvent>(OnEjectAttempt);
@@ -617,7 +617,7 @@ public sealed class TurbineSystem : SharedTurbineSystem
         comp.Ruined = true;
     }
 
-    private void OnRejuvenate(EntityUid uid, GasTurbineComponent comp, ref RejuvenateEvent args)
+    private void OnRejuvenate(EntityUid uid, TurbineComponent comp, ref RejuvenateEvent args)
     {
         comp.RPM = 0;
         comp.CurrentBlade ??= SpawnInContainerOrDrop("SteelGasTurbineBlade", uid, BladeContainer);
@@ -630,7 +630,7 @@ public sealed class TurbineSystem : SharedTurbineSystem
         comp.IsSparking = false;
     }
 
-    private void OnEjectAttempt(EntityUid uid, GasTurbineComponent comp, ref ItemSlotEjectAttemptEvent args)
+    private void OnEjectAttempt(EntityUid uid, TurbineComponent comp, ref ItemSlotEjectAttemptEvent args)
     {
         if (args.Cancelled)
             return;

@@ -7,6 +7,7 @@
 
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage;
+using Content.Shared.DoAfter;
 using Content.Shared.Electrocution;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
@@ -16,6 +17,7 @@ using Content.Shared.Tools.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 
@@ -166,7 +168,7 @@ public abstract class SharedTurbineSystem : EntitySystem
             if (comp.BladeHealth >= comp.BladeHealthMax && !comp.Ruined)
                 return;
 
-            args.Handled = _toolSystem.UseTool(args.Used, args.User, uid, comp.RepairDelay, comp.RepairTool, new RepairFinishedEvent(), comp.RepairFuelCost);
+            args.Handled = _toolSystem.UseTool(args.Used, args.User, uid, comp.RepairDelay, comp.RepairTool, new RepairDoAfterEvent(), comp.RepairFuelCost);
         }
     }
 
@@ -229,4 +231,9 @@ public abstract class SharedTurbineSystem : EntitySystem
     }
 
     #endregion
+}
+
+[Serializable, NetSerializable]
+public sealed partial class RepairDoAfterEvent : SimpleDoAfterEvent
+{
 }

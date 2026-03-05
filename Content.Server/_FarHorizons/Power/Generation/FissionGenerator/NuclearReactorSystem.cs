@@ -16,6 +16,7 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared.Atmos;
+using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Radiation.Components;
@@ -558,6 +559,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
                         return;
                     MeltdownBadness += ((RC.Properties.Radioactivity * 2) + (RC.Properties.NeutronRadioactivity * 5) + (RC.Properties.FissileIsotopes * 10)) * (RC.Melted ? 2 : 1);
                     if (RC.HasRodType(ReactorPartComponent.RodTypes.GasChannel))
+                    {
                         _atmosphereSystem.Merge(comp.AirContents, RC.AirContents ?? new());
                         (RC.AirContents ?? new()).Clear();
                     }

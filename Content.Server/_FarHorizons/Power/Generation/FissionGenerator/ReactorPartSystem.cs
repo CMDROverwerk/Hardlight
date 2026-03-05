@@ -12,6 +12,7 @@ using Content.Shared._FarHorizons.Materials.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Nutrition;
 using Content.Shared.Radiation.Components;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Robust.Shared.Prototypes;
 
@@ -21,7 +22,7 @@ namespace Content.Server._FarHorizons.Power.Generation.FissionGenerator;
 // CC-BY-NC-SA-3.0
 // https://github.com/goonstation/goonstation/blob/master/code/obj/nuclearreactor/reactorcomponents.dm
 
-public sealed class ReactorPartSystem : SharedReactorPartSystem
+public sealed partial class ReactorPartSystem : SharedReactorPartSystem
 {
     [Dependency] private readonly AtmosphereSystem _atmosphereSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -71,6 +72,7 @@ public sealed class ReactorPartSystem : SharedReactorPartSystem
         SubscribeLocalEvent<ReactorPartComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<ReactorPartComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<ReactorPartComponent, IngestedEvent>(OnIngest);
+        SubscribeLocalEvent<ReactorPartComponent, AtmosExposedUpdateEvent>(OnAtmosExposed);
     }
 
     private void OnInit(EntityUid uid, ReactorPartComponent component, ref MapInitEvent args)
