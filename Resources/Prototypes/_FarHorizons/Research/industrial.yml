@@ -28,8 +28,6 @@
   - SilverGasTurbineStator
   technologyPrerequisites:
   - PowerGeneration
-  radioChannels:
-  - Engineering
 
 - type: technology
   id: NuclearPowerRecycling
@@ -55,5 +53,3 @@
   - GoldGasTurbineBlade
   technologyPrerequisites:
   - NuclearPowerGeneration
-  radioChannels:
-  - Engineering
