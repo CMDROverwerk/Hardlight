@@ -37,7 +37,7 @@ public sealed class TurbineSystem : SharedTurbineSystem
         SubscribeLocalEvent<TurbineComponent, AnimationCompletedEvent>(OnAnimationCompleted);
     }
 
-    protected override void OnRepairTurbineFinished(Entity<TurbineComponent> ent, ref RepairFinishedEvent args)
+    protected override void OnRepairTurbineFinished(Entity<TurbineComponent> ent, ref SharedRepairableSystem.RepairFinishedEvent args)
     {
         if (args.Cancelled)
             return;
