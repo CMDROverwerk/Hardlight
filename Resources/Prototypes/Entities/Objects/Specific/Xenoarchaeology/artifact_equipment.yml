@@ -136,8 +136,6 @@
     soundHit:
       path: "/Audio/Weapons/smash.ogg"
   - type: Appearance
-  - type: AccessReader
-    access: [["Research"], ["Cargo"]]
   - type: Lock
   - type: SuppressArtifactContainer
   - type: RadiationBlockingContainer
