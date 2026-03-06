@@ -1,4 +1,4 @@
-namespace Content.Server._Goobstation.Contraband;
+namespace Content.Goobstation.Shared.Contraband;
 
 /// <summary>
 /// added to items that will not be detected like shiv
