@@ -19,7 +19,7 @@
 - type: entity
   parent: FoodPoppy
   id: PoppyChameleon
-  categories: [ HideSpawnMenu ]
+  suffix: Chameleonable Version
   components:
   - type: Tag
     tags:
@@ -28,7 +28,7 @@
 - type: entity
   parent: FoodLily
   id: LilyChameleon
-  categories: [ HideSpawnMenu ]
+  suffix: Chameleonable Version
   components:
   - type: Tag
     tags:
@@ -37,7 +37,7 @@
 - type: entity
   parent: FoodAmbrosiaVulgaris
   id: AmbrosiaVulgarisChameleon
-  categories: [ HideSpawnMenu ]
+  suffix: Chameleonable Version
   components:
   - type: Tag
     tags:
@@ -46,7 +46,7 @@
 - type: entity
   parent: FoodAmbrosiaDeus
   id: AmbrosiaDeusChameleon
-  categories: [ HideSpawnMenu ]
+  suffix: Chameleonable Version
   components:
   - type: Tag
     tags:
