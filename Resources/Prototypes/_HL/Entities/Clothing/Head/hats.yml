@@ -15,3 +15,39 @@
     - ClothMade
     - WhitelistChameleon
     - HamsterWearable
+
+- type: entity
+  parent: FoodPoppy
+  id: PoppyChameleon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+
+- type: entity
+  parent: FoodLily
+  id: LilyChameleon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+
+- type: entity
+  parent: FoodAmbrosiaVulgaris
+  id: AmbrosiaVulgarisChameleon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+
+- type: entity
+  parent: FoodAmbrosiaDeus
+  id: AmbrosiaDeusChameleon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - WhitelistChameleon
