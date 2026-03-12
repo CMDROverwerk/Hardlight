@@ -4,7 +4,7 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 02/02/2026 23:56:15
+  time: 03/12/2026 20:22:55
   entityCount: 194
 maps: []
 grids:
@@ -240,6 +240,7 @@ entities:
       id: Mosquito
     - type: IFF
       color: '#FFFFFFFF'
+    - type: ImplicitRoof
 - proto: AirAlarm
   entities:
   - uid: 2

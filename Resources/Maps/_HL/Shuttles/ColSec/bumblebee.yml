@@ -4,7 +4,7 @@ meta:
   engineVersion: 267.3.0
   forkId: ""
   forkVersion: ""
-  time: 02/18/2026 23:21:46
+  time: 03/12/2026 20:21:55
   entityCount: 200
 maps: []
 grids:
@@ -260,6 +260,7 @@ entities:
       id: Bumblebee
     - type: IFF
       color: '#FFFFFFFF'
+    - type: ImplicitRoof
 - proto: AirAlarm
   entities:
   - uid: 2
