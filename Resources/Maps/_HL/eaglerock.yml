@@ -8585,6 +8585,11 @@ entities:
     - type: Transform
       pos: 1.5,43.5
       parent: 2
+  - uid: 21278
+    components:
+    - type: Transform
+      pos: 1.5,43.5
+      parent: 2
 - proto: AirlockExternalGlassAtmosphericsLocked
   entities:
   - uid: 304
