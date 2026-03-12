@@ -10,7 +10,6 @@
     mayTransfer: true
     whitelist:
       tags:
-        - Cartridge762x39mm
         - Cartridge762x39mmFMJ
         - Cartridge556x45mmImprovised
     proto: Cartridge556x45mmFMJ
