@@ -1,0 +1,42 @@
+# Author Info
+# GitHub: Generic_Eagle
+# Discord: Generic_Eagle
+
+# Maintainer Info
+# GitHub: Generic_Eagle
+# Discord: Generic_Eagle
+
+# Shuttle Notes:
+#
+- type: vessel
+  id: Herzyn
+  name: C.C.S Herzyn
+  description: A sector combat vessel meant to dish out heavy hits and tank them in turn.
+  price: 200000  # ~147k appraisal value. Boosting to 200K as a fun markup for its power as a ship.
+  category: Large
+  group: Security
+  access: Security
+  shuttlePath: /Maps/_HL/Shuttles/ColSec/herzyn.yml
+  guidebookPage: Null
+  class:
+  - Capital
+  engine:
+  - AME
+
+- type: gameMap
+  id: Herzyn
+  mapName: 'C.C.S Herzyn'
+  mapPath: /Maps/_HL/Shuttles/ColSec/herzyn.yml
+  minPlayers: 0
+  stations:
+    Herzyn:
+      stationProto: StandardFrontierSecurityVessel
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Herzyn {1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs: {}
+
