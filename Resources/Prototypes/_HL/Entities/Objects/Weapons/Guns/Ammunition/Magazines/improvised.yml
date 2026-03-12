@@ -11,6 +11,7 @@
     whitelist:
       tags:
         - Cartridge762x39mmFMJ
+        - Cartridge556x45mmFMJ
         - Cartridge556x45mmImprovised
     proto: Cartridge556x45mmFMJ
     capacity: 20
