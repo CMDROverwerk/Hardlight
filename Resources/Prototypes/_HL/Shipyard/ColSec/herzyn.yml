@@ -6,7 +6,7 @@
 # GitHub: Nikode16
 # Discord: niko_de16
 
-# Used Generic_Eagle ships code as a template for this one! First time for me :3
+# Generic_Eagle helped me a bunch with this. Thanks Generic!
 
 # Shuttle Notes:
 #
@@ -14,7 +14,7 @@
   id: Herzyn
   name: C.C.S Herzyn
   description: A sector combat vessel meant to dish out heavy hits and tank them in turn.
-  price: 200000  # ~147k appraisal value. Boosting to 200K as a fun markup for its power as a ship.
+  price: 250000  # ~220k appraisal value. Boosting to 250K for a reasonable markup.
   category: Large
   group: Security
   access: Security
@@ -41,4 +41,3 @@
             prefixCreator: '14'
         - type: StationJobs
           availableJobs: {}
-
