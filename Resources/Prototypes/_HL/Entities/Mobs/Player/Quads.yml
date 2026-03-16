@@ -30,6 +30,8 @@
         - BorgModuleTool
         - BorgModuleDiagnosis
         - BorgModuleTreatment
+  - type: SurgerySpeedModifier #shitmed
+    speedModifier: 1.5
   - type: ItemSlots
     slots:
       cell_slot:
