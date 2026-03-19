@@ -258,6 +258,7 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Bumblebee
+    - type: InitRepairSnapshot
     - type: IFF
       color: '#FFFFFFFF'
 - proto: AirAlarm
