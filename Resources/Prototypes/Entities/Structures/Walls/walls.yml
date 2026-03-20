@@ -875,6 +875,7 @@
     delay: 8 #Frontier
     fx: EffectRCDDeconstruct8 #Frontier
     # Mono
+  - type: ShipRepairable
     repairTime: 3
     repairCost: 6
 
