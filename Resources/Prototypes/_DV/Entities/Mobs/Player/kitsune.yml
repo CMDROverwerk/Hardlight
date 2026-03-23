@@ -26,3 +26,5 @@
     damage:
       types:
         Heat: 5
+  components:
+  - type: PotentialPsionic #HL -Irkalla Edit- Makes Kitsunes Psyker-Capable
