@@ -4,4 +4,4 @@
   parent: BaseMobFeroxi
   id: MobFeroxi
   components:
-  - type: PotentialPsionic #Irkalla Makes Sharks Psyker-Capable
+  - type: PotentialPsionic #HL -Irkalla Edit- Makes Sharks Psyker-Capable
