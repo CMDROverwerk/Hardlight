@@ -1,0 +1,684 @@
+#Fire swords
+
+- type: entity
+  name: Sabre of fire
+  parent: [ CaptainSabre, BaseC3WizardContraband ]
+  id: FireSabre
+  description: A ceremonial weapon belonging to the captain of the station.
+  components:
+  - type: IgniteOnMeleeHit
+    fireStacks: 0.3
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 15
+        Heat: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladelightburn.ogg
+  - type: Reflect
+    reflectProb: .1
+    spread: 90
+  - type: Item
+    sprite: Objects/Weapons/Melee/captain_sabre.rsi
+
+- type: entity
+  name: Katana of fire
+  parent: [ Katana, BaseC3WizardContraband ]
+  id: FireKatana
+  description: Ancient craftwork made with not so ancient plasteel.
+  components:
+  - type: IgniteOnMeleeHit
+    fireStacks: 0.45
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/katana.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 15
+        Heat: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladelightburn.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/katana.rsi
+    
+- type: entity
+  name: Claymore of fire
+  parent: [ Claymore, BaseC3WizardContraband ]
+  id: FireClaymore
+  description: An ancient war blade.
+  components:
+  - type: IgniteOnMeleeHit
+    fireStacks: 0.60
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/claymore.rsi
+  - type: MeleeWeapon
+    attackRate: 0.75
+    damage:
+      types:
+        Slash: 20
+        Heat: 10
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladelightburn.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/claymore.rsi
+
+- type: entity
+  name: Cutlass of Fire
+  parent: [ Cutlass, BaseC3WizardContraband ]
+  id: FireCutlass
+  description: A wickedly curved blade, often seen in the hands of space pirates.
+  components:
+  - type: IgniteOnMeleeHit
+    fireStacks: 0.45
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Heat: 8
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladelightburn.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+    
+- type: entity
+  name: Sickle of fire
+  parent: [ Sickle, BaseC3WizardContraband ]
+  id: FireSickle
+  description: A wickedly curved blade, but not in the way a cutlass is.
+  components:
+  - type: IgniteOnMeleeHit
+    fireStacks: 0.45
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/sickle.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Heat: 8
+    wideAnimationRotation: 135
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladelightburn.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/sickle.rsi
+    
+#Ice swords
+
+- type: entity
+  name: Sabre of ice
+  parent: [ CaptainSabre, BaseC3WizardContraband ]
+  id: IceSabre
+  description: A ceremonial weapon belonging to the captain of the station.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 50
+        reagents:
+        - ReagentId: Fresium
+          Quantity: 50
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: Fresium
+        Quantity: 1
+  - type: MeleeChemicalInjector
+    transferAmount: 5
+    solution: melee
+    pierceArmor: true
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 15
+        Cold: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladewhoosh.ogg
+  - type: Reflect
+    reflectProb: .1
+    spread: 90
+  - type: Item
+    sprite: Objects/Weapons/Melee/captain_sabre.rsi
+
+- type: entity
+  name: Katana of ice
+  parent: [ Katana, BaseC3WizardContraband ]
+  id: IceKatana
+  description: Ancient craftwork made with not so ancient plasteel.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 50
+        reagents:
+        - ReagentId: Fresium
+          Quantity: 50
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: Fresium
+        Quantity: 1
+  - type: MeleeChemicalInjector
+    transferAmount: 7
+    solution: melee
+    pierceArmor: true
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/katana.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 15
+        Cold: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladewhoosh.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/katana.rsi
+    
+- type: entity
+  name: Claymore of ice
+  parent: [ Claymore, BaseC3WizardContraband ]
+  id: IceClaymore
+  description: An ancient war blade.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 50
+        reagents:
+        - ReagentId: Fresium
+          Quantity: 50
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: Fresium
+        Quantity: 1
+  - type: MeleeChemicalInjector
+    transferAmount: 10
+    solution: melee
+    pierceArmor: true
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/claymore.rsi
+  - type: MeleeWeapon
+    attackRate: 0.75
+    damage:
+      types:
+        Slash: 20
+        Cold: 10
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladewhoosh.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/claymore.rsi
+
+- type: entity
+  name: Cutlass of ice
+  parent: [ Cutlass, BaseC3WizardContraband ]
+  id: IceCutlass
+  description: A wickedly curved blade, often seen in the hands of space pirates.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 50
+        reagents:
+        - ReagentId: Fresium
+          Quantity: 50
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: Fresium
+        Quantity: 1
+  - type: MeleeChemicalInjector
+    transferAmount: 7
+    solution: melee
+    pierceArmor: true
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Cold: 8
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladewhoosh.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+    
+- type: entity
+  name: Sickle of ice
+  parent: [ Sickle, BaseC3WizardContraband ]
+  id: IceSickle
+  description: A wickedly curved blade, but not in the way a cutlass is.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 50
+        reagents:
+        - ReagentId: Fresium
+          Quantity: 50
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: Fresium
+        Quantity: 1
+  - type: MeleeChemicalInjector
+    transferAmount: 7
+    solution: melee
+    pierceArmor: true
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/sickle.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Cold: 8
+    wideAnimationRotation: 135
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladewhoosh.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/sickle.rsi
+    
+#Acid swords
+
+- type: entity
+  name: Sabre of acid
+  parent: [ CaptainSabre, BaseC3WizardContraband ]
+  id: AcidSabre
+  description: A ceremonial weapon belonging to the captain of the station.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 30
+        reagents:
+        - ReagentId: PolytrinicAcid
+          Quantity: 30
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: PolytrinicAcid
+        Quantity: 0.2
+  - type: MeleeChemicalInjector
+    transferAmount: 2
+    solution: melee
+    pierceArmor: false
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 17
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeslice.ogg
+  - type: Reflect
+    reflectProb: .1
+    spread: 90
+  - type: Item
+    sprite: Objects/Weapons/Melee/captain_sabre.rsi
+
+- type: entity
+  name: Katana of acid
+  parent: [ Katana, BaseC3WizardContraband ]
+  id: AcidKatana
+  description: Ancient craftwork made with not so ancient plasteel.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 30
+        reagents:
+        - ReagentId: PolytrinicAcid
+          Quantity: 30
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: PolytrinicAcid
+        Quantity: 0.2
+  - type: MeleeChemicalInjector
+    transferAmount: 3
+    solution: melee
+    pierceArmor: false
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/katana.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 15
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeslice.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/katana.rsi
+    
+- type: entity
+  name: Claymore of acid
+  parent: [ Claymore, BaseC3WizardContraband ]
+  id: AcidClaymore
+  description: An ancient war blade.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 30
+        reagents:
+        - ReagentId: PolytrinicAcid
+          Quantity: 30
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: PolytrinicAcid
+        Quantity: 0.2
+  - type: MeleeChemicalInjector
+    transferAmount: 5
+    solution: melee
+    pierceArmor: false
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/claymore.rsi
+  - type: MeleeWeapon
+    attackRate: 0.75
+    damage:
+      types:
+        Slash: 20
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeslice.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/claymore.rsi
+
+- type: entity
+  name: Cutlass of acid
+  parent: [ Cutlass, BaseC3WizardContraband ]
+  id: AcidCutlass
+  description: A wickedly curved blade, often seen in the hands of space pirates.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 30
+        reagents:
+        - ReagentId: PolytrinicAcid
+          Quantity: 30
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: PolytrinicAcid
+        Quantity: 0.2
+  - type: MeleeChemicalInjector
+    transferAmount: 3
+    solution: melee
+    pierceArmor: false
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeslice.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+    
+- type: entity
+  name: Sickle of acid
+  parent: [ Sickle, BaseC3WizardContraband ]
+  id: AcidSickle
+  description: A wickedly curved blade, but not in the way a cutlass is.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 30
+        reagents:
+        - ReagentId: PolytrinicAcid
+          Quantity: 30
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: PolytrinicAcid
+        Quantity: 0.2
+  - type: MeleeChemicalInjector
+    transferAmount: 3
+    solution: melee
+    pierceArmor: false
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/sickle.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+    wideAnimationRotation: 135
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeslice.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/sickle.rsi
+    
+#Shock swords
+
+- type: entity
+  name: Sabre of lightning
+  parent: [ CaptainSabre, BaseC3WizardContraband ]
+  id: ShockSabre
+  description: A ceremonial weapon belonging to the captain of the station.
+  components:
+  - type: StaminaDamageOnHit
+    damage: 15
+  - type: StaminaDamageOnCollide
+    damage: 25
+  - type: LandAtCursor
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 15
+        Shock: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladetesla.ogg
+  - type: Reflect
+    reflectProb: .1
+    spread: 90
+  - type: Item
+    sprite: Objects/Weapons/Melee/captain_sabre.rsi
+
+- type: entity
+  name: Katana of lightning
+  parent: [ Katana, BaseC3WizardContraband ]
+  id: ShockKatana
+  description: Ancient craftwork made with not so ancient plasteel.
+  components:
+  - type: StaminaDamageOnHit
+    damage: 15
+  - type: StaminaDamageOnCollide
+    damage: 25
+  - type: LandAtCursor
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/katana.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 15
+        Shock: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladetesla.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/katana.rsi
+    
+- type: entity
+  name: claymore of lightning
+  parent: [ Claymore, BaseC3WizardContraband ]
+  id: ShockClaymore
+  description: An ancient war blade.
+  components:
+  - type: StaminaDamageOnHit
+    damage: 15
+  - type: StaminaDamageOnCollide
+    damage: 25
+  - type: LandAtCursor
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/claymore.rsi
+  - type: MeleeWeapon
+    attackRate: 0.75
+    damage:
+      types:
+        Slash: 20
+        Shock: 10
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladetesla.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/claymore.rsi
+
+- type: entity
+  name: Cutlass of lightning
+  parent: [ Cutlass, BaseC3WizardContraband ]
+  id: ShockCutlass
+  description: A wickedly curved blade, often seen in the hands of space pirates.
+  components:
+  - type: StaminaDamageOnHit
+    damage: 15
+  - type: StaminaDamageOnCollide
+    damage: 25
+  - type: LandAtCursor
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Shock: 8
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladetesla.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+    
+- type: entity
+  name: Sickle of lightning
+  parent: [ Sickle, BaseC3WizardContraband ]
+  id: ShockSickle
+  description: A wickedly curved blade, but not in the way a cutlass is.
+  components:
+  - type: StaminaDamageOnHit
+    damage: 15
+  - type: StaminaDamageOnCollide
+    damage: 25
+  - type: LandAtCursor
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/sickle.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Shock: 8
+    wideAnimationRotation: 135
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladetesla.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/sickle.rsi
+    
+#Rad swords
+
+- type: entity
+  name: Sabre of radiation
+  parent: [ CaptainSabre, BaseC3WizardContraband ]
+  id: RadSabre
+  description: A ceremonial weapon belonging to the captain of the station.
+  components:
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 15
+        Radiation: 10
+        Genetic: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeradpulse3.ogg
+  - type: Reflect
+    reflectProb: .1
+    spread: 90
+  - type: Item
+    sprite: Objects/Weapons/Melee/captain_sabre.rsi
+
+- type: entity
+  name: Katana of radiation
+  parent: [ Katana, BaseC3WizardContraband ]
+  id: RadKatana
+  description: Ancient craftwork made with not so ancient plasteel.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/katana.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 15
+        Radiation: 10
+        Genetic: 5
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeradpulse3.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/katana.rsi
+    
+- type: entity
+  name: Claymore of radiation
+  parent: [ Claymore, BaseC3WizardContraband ]
+  id: RadClaymore
+  description: An ancient war blade.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/claymore.rsi
+  - type: MeleeWeapon
+    attackRate: 0.75
+    damage:
+      types:
+        Slash: 20
+        Radiation: 10
+        Genetic: 10
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeradpulse3.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/claymore.rsi
+
+- type: entity
+  name: Cutlass of radiation
+  parent: [ Cutlass, BaseC3WizardContraband ]
+  id: RadCutlass
+  description: A wickedly curved blade, often seen in the hands of space pirates.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Radiation: 10
+        Genetic: 6
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeradpulse3.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/cutlass.rsi
+    
+- type: entity
+  name: Sickle of radiation
+  parent: [ Sickle, BaseC3WizardContraband ]
+  id: RadSickle
+  description: A wickedly curved blade, but not in the way a cutlass is.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/sickle.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 16
+        Radiation: 10
+        Genetic: 6
+    wideAnimationRotation: 135
+    soundHit:
+        path: /Audio/_HL/Weapons/Melee/bladeradpulse3.ogg
+  - type: Item
+    sprite: Objects/Weapons/Melee/sickle.rsi
