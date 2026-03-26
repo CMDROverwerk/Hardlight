@@ -118,7 +118,6 @@
   startNode: start
   targetNode: MonoCatwalk
   category: construction-category-structures
-  description: Just like a lattice. Except it looks better.
   conditions:
   - !type:TileNotBlocked
     failIfSpace: false
@@ -126,10 +125,7 @@
     targets:
     - Lattice
     - Plating
-  icon:
-    sprite: _Mono/Structures/steel_catwalk.rsi
-    state: catwalk_preview
-  objectType: Structure
+    objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
 
@@ -166,7 +162,6 @@
   startNode: start
   targetNode: MonoCatwalk
   category: construction-category-structures
-  description: Just like a lattice. Except it looks better.
   conditions:
   - !type:TileNotBlocked
     failIfSpace: false
@@ -214,7 +209,6 @@
   startNode: start
   targetNode: MonoCatwalk
   category: construction-category-structures
-  description: Just like a lattice. Except it looks better.
   conditions:
   - !type:TileNotBlocked
     failIfSpace: false
