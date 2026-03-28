@@ -69,6 +69,13 @@
     Brass: 30
 
 - type: latheRecipe
+  id: BulletCasing8x65mmSKR
+  result: MaterialBulletCasing8x65mmSKR
+  completetime: 5
+  materials:
+    Brass: 30
+
+- type: latheRecipe
   id: BulletCasing23x75mm
   result: MaterialBulletCasing23x75mm
   completetime: 5
