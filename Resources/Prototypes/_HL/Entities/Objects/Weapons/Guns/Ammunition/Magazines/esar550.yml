@@ -1,9 +1,8 @@
 - type: entity
-  parent: BasePowerCell
   id: MagazineEsar550
   name: Esar-550 Magazine
   description: An energy cell designed for the ESAR-550 Energy SMG.
-  parent: [BaseItem, BaseC3ContrabandUnredeemable, RecyclableItemSteelTiny]
+  parent: [BasePowerCell, BaseItem, BaseC3ContrabandUnredeemable, RecyclableItemSteelTiny]
   components:
   - type: Tag
     tags:
