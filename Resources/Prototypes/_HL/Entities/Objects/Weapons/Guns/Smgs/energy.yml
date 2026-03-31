@@ -1,47 +1,52 @@
 - type: entity
   name: ESAR-550
-  parent: [BaseC3ContrabandUnredeemable, BaseWeaponPowerCell, BaseGunWieldable]
+  parent: [BaseC3ContrabandUnredeemable, BaseWeaponPowerCell]
   id: WeaponSubMachineGunEsar550
-  description: The Energy Security Auto Rifle was originally designed to replace the aging WT-550s, however after budgetary concerns, it was pawned off to friendly sectors.
+  description: The Energy Security Auto Rifle was originally designed to replace the aging WT-550s. However, after budgetary concerns, it was pawned off to friendly sectors.
   components:
   - type: Item
     size: Large
-    sprite: _HL/Objects/Weapons/Guns/Smgs/Esar550.rsi
+    sprite: _HL/Objects/Weapons/Guns/Smgs/esar550.rsi
   - type: Sprite
-    sprite: _HL/Objects/Weapons/Guns/Smgs/Esar550.rsi
+    sprite: _HL/Objects/Weapons/Guns/Smgs/esar550.rsi
     layers:
       - state: base
         map: ["enum.GunVisualLayers.Base"]
+      - state: base-unshaded
+        map: ["enum.GunVisualLayers.BaseUnshaded"]
+        shader: unshaded
       - state: mag-0
         map: ["enum.GunVisualLayers.Mag"]
+      - state: mag-unshaded-0
+        map: ["enum.GunVisualLayers.MagUnshaded"]
+        shader: unshaded
   - type: Clothing
-    sprite: _HL/Objects/Weapons/Guns/Smgs/Esar550.rsi 
-    quickEquip: false
+    sprite: _HL/Objects/Weapons/Guns/Smgs/esar550.rsi 
     slots:
     - Back
     - suitStorage
-  - type: HitscanBatteryAmmoProvider
-    proto: RailgunLaser
-    fireCost: 500
+  - type: ProjectileBatteryAmmoProvider
+    proto: HLBulletEsar550
+    fireCost: 100
   - type: Gun
     fireRate: 5.5
-    selectedMode: SemiAuto
+    selectedMode: FullAuto
     availableModes:
-    - SemiAuto
+    - FullAuto
     soundGunshot:
-      path: /Audio/_HL/Weapons/Guns/Rifles/peregrineShoot.ogg # Credit: Freesound Community on Pixabay
+      path: /Audio/_DV/Weapons/Guns/Gunshots/laser.ogg
   - type: ItemSlots
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
         startingItem: MagazineEsar550
-        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
-        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        insertSound: /Audio/Weapons/Guns/MagIn/smg_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
         whitelist:
           tags:
             - MagazineEsar550Tag
   - type: GunRequiresWield
   - type: MagazineVisuals
     magState: mag
-    steps: 1
+    steps: 6
     zeroVisible: true
