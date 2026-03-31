@@ -8,6 +8,14 @@
   "copyright": "Va11-HallA by Sukeban games, sign taken from https://github.com/vgstation-coders/vgstation13",
   "states": [
     {
+      "name": "empty",
+      "delays": [
+        [
+          1
+        ]
+      ]
+    },
+    {
       "name": "va11halla",
       "delays": [
           [
