@@ -55,7 +55,7 @@
   name: ESAR-550 Case
   parent: WeaponCaseLong
   id: WeaponCaseLongESAR550
-  Description: A case containing the Head of Security's ESAR-550 and 3 additional magazines.
+  description: A case containing the Head of Security's ESAR-550 and 3 additional magazines.
   suffix: DO NOT MAP
 #  categories: [ HideSpawnMenu ]
   components:
