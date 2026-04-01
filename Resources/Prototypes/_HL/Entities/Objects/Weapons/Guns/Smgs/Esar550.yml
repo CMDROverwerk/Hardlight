@@ -2,7 +2,7 @@
   name: ESAR-550
   parent: [BaseC3ContrabandUnredeemable, BaseWeaponPowerCell]
   id: WeaponSubMachineGunEsar550
-  description: The Energy Security Auto Rifle was originally designed to replace the aging WT-550s. However, after budgetary concerns, it was pawned off to friendly sectors.
+  description: The Energy Security Auto Rifle, originally designed to replace the aging WT-550s, was made available to friendly sectors after several budget cuts to production lines.
   components:
   - type: Item
     size: Large
@@ -50,3 +50,18 @@
     magState: mag
     steps: 6
     zeroVisible: true
+
+- type: entity
+  name: ESAR-550 Case
+  parent: WeaponCaseLong
+  id: WeaponCaseLongESAR550
+  Description: A case containing the Head of Security's ESAR-550 and 3 additional magazines.
+  suffix: DO NOT MAP
+#  categories: [ HideSpawnMenu ]
+  components:
+  - type: StorageFill
+    contents:
+    - id: WeaponSubMachineGunEsar550
+      amount: 1
+    - id: MagazineEsar550
+      amount: 3
