@@ -98,7 +98,7 @@
   - type: SpawnItemsOnUse
     items:
       - id: FireSabre
-        prob: 0.1
+        prob: 0.05
       - id: FireKatana
         prob: 0.1
       - id: FireClaymore
@@ -117,7 +117,7 @@
   - type: SpawnItemsOnUse
     items:
       - id: IceSabre
-        prob: 0.1
+        prob: 0.05
       - id: IceKatana
         prob: 0.1
       - id: IceClaymore
@@ -137,7 +137,7 @@
   - type: SpawnItemsOnUse
     items:
       - id: AcidSabre
-        prob: 0.1
+        prob: 0.05
       - id: AcidKatana
         prob: 0.1
       - id: AcidClaymore
@@ -156,7 +156,7 @@
   - type: SpawnItemsOnUse
     items:
       - id: ShockSabre
-        prob: 0.1
+        prob: 0.05
       - id: ShockKatana
         prob: 0.1
       - id: ShockClaymore
@@ -175,7 +175,7 @@
   - type: SpawnItemsOnUse
     items:
       - id: RadSabre
-        prob: 0.1
+        prob: 0.05
       - id: RadKatana
         prob: 0.1
       - id: RadClaymore
