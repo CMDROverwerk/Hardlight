@@ -1,0 +1,171 @@
+- type: entity
+  id: SynthLeftArmCybernetic
+  parent: LeftArmHuman
+  abstract: true
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticJWLLArm
+  - type: GenerateChildPart
+    id: SynthLeftHandCybernetic
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "l_arm"
+
+- type: entity
+  id: SynthRightArmCybernetic
+  parent: RightArmHuman
+  abstract: true
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticJWLRArm
+  - type: GenerateChildPart
+    id: SynthRightHandCybernetic
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "r_arm"
+
+- type: entity
+  id: SynthLeftLegCybernetic
+  parent: LeftLegHuman
+  abstract: true
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticSPEEDLLeg
+  - type: GenerateChildPart
+    id: SynthLeftFootCybernetic
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "l_leg"
+
+- type: entity
+  id: SynthRightLegCybernetic
+  parent: RightLegHuman
+  abstract: true
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticSPEEDRLeg
+  - type: GenerateChildPart
+    id: SynthRightFootCybernetic
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "r_leg"
+
+- type: entity
+  id: SynthLeftHandCybernetic
+  parent: LeftHandHuman
+  name: cybernetic left hand
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticBishopLHand
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "l_hand"
+
+- type: entity
+  id: SynthRightHandCybernetic
+  parent: RightHandHuman
+  name: cybernetic right hand
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticBishopRHand
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "r_hand"
+
+- type: entity
+  id: SynthLeftFootCybernetic
+  parent: LeftFootHuman
+  name: cybernetic left foot
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticBishopLFoot
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "l_foot"
+
+- type: entity
+  id: SynthRightFootCybernetic
+  parent: RightFootHuman
+  name: cybernetic right foot
+  components:
+  - type: Damageable
+    damageContainer: Silicon
+  - type: BodyPart
+    baseLayerId: MobCyberneticBishopRFoot
+  - type: Cybernetics
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: "r_foot"
+
+- type: entity
+  parent: LeftArmCybernetic
+  id: SynthJawsOfLifeLeftArm
+  name: bio-synthetic J.W.L left arm
+  description: A cybernetic left arm with the ability to pry doors open.
+  components:
+  - type: BodyPart
+    onAdd:
+    - type: Prying
+      speedModifier: 1.5
+      pryPowered: true
+
+- type: entity
+  parent: RightArmCybernetic
+  id: SynthJawsOfLifeRightArm
+  name: bio-synthetic J.W.L right arm
+  description: A cybernetic right arm with the ability to pry doors open.
+  components:
+  - type: BodyPart
+    onAdd:
+    - type: Prying
+      speedModifier: 1.5
+      pryPowered: true
+
+- type: entity
+  parent: LeftLegCybernetic
+  id: SynthSpeedLeftLeg
+  name: bio-synthetic S.P.E.E.D left leg
+  description: A cybernetic left leg that allows its wearer to run faster.
+  components:
+  - type: MovementBodyPart
+    walkSpeed: 2.6 # Hardlight speed change
+    sprintSpeed: 4.7 # Hardlight speed change
+  - type: BodyPart
+    onAdd:
+    # - type: NoSlip Hardlight
+    - type: ProtectedFromStepTriggers
+
+- type: entity
+  parent: SynthRightLegCybernetic
+  id: SynthSpeedRightLeg
+  name: bio-synthetic S.P.E.E.D right leg
+  description: A cybernetic left leg that allows its wearer to run faster.
+  components:
+  - type: MovementBodyPart
+    walkSpeed: 2.6 # Hardlight speed change
+    sprintSpeed: 4.7 # Hardlight speed change
+  - type: BodyPart
+    onAdd:
+    # - type: NoSlip Hardlight
+    - type: ProtectedFromStepTriggers

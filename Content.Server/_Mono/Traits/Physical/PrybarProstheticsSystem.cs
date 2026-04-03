@@ -57,7 +57,7 @@ public sealed class PrybarProstheticsSystem : EntitySystem
             {
                 if (TryComp(leftArm, out BodyPartComponent? leftArmPart))
                 {
-                    SpawnAndReplace("JawsOfLifeLeftArm", torso, "left arm");
+                    SpawnAndReplace("SynthJawsOfLifeLeftArm", torso, "left arm");
                 }
             }
         }
@@ -70,7 +70,7 @@ public sealed class PrybarProstheticsSystem : EntitySystem
             {
                 if (TryComp(rightArm, out BodyPartComponent? rightArmPart))
                 {
-                    SpawnAndReplace("JawsOfLifeRightArm", torso, "right arm");
+                    SpawnAndReplace("SynthJawsOfLifeRightArm", torso, "right arm");
                 }
             }
         }
