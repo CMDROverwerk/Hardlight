@@ -6,6 +6,7 @@
   cooldown: 5
   globalCooldown: true
   range: {max: 0.666} # Very close-range
+  requiresCanInteract: false
   hideByRequirement: true
   requirement:
     !type:ComplexRequirement
