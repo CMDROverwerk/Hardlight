@@ -50,7 +50,7 @@ public sealed class BionicLegsSystem : EntitySystem
             foreach (var leftLeg in leftLegContainer.ContainedEntities.ToArray())
             {
                 if (TryComp(leftLeg, out BodyPartComponent? leftLegPart))
-                    SpawnAndReplace("SynthSpeedLeftLeg", torso, "left leg");
+                    SpawnAndReplace("SpeedLeftLeg", torso, "left leg");
             }
         }
 
@@ -61,7 +61,7 @@ public sealed class BionicLegsSystem : EntitySystem
             foreach (var rightLeg in rightLegContainer.ContainedEntities.ToArray())
             {
                 if (TryComp(rightLeg, out BodyPartComponent? rightLegPart))
-                    SpawnAndReplace("SynthSpeedRightLeg", torso, "right leg");
+                    SpawnAndReplace("SpeedRightLeg", torso, "right leg");
             }
         }
     }
