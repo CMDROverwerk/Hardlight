@@ -110,7 +110,6 @@ public sealed partial class SlotObstructionRequirement : InvertableInteractionRe
     }
 }
 // Hardlight - End
-// Hardlight - End
 
 public sealed partial class SelfTargetRequirement : InvertableInteractionRequirement
 {
