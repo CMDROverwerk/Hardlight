@@ -8,7 +8,7 @@
   range: {max: 0.666} # Very close-range
   requiresUnblocked: false
   exemptFromInteractionBlocker: true
-  hideByRequirement: false
+  hideByRequirement: true
   requirement:
     !type:ComplexRequirement
     requirements:

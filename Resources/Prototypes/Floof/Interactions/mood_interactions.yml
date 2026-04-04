@@ -7,7 +7,7 @@
   range: {max: 1}
   requiresUnblocked: false
   exemptFromInteractionBlocker: true
-  hideByRequirement: false
+  hideByRequirement: true
   requirement:
     !type:ComplexRequirement
     requirements:
@@ -34,7 +34,7 @@
   range: {max: 1}
   requiresUnblocked: false
   exemptFromInteractionBlocker: true
-  hideByRequirement: false
+  hideByRequirement: true
   requirement:
     !type:ComplexRequirement
     requirements:
