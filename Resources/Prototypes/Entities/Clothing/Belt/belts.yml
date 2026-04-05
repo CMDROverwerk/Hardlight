@@ -426,7 +426,7 @@
   #       - Seed
   #       - Smokable
   #       - HandLabeler
-        - BotanySwab
+  #       - BotanySwab
   - type: ItemMapper
     mapLayers:
       hatchet:
