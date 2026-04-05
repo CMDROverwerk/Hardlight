@@ -87,5 +87,9 @@
         prob: 0.03
       - id: AberrantSpikeGun
         prob: 0.03
+      - id: AberrantSpikeSniper
+        prob: 0.03
+      - id: AberrantSpikeShotgun
+        prob: 0.03
     sound:
       path: /Audio/Effects/gib2.ogg
