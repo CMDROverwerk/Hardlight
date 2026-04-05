@@ -97,7 +97,7 @@
   - UplinkCybernetics
 
 #How can you have thieving gloves that just give you away instantly?
-  - type: listing
+- type: listing
   id: UplinkgClothingThievingGloves
   name: uplink-clothing-chameleon-thieving-gloves-name
   description: uplink-clothing-chameleon-thieving-gloves-desc
