@@ -56,7 +56,6 @@
         maxVol: 5
   - type: MeleeChemicalInjector
     solution: melee
-    TransferAmount: 2.5
   - type: RefillableSolution
     solution: melee
   - type: InjectableSolution

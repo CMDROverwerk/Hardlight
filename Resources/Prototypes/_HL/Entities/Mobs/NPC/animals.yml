@@ -85,8 +85,7 @@
       - DoorBumpOpener
       - FootstepSound
   - type: NoSlip
-  - type: ReplacementAccent
-    accent: LizardAccent
+  - type: LizardAccent
   - type: Vocal
     sounds:
       Unsexed: MaleReptilian
