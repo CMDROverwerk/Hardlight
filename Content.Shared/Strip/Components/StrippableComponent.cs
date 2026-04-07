@@ -49,7 +49,7 @@ namespace Content.Shared.Strip.Components
         {
             get
             {
-                var time = TimeSpan.FromSeconds(Math.Round(Math.Max(InitialTime.TotalSeconds * Multiplier + Additive.TotalSeconds, 0.5f), 3, MidpointRounding.ToZero));
+                var time = TimeSpan.FromSeconds(Math.Round(Math.Max(InitialTime.TotalSeconds * Multiplier + Additive.TotalSeconds, 3.0f), 3, MidpointRounding.ToZero));
                 if (BestTimeOverride is { } best && best < time)
                 {
                     time = best;
