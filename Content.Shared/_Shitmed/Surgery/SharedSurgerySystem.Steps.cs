@@ -141,6 +141,7 @@ public abstract partial class SharedSurgerySystem
 
     private void OnToolCheck(Entity<SurgeryStepComponent> ent, ref SurgeryStepCompleteCheckEvent args)
     {
+        // HardLight start
         EntityUid part = args.Part;
         EntityUid body = args.Body;
 
@@ -155,6 +156,7 @@ public abstract partial class SharedSurgerySystem
             args.Cancelled = true;
             return;
         }
+        // HardLight end
     }
 
     private void OnToolCanPerform(Entity<SurgeryStepComponent> ent, ref SurgeryCanPerformStepEvent args)
