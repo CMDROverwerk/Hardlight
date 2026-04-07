@@ -141,53 +141,36 @@ public abstract partial class SharedSurgerySystem
 
     private void OnToolCheck(Entity<SurgeryStepComponent> ent, ref SurgeryStepCompleteCheckEvent args)
     {
+        EntityUid part = args.Part;
+        EntityUid body = args.Body;
+
         // Lord this function is fucking bloated now. Need to clean it up so its less spammy.
-        if (ent.Comp.Add != null)
+        if (ent.Comp.Add != null
+            && ent.Comp.Add.Values.Any(x => !HasComp(part, x.Component.GetType())))
         {
-            foreach (var reg in ent.Comp.Add.Values)
-            {
-                if (!HasComp(args.Part, reg.Component.GetType()))
-                {
                     args.Cancelled = true;
                     return;
-                }
-            }
         }
 
-        if (ent.Comp.Remove != null)
+        if (ent.Comp.Remove != null
+            && ent.Comp.Remove.Values.Any(x => HasComp(part, x.Component.GetType())))
         {
-            foreach (var reg in ent.Comp.Remove.Values)
-            {
-                if (HasComp(args.Part, reg.Component.GetType()))
-                {
                     args.Cancelled = true;
                     return;
-                }
-            }
         }
 
-        if (ent.Comp.BodyAdd != null)
+        if (ent.Comp.BodyAdd != null
+            && ent.Comp.BodyAdd.Values.Any(x => !HasComp(body, x.Component.GetType())))
         {
-            foreach (var reg in ent.Comp.BodyAdd.Values)
-            {
-                if (!HasComp(args.Body, reg.Component.GetType()))
-                {
                     args.Cancelled = true;
                     return;
-                }
-            }
         }
 
-        if (ent.Comp.BodyRemove != null)
+        if (ent.Comp.BodyRemove != null
+            && ent.Comp.BodyRemove.Values.Any(x => HasComp(body, x.Component.GetType())))
         {
-            foreach (var reg in ent.Comp.BodyRemove.Values)
-            {
-                if (HasComp(args.Body, reg.Component.GetType()))
-                {
                     args.Cancelled = true;
                     return;
-                }
-            }
         }
     }
 
