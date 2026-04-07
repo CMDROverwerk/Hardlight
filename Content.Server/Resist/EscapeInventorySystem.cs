@@ -135,7 +135,6 @@ public sealed class EscapeInventorySystem : EntitySystem
         if (component.DoAfter != null)
             _doAfterSystem.Cancel(component.DoAfter);
 
-        component.DoAfter = null;
         RemoveCancelAction(uid, component); // Frontier
     }
 
@@ -154,7 +153,6 @@ public sealed class EscapeInventorySystem : EntitySystem
         if (component.DoAfter != null)
             _doAfterSystem.Cancel(component.DoAfter);
 
-        component.DoAfter = null;
         RemoveCancelAction(uid, component);
     }
     // End Frontier: escape actions
