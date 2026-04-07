@@ -148,29 +148,29 @@ public abstract partial class SharedSurgerySystem
         if (ent.Comp.Add != null
             && ent.Comp.Add.Values.Any(x => !HasComp(part, x.Component.GetType())))
         {
-                    args.Cancelled = true;
-                    return;
+            args.Cancelled = true;
+            return;
         }
 
         if (ent.Comp.Remove != null
             && ent.Comp.Remove.Values.Any(x => HasComp(part, x.Component.GetType())))
         {
-                    args.Cancelled = true;
-                    return;
+            args.Cancelled = true;
+            return;
         }
 
         if (ent.Comp.BodyAdd != null
             && ent.Comp.BodyAdd.Values.Any(x => !HasComp(body, x.Component.GetType())))
         {
-                    args.Cancelled = true;
-                    return;
+            args.Cancelled = true;
+            return;
         }
 
         if (ent.Comp.BodyRemove != null
             && ent.Comp.BodyRemove.Values.Any(x => HasComp(body, x.Component.GetType())))
         {
-                    args.Cancelled = true;
-                    return;
+            args.Cancelled = true;
+            return;
         }
     }
 
