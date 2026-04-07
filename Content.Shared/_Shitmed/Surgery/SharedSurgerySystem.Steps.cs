@@ -145,29 +145,25 @@ public abstract partial class SharedSurgerySystem
         EntityUid body = args.Body;
 
         // Lord this function is fucking bloated now. Need to clean it up so its less spammy.
-        if (ent.Comp.Add != null
-            && ent.Comp.Add.Values.Any(x => !HasComp(part, x.Component.GetType())))
+        if (ent.Comp.Add != null && ent.Comp.Add.Values.Any(x => !HasComp(part, x.Component.GetType())))
         {
             args.Cancelled = true;
             return;
         }
 
-        if (ent.Comp.Remove != null
-            && ent.Comp.Remove.Values.Any(x => HasComp(part, x.Component.GetType())))
+        if (ent.Comp.Remove != null && ent.Comp.Remove.Values.Any(x => HasComp(part, x.Component.GetType())))
         {
             args.Cancelled = true;
             return;
         }
 
-        if (ent.Comp.BodyAdd != null
-            && ent.Comp.BodyAdd.Values.Any(x => !HasComp(body, x.Component.GetType())))
+        if (ent.Comp.BodyAdd != null && ent.Comp.BodyAdd.Values.Any(x => !HasComp(body, x.Component.GetType())))
         {
             args.Cancelled = true;
             return;
         }
 
-        if (ent.Comp.BodyRemove != null
-            && ent.Comp.BodyRemove.Values.Any(x => HasComp(body, x.Component.GetType())))
+        if (ent.Comp.BodyRemove != null && ent.Comp.BodyRemove.Values.Any(x => HasComp(body, x.Component.GetType())))
         {
             args.Cancelled = true;
             return;
