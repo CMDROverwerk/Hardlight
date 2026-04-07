@@ -150,8 +150,8 @@ public abstract partial class SharedSurgerySystem
         if (   CompRegIsGoodAnd(ent.Comp.Add,        t => !HasComp(part, t))
             || CompRegIsGoodAnd(ent.Comp.Remove,     t =>  HasComp(part, t))
             || CompRegIsGoodAnd(ent.Comp.BodyAdd,    t => !HasComp(body, t))
-            || CompRegIsGoodAnd(ent.Comp.BodyRemove, t =>  HasComp(body, t))
-        ) {
+            || CompRegIsGoodAnd(ent.Comp.BodyRemove, t =>  HasComp(body, t)))
+        {
             args.Cancelled = true;
             return;
         }
