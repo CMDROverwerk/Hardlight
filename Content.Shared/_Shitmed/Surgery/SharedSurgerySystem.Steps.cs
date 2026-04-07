@@ -147,7 +147,6 @@ public abstract partial class SharedSurgerySystem
         bool CompRegIsGoodAnd(ComponentRegistry? reg, Func<Type, bool> p)
             => reg != null && reg.Values.Any(x => p(x.Component.GetType()));
 
-        // Lord this function is fucking bloated now. Need to clean it up so its less spammy.
         if (   CompRegIsGoodAnd(ent.Comp.Add,        t => !HasComp(part, t))
             || CompRegIsGoodAnd(ent.Comp.Remove,     t =>  HasComp(part, t))
             || CompRegIsGoodAnd(ent.Comp.BodyAdd,    t => !HasComp(body, t))
