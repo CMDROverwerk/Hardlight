@@ -80,7 +80,6 @@
     solution: hypospray
   - type: Hypospray
     onlyAffectsMobs: false
-    doAfterTime: 0.5 # HL
   - type: UseDelay
     delay: 0.5
   - type: StaticPrice
@@ -163,7 +162,6 @@
     solution: hypospray
   - type: Hypospray
     onlyAffectsMobs: false
-    doAfterTime: 0.5 # HL
   - type: UseDelay
     delay: 0.5
 
