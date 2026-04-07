@@ -148,26 +148,11 @@ public abstract partial class SharedSurgerySystem
             => reg != null && reg.Values.Any(x => p(x.Component.GetType()));
 
         // Lord this function is fucking bloated now. Need to clean it up so its less spammy.
-        if (CompRegIsGoodAnd(ent.Comp.Add, t => !HasComp(part, t)))
-        {
-            args.Cancelled = true;
-            return;
-        }
-
-        if (CompRegIsGoodAnd(ent.Comp.Remove, t => HasComp(part, t)))
-        {
-            args.Cancelled = true;
-            return;
-        }
-
-        if (CompRegIsGoodAnd(ent.Comp.BodyAdd, t => !HasComp(body, t)))
-        {
-            args.Cancelled = true;
-            return;
-        }
-
-        if (CompRegIsGoodAnd(ent.Comp.BodyRemove, t => HasComp(body, t)))
-        {
+        if (   CompRegIsGoodAnd(ent.Comp.Add,        t => !HasComp(part, t))
+            || CompRegIsGoodAnd(ent.Comp.Remove,     t =>  HasComp(part, t))
+            || CompRegIsGoodAnd(ent.Comp.BodyAdd,    t => !HasComp(body, t))
+            || CompRegIsGoodAnd(ent.Comp.BodyRemove, t =>  HasComp(body, t))
+        ) {
             args.Cancelled = true;
             return;
         }
