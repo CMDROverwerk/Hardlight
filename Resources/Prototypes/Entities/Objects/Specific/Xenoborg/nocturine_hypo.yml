@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ BorgHypoNoRefill, BaseXenoborgContraband ]
+  parent: [ BorgHypo, BaseXenoborgContraband ]
   id: NocturineHypo
   name: nocturine hypo
   description: A self-refilling injector for rapid administration of nocturine to victms.
