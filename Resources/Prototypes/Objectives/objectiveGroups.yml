@@ -27,8 +27,10 @@
 - type: weightedRandom
   id: TraitorObjectiveGroupKill
   weights:
-    KillRandomPersonObjective: 1
-    KillRandomHeadObjective: 0.25
+    KillRandomPersonObjective: 0.2
+    KillRandomHeadObjective: 0.1
+    TeachRandomPersonObjective: 1 #Starlight Teach them a lesson
+    TeachRandomHeadObjective: 0.3 # Starlight Teach them a lesson
 
 - type: weightedRandom
   id: TraitorObjectiveGroupState
