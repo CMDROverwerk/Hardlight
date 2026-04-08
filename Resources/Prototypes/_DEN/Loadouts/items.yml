@@ -1,7 +1,0 @@
-- type: loadout
-  id: LoadoutClicker
-  category: Items
-  cost: 500 # Hardlight 0>500
-  canBeHeirloom: true
-  items:
-    - Clicker
