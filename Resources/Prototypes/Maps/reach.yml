@@ -18,8 +18,6 @@
           stationSubtext: 'hardlight-lobby-hardlight-subtext'
           stationDescription: 'hardlight-lobby-hardlight-description'
           lobbySortOrder: 1
-        - type: StationEmergencyShuttle
-          emergencyShuttlePath: /Maps/Shuttles/emergency.yml
         - type: StationJobs
           availableJobs: # 15 jobs total w/o latejoins, 19 jobs total w/ latejoins
             #command (2)
@@ -51,9 +49,9 @@
             SalvageSpecialist: [ 1, 1 ]
             #civilian (1+)
             #Passenger: [ -1, -1 ] #infinite, not counted
-            Contractor: [ -1, -1 ]
-            Pilot: [ 5, 5 ]
-            Mercenary: [ 5, 5 ]
+            #Contractor: [ -1, -1 ]
+            #Pilot: [ 5, 5 ]
+            Mercenary: [ 0, 40 ]
             MedicalQuadBorg: [ 3, 3 ]
             ServiceQuadBorg: [ 3, 3 ]
             SalvageQuadBorg: [ 3, 3 ]

@@ -8,6 +8,12 @@
 - type: Tag
   id: HLMagazinePistolCaselessRifle
 
+- type: Tag
+  id: Admin
+
+- type: Tag
+  id: DartGunAmmo
+
 #region Docking Tags
 - type: Tag
   id: SecDock
@@ -345,3 +351,21 @@
 
 - type: Tag
   id: Syndie_Multitool
+
+# ESAR-550
+- type: Tag
+  id: MagazineEsar550Tag
+
+# Random Stuff
+
+- type: Tag
+  id: GaslockFrameMachineCircuitBoard
+
+- type: Tag
+  id: Cartridge25x59HE
+
+# Forged Rifle Mag
+- type: Tag
+  id: ForgedRifleMagazine
+
+

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:50:09
-  entityCount: 1108
+  entityCount: 1107
 maps: []
 grids:
 - 1
@@ -1031,6 +1031,7 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Gasbender
+    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -3464,7 +3465,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 5.5,-10.5
       parent: 1
-- proto: ComputerSalvageExpedition
+- proto: ComputerBroken
   entities:
   - uid: 435
     components:
@@ -7008,13 +7009,6 @@ entities:
     components:
     - type: Transform
       pos: 6.5,-7.5
-      parent: 1
-- proto: SpawnPointLatejoin
-  entities:
-  - uid: 930
-    components:
-    - type: Transform
-      pos: 5.5,10.5
       parent: 1
 - proto: StationMap
   entities:

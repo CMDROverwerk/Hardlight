@@ -44,22 +44,40 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
 
         var eyeIndex = _sprite.LayerMapReserve((uid, sprite), HumanoidVisualLayers.Eyes);
         sprite[eyeIndex].Color = component.EyeColor;
-        //starlight start
-        if (_sprite.TryGetLayer((uid, sprite), eyeIndex, out var eyeLayer, true))
+        // Starlight start, # HardLight: Not really sure why it broke, but it had to be rewritten to work again, so here we are.
+        if (_sprite.TryGetLayer((uid, sprite), eyeIndex, out _, true)) // HardLight: Removed var eyeLayer
         {
             if (component.EyeGlowing)
-                eyeLayer.ShaderPrototype = SpriteSystem.UnshadedId;
+                sprite.LayerSetShader(eyeIndex, SpriteSystem.UnshadedId.Id); // HardLight: eyeLayer.ShaderPrototype<sprite.LayerSetShader, added eyeIndex and .Id
             else
-                eyeLayer.ShaderPrototype = null;
+                sprite.LayerSetShader(eyeIndex, null, null); // HardLight: eyeLayer.ShaderPrototype<sprite.LayerSetShader, added eyeIndex and a null
         }
-        //starlight end
+        // Starlight end
 
-        // Apply networked height/width to sprite scale on the client.
-        // Clamp to a sane minimum to avoid issues with zero/near-zero scales from legacy data.
-        var width = component.Width <= 0.005f ? 1.0f : component.Width;
-        var height = component.Height <= 0.005f ? 1.0f : component.Height;
-        _sprite.SetScale((uid, sprite), new Vector2(width, height));
+        // HardLight start
+        // Apply current humanoid scale. If HumanoidVisuals.Scale exists, it already includes
+        // networked slider values and any server-side trait multipliers.
+        ApplyHumanoidScale(uid, sprite, component.Width, component.Height);
+        // HardLight end
     }
+
+    // HardLight start: Separate method to apply scale so it can be called from multiple places without worrying about the source of the change.
+    private void ApplyHumanoidScale(EntityUid uid, SpriteComponent sprite, float width, float height)
+    {
+        // Clamp to a sane minimum to avoid issues with zero/near-zero scales from legacy data.
+        var clampedWidth = width <= 0.005f ? 1.0f : width;
+        var clampedHeight = height <= 0.005f ? 1.0f : height;
+
+        if (TryComp<AppearanceComponent>(uid, out var appearance)
+            && _appearance.TryGetData<Vector2>(uid, HumanoidVisuals.Scale, out var scaled, appearance))
+        {
+            _sprite.SetScale((uid, sprite), scaled);
+            return;
+        }
+
+        _sprite.SetScale((uid, sprite), new Vector2(clampedWidth, clampedHeight));
+    }
+    // HardLight end
 
     private void OnAppearanceChange(EntityUid uid, HumanoidAppearanceComponent comp, ref AppearanceChangeEvent args)
     {
@@ -201,13 +219,13 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
             ? profile.Appearance.SkinColor.WithAlpha(hairAlpha)
             : profile.Appearance.HairColor;
         var hair = new Marking(profile.Appearance.HairStyleId,
-            new[] { hairColor }, profile.Appearance.HairGlowing); //starlight
+            new[] { hairColor }, profile.Appearance.HairGlowing); // Starlight
 
         var facialHairColor = _markingManager.MustMatchSkin(profile.Species, HumanoidVisualLayers.FacialHair, out var facialHairAlpha, _prototypeManager)
             ? profile.Appearance.SkinColor.WithAlpha(facialHairAlpha)
             : profile.Appearance.FacialHairColor;
         var facialHair = new Marking(profile.Appearance.FacialHairStyleId,
-            new[] { facialHairColor }, profile.Appearance.FacialHairGlowing); //starlight
+            new[] { facialHairColor }, profile.Appearance.FacialHairGlowing); // Starlight
 
         if (_markingManager.CanBeApplied(profile.Species, profile.Sex, hair, _prototypeManager))
         {
@@ -227,7 +245,7 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
                 profile.Appearance.EyeColor,
                 markings
             );
-            markings.AddBack(prototype.MarkingCategory, new Marking(marking.MarkingId, markingColors, marking.IsGlowing)); //starlight, glowing
+            markings.AddBack(prototype.MarkingCategory, new Marking(marking.MarkingId, markingColors, marking.IsGlowing)); // Starlight: Glowing
         }
 
         markings.EnsureSpecies(profile.Species, profile.Appearance.SkinColor, _markingManager, _prototypeManager);
@@ -247,18 +265,16 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
         humanoid.Gender = profile.Gender;
         humanoid.Age = profile.Age;
         humanoid.Species = profile.Species;
-        humanoid.SkinColor = profile.Appearance.SkinColor; //starlight
+        humanoid.CustomSpecies = string.IsNullOrEmpty(profile.CustomSpecies) ? null : profile.CustomSpecies;
+        humanoid.SkinColor = profile.Appearance.SkinColor; // Starlight
         humanoid.EyeColor = profile.Appearance.EyeColor;
         humanoid.EyeGlowing = profile.Appearance.EyeGlowing;
         humanoid.Height = profile.Appearance.Height;
         humanoid.Width = profile.Appearance.Width;
 
-        // Apply scaling for client-side preview (width, height)
+        // Apply scaling for client-side preview.
         var sprite = Comp<SpriteComponent>(uid);
-        // Check to prevent sprite scale errors for old profiles
-        var width = profile.Appearance.Width <= 0.005f ? 1.0f : profile.Appearance.Width;
-        var height = profile.Appearance.Height <= 0.005f ? 1.0f : profile.Appearance.Height;
-        _sprite.SetScale((uid, sprite), new Vector2(width, height));
+        ApplyHumanoidScale(uid, sprite, profile.Appearance.Width, profile.Appearance.Height); // HardLight
 
         UpdateSprite(uid, humanoid, sprite);
     }
@@ -360,14 +376,44 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
         HumanoidAppearanceComponent humanoid,
         SpriteComponent sprite)
     {
-            if (!_sprite.LayerMapTryGet((uid, sprite), markingPrototype.BodyPart, out int targetLayer, false))
+        // FLOOF ADD START
+        // make a handy dict of filename -> colors
+        // cus we might need to access it by filename to link
+        // one sprite's colors to another
+        var colorDict = new Dictionary<string, Color>();
+        for (var i = 0; i < markingPrototype.Sprites.Count; i++)
         {
-            return;
-        }
+            var spriteName = markingPrototype.Sprites[i] switch
+            {
+                SpriteSpecifier.Rsi rsi => rsi.RsiState,
+                SpriteSpecifier.Texture texture => texture.TexturePath.Filename,
+                _ => null
+            };
 
-        visible &= !IsHidden(humanoid, markingPrototype.BodyPart);
-        visible &= humanoid.BaseLayers.TryGetValue(markingPrototype.BodyPart, out var setting)
-           && setting.AllowsMarkings;
+            if (spriteName != null)
+            {
+                if (colors != null && i < colors.Count)
+                    colorDict.Add(spriteName, colors[i]);
+                else
+                    colorDict.Add(spriteName, Color.White);
+            }
+        }
+        // now, rearrange them, copying any parented colors to children set to
+        // inherit them
+        if (markingPrototype.ColorLinks != null)
+        {
+            foreach (var (child, parent) in markingPrototype.ColorLinks)
+            {
+                if (colorDict.TryGetValue(parent, out var color))
+                {
+                    colorDict[child] = color;
+                }
+            }
+        }
+        // and, since we can't rely on the iterator knowing where the heck to put
+        // each sprite when we have one marking setting multiple layers,
+        // lets just kinda sorta do that ourselves
+        var layerDict = new Dictionary<string, int>();
 
         visible &= !humanoid.HiddenMarkings.Contains(markingPrototype.ID); // FLOOF ADD
         // FLOOF ADD END
@@ -387,22 +433,55 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
                 continue;
             }
 
+            // FLOOF CHANGE START
+            var layerSlot = markingPrototype.BodyPart;
+            // first, try to see if there are any custom layers for this marking
+            if (markingPrototype.Layering != null)
+            {
+                var name = rsi.RsiState;
+                if (markingPrototype.Layering.TryGetValue(name, out var layerName))
+                {
+                    layerSlot = Enum.Parse<HumanoidVisualLayers>(layerName);
+                }
+            }
+            // update the layerDict
+            // if it doesnt have this, add it at 0, otherwise increment it
+            if (layerDict.TryGetValue(layerSlot.ToString(), out var layerIndex))
+            {
+                layerDict[layerSlot.ToString()] = layerIndex + 1;
+            }
+            else
+            {
+                layerDict.Add(layerSlot.ToString(), 0);
+            }
+
+            if (!_sprite.LayerMapTryGet((uid, sprite), layerSlot, out var targetLayer, false)) // HardcLight: Added uid, sprite and false
+            {
+                continue;
+            }
+
+            visible &= !IsHidden(humanoid, markingPrototype.BodyPart);
+            visible &= humanoid.BaseLayers.TryGetValue(markingPrototype.BodyPart, out var setting)
+               && setting.AllowsMarkings;
+
             var layerId = $"{markingPrototype.ID}-{rsi.RsiState}";
+            // FLOOF CHANGE END
 
             if (!_sprite.LayerMapTryGet((uid, sprite), layerId, out _ , false))
             {
-                var layer = _sprite.AddLayer((uid, sprite), markingSprite, targetLayer + j + 1);
+                // for layers that are supposed to be behind everything,
+                // adding 1 to the layer index makes it not be behind
+                // everything. fun! FLOOF ADD =3
+                // var targLayerAdj = targetLayer == 0 ? 0 + j : targetLayer + j + 1;
+                var targLayerAdj = targetLayer + layerDict[layerSlot.ToString()] + 1;
+                var layer = _sprite.AddLayer((uid, sprite), markingSprite, targLayerAdj);
                 _sprite.LayerMapSet((uid, sprite), layerId, layer);
                 _sprite.LayerSetSprite((uid, sprite), layerId, rsi);
             }
             // impstation edit begin - check if there's a shader defined in the markingPrototype's shader datafield, and if there is...
-            if (markingPrototype.Shader != null)
+            if (!string.IsNullOrWhiteSpace(markingPrototype.Shader))
             {
-                // set shader prototype directly on the layer
-                if (_sprite.TryGetLayer((uid, sprite), layerId, out var layer, true))
-                {
-                    layer.ShaderPrototype = markingPrototype.Shader;
-                }
+                sprite.LayerSetShader(layerId, markingPrototype.Shader);
             }
             // impstation edit end
             _sprite.LayerSetVisible((uid, sprite), layerId, visible);
@@ -415,24 +494,36 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
             // Okay so if the marking prototype is modified but we load old marking data this may no longer be valid
             // and we need to check the index is correct.
             // So if that happens just default to white?
-                if (colors != null && j < colors.Count)
+            // FLOOF ADD =3
+            _sprite.LayerSetColor((uid, sprite), layerId, colorDict.TryGetValue(rsi.RsiState, out var color) ? color : Color.White);
+
+            // FLOOF CHANGE
+            // if (colors != null && j < colors.Count)
+            // {
+            //     sprite.LayerSetColor(layerId, colors[j]);
+            // }
+            // else
+            // {
+            //     sprite.LayerSetColor(layerId, Color.White);
+            // }
+
+            // Starlight start, # HardLight: Not really sure why it broke, but it had to be rewritten to work again, so here we are.
+                if (isGlowing)
                 {
-                    _sprite.LayerSetColor((uid, sprite), layerId, colors[j]);
+                    sprite.LayerSetShader(layerId, SpriteSystem.UnshadedId.Id);
+                }
+                else if (!string.IsNullOrWhiteSpace(markingPrototype.Shader))
+                {
+                    sprite.LayerSetShader(layerId, markingPrototype.Shader);
                 }
                 else
                 {
-                    _sprite.LayerSetColor((uid, sprite), layerId, Color.White);
-                }
-
-            //starlight start
-                if (isGlowing)
-                {
-                    if (_sprite.TryGetLayer((uid, sprite), layerId, out var layerGlow, true))
+                    if (_sprite.LayerMapTryGet((uid, sprite), layerId, out var shaderLayerIndex, false))
                     {
-                        layerGlow.ShaderPrototype = SpriteSystem.UnshadedId;
+                        sprite.LayerSetShader(shaderLayerIndex, null, null);
                     }
                 }
-            //starlight end
+            // Starlight end
         }
     }
 

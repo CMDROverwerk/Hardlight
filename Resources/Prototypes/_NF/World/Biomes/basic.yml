@@ -18,7 +18,7 @@
   id: NFAsteroidsNear
   parent: NFBiomeBase
   priority: 2
-  distanceRange: 0, 3000
+  distanceRange: 0, 2000
   chunkComponents:
   - type: SimpleDebrisSelector
     debrisTable:
@@ -203,6 +203,9 @@
     - id: XenoborgDroneMtbyte
       prob: 0.01
       orGroup: wreck
+    - id: XenoborgTransistorHub
+      prob: 0.01
+      orGroup: wreck
     - id: XenoborgDroneSgbyte
       prob: 0.02
       orGroup: wreck
@@ -212,4 +215,7 @@
       orGroup: wreck
     - id: NFWreckDebrisBrassExtraLarge
       prob: 0.1
+      orGroup: wreck
+    - id: MonoRamDroneSpawnerT1 # Mono
+      prob: 0.15
       orGroup: wreck

@@ -450,6 +450,7 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Bottle
+    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -2034,7 +2035,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,10.5
       parent: 1
-- proto: ComputerTabletopSalvageExpedition
+- proto: ComputerTabletopBroken
   entities:
   - uid: 263
     components:

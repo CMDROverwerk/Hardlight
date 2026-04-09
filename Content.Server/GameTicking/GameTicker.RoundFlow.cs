@@ -4,15 +4,16 @@ using Content.Server._NF.PublicTransit.Components;
 using Content.Server._NF.RoundNotifications.Events; // Frontier
 using Content.Server.Announcements;
 using Content.Server.Discord;
-using Content.Shared._NF.Shipyard.Components;
-using Content.Server.Shuttles.Components;
-using Content.Server.Shuttles.Events;
-using Content.Shared.Shuttles.Components;
-using Content.Server.Shuttles.Systems;
 using Content.Server.GameTicking.Events;
 using Content.Server.Ghost;
 using Content.Server.Maps;
 using Content.Server.Roles;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Events;
+using Content.Server.Shuttles.Systems;
+using Content.Server.Station.Components;
+using Content.Server.Station.Systems; // Add this if missing
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
@@ -20,6 +21,7 @@ using Content.Shared.Mind;
 using Content.Shared.Players;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Content.Shared.Shuttles.Components;
 using JetBrains.Annotations;
 using Prometheus;
 using Robust.Shared.Asynchronous;
@@ -33,8 +35,6 @@ using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using Content.Server.Station.Systems; // Add this if missing
-using Content.Server.Station.Components;
 
 namespace Content.Server.GameTicking
 {
@@ -64,9 +64,7 @@ namespace Content.Server.GameTicking
 
         [ViewVariables]
         private GameRunLevel _runLevel;
-
-        [ViewVariables]
-        private EntityUid? _pendingDefaultMapDelete;
+        private bool _endingRound; // guard to prevent duplicate EndRound execution
 
         private RoundEndMessageEvent.RoundEndPlayerInfo[]? _replayRoundPlayerInfo;
 
@@ -96,7 +94,8 @@ namespace Content.Server.GameTicking
         {
             // Allow map updates during the entire lobby phase, not just the early part
             // The original constraint was too restrictive and prevented late votes from taking effect
-            return RunLevel == GameRunLevel.PreRoundLobby;
+            return RunLevel == GameRunLevel.PreRoundLobby &&
+                   _roundStartTime - RoundPreloadTime > _gameTiming.CurTime;
         }
 
         /// <summary>
@@ -108,8 +107,7 @@ namespace Content.Server.GameTicking
         private void LoadMaps()
         {
             // Prevent loading maps if the default map already exists.
-            // Skip this check if DefaultMap is Nullspace (invalid/uninitialized)
-            if (DefaultMap != MapId.Nullspace && _mapManager.MapExists(DefaultMap))
+            if (_mapManager.MapExists(DefaultMap))
                 return;
 
             AddGamePresetRules();
@@ -487,7 +485,20 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
-            DebugTools.Assert(RunLevel == GameRunLevel.InRound);
+            // Prevent duplicate round end processing if multiple callers race
+            if (_endingRound)
+            {
+                _sawmill.Warning("EndRound called while already ending – ignoring duplicate call.");
+                return;
+            }
+
+            if (RunLevel != GameRunLevel.InRound)
+            {
+                _sawmill.Warning($"EndRound called when RunLevel={RunLevel}, expected InRound – ignoring.");
+                return;
+            }
+
+            _endingRound = true;
             _sawmill.Info("Ending round!");
 
             RunLevel = GameRunLevel.PostRound;
@@ -529,6 +540,11 @@ namespace Content.Server.GameTicking
                         var targetCoordinates = new EntityCoordinates(dockGridUid, dockPosition);
                         var targetAngle = dockXform.LocalRotation;
 
+                        // HardLight: End-round cleanup should always evacuate owned/transit shuttles,
+                        // even if they are currently in FTL cooldown.
+                        if (HasComp<FTLComponent>(shuttleUid))
+                            RemComp<FTLComponent>(shuttleUid);
+
                         _shuttleSystem.FTLToCoordinates(shuttleUid, shuttle, targetCoordinates, targetAngle);
                     }
                 }
@@ -551,6 +567,11 @@ namespace Content.Server.GameTicking
                         var targetCoordinates = new EntityCoordinates(dockGridUid, dockPosition);
                         var targetAngle = dockXform.LocalRotation;
 
+                        // HardLight: End-round cleanup should always evacuate owned/transit shuttles,
+                        // even if they are currently in FTL cooldown.
+                        if (HasComp<FTLComponent>(shuttleUid))
+                            RemComp<FTLComponent>(shuttleUid);
+
                         _shuttleSystem.FTLToCoordinates(shuttleUid, shuttle, targetCoordinates, targetAngle);
                     }
                 }
@@ -561,7 +582,6 @@ namespace Content.Server.GameTicking
             var defaultMapEntityUid = _mapManager.GetMapEntityId(DefaultMap);
             if (DefaultMap != null)
             {
-                var scheduledDefaultMap = DefaultMap; // Capture the current DefaultMap value
                 Timer.Spawn(TimeSpan.FromSeconds(30), () =>
                 {
                     // Send all players on the default map to the lobby before deleting the map
@@ -573,18 +593,6 @@ namespace Content.Server.GameTicking
                             PlayerJoinLobby(session);
                         }
                     }
-                    // Ensure we're still in post-round and the default map hasn't changed
-                    if (RunLevel != GameRunLevel.PostRound)
-                        return;
-
-                    if (scheduledDefaultMap == MapId.Nullspace)
-                        return;
-
-                    if (DefaultMap != scheduledDefaultMap)
-                        return;
-
-                    // Move players off the default map before deletion
-                    EvacuatePlayersFromMap(scheduledDefaultMap);
 
                     QueueDel(defaultMapEntityUid);
                 });
@@ -764,6 +772,9 @@ namespace Content.Server.GameTicking
 
             PlayersJoinedRoundNormally = 0;
 
+            // Clear end-round guard for the next round
+            _endingRound = false;
+
             RunLevel = GameRunLevel.PreRoundLobby;
             RandomizeLobbyBackground();
             ResettingCleanup();
@@ -808,24 +819,6 @@ namespace Content.Server.GameTicking
         }
 
         /// <summary>
-        ///     Moves all players on the specified map to the lobby.
-        /// </summary>
-        private void EvacuatePlayersFromMap(MapId mapId)
-        {
-            foreach (var session in _playerManager.Sessions)
-            {
-                if (session.AttachedEntity is EntityUid attached)
-                {
-                    var xform = Transform(attached);
-                    if (xform.MapID == mapId)
-                    {
-                        PlayerJoinLobby(session);
-                    }
-                }
-            }
-        }
-
-        /// <summary>
         ///     Cleanup that has to run to clear up anything from the previous round.
         ///     Stuff like wiping the previous map clean.
         /// </summary>
@@ -836,26 +829,6 @@ namespace Content.Server.GameTicking
             //            {
             //                PlayerJoinLobby(player);
             //            }
-
-            // If the previous round requested default map deletion, perform it now in a deterministic phase.
-            if (_pendingDefaultMapDelete != null)
-            {
-                // Ensure players on that map are moved to lobby before deletion
-                EvacuatePlayersFromMap(DefaultMap);
-
-                QueueDel(_pendingDefaultMapDelete.Value);
-                _pendingDefaultMapDelete = null;
-            }
-            // If DefaultMap is valid but wasn't scheduled for deletion (e.g., round start failed before EndRound),
-            // we need to delete it here to prevent infinite map creation on repeated round start failures.
-            else if (DefaultMap != MapId.Nullspace && _mapManager.MapExists(DefaultMap))
-            {
-                // Move players off the map before deletion
-                EvacuatePlayersFromMap(DefaultMap);
-
-                var mapEntity = _mapManager.GetMapEntityId(DefaultMap);
-                QueueDel(mapEntity);
-            }
 
             // Round restart cleanup event, so entity systems can reset.
             var ev = new RoundRestartCleanupEvent();
@@ -892,7 +865,6 @@ namespace Content.Server.GameTicking
             //    _playerGameStatuses[session.UserId] = LobbyEnabled ? PlayerGameStatus.NotReadyToPlay : PlayerGameStatus.ReadyToPlay;
             //}
             // DefaultMap = default; // This will set DefaultMap to 0 (invalid)
-            DefaultMap = default; // Reset DefaultMap so new map selections (e.g., from voting) take effect
             RoundId = 0;
 
             // Remove all job slots from every station

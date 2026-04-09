@@ -12,6 +12,8 @@
 - type: speciesBaseSprites
   id: MobSynthSprites
   sprites:
+    TailBehind: MobHumanoidAnyMarking
+    TailOversuit: MobHumanoidAnyMarking
     Head: MobSynthHead
     Hair: MobHumanoidAnyMarking
     Snout: MobHumanoidAnyMarking
@@ -33,7 +35,7 @@
     RLeg: MobSynthRLeg
     LFoot: MobSynthLFoot
     RFoot: MobSynthRFoot
-    RArmExtension: MobHumanoidAnyMarking # Hardlight: enables harpy/bat wings for all species
+    RArmExtension: MobHumanoidAnyMarking
 
 - type: markingPoints
   id: MobSynthMarkingLimits
@@ -45,24 +47,24 @@
       points: 0
       required: false
     Snout:
-      points: 1
+      points: 2
       required: true
       defaultMarkings: [ SynthVisor ]
     Tail:
-      points: 1
+      points: 2 # I already know this will cause visual issues, but there's ways to circumvent this, so. I'm leaving it at 2 for now.
       required: true
       defaultMarkings: [ SynthTail ]
     HeadTop:
       points: 3
       required: true
     Chest:
-      points: 1 # HL makes this 1
+      points: 2
       required: false
     Legs:
-      points: 8 # imp 2<8
+      points: 8
       required: false
     Arms:
-      points: 8 # imp 2<8
+      points: 8
       required: false
 
 - type: humanoidBaseSprite

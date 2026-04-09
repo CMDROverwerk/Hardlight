@@ -55,7 +55,7 @@
     - Revolutionary
     - Zombie
     - Xenoborgs
-    #- Wizard
+    - Wizard
     - BasicStationEventScheduler
     - KesslerSyndromeScheduler
     - MeteorSwarmMildScheduler
@@ -71,7 +71,7 @@
   showInVote: false #2boring2vote
   description: extended-description
   rules:
-    - RampingStationEventScheduler
+    - BasicStationEventScheduler
     - MeteorSwarmScheduler
 
 - type: gamePreset
@@ -104,7 +104,7 @@
   showInVote: false #Admin Use
   description: secret-description
   rules:
-    - RampingStationEventScheduler
+    - BasicStationEventScheduler
     - MeteorSwarmScheduler
 
 - type: gamePreset
@@ -260,6 +260,7 @@
     - NFAdventure
     - BasicRoundstartVariation
 #    - NFRoundstartVariation
+    - DynamicJobAllocation
 
 - type: gamePreset
   id: NFPirate
@@ -271,6 +272,7 @@
   showInVote: true
   rules:
     #- Secret
-    - NFAdventure
-    - BasicRoundstartVariation
-#    - NFRoundstartVariation
+    #- NFAdventure
+    #- BasicRoundstartVariation
+    #- NFRoundstartVariation
+    - DynamicJobAllocation

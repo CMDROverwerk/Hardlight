@@ -67,6 +67,7 @@
   - ReinforcedJug
   # BluespaceChemistry
   - BluespaceBeaker
+  - BluespaceCryobeaker
   - SyringeBluespace
   - JugBluespace
   - VialBluespace
@@ -181,6 +182,7 @@
   - NFPouchMime
   - NFPouchCaptain
   - NFPouchCargo
+  - HLFreezerPouch # Hardlight
   # AdvancedFoodService
   - DeepFryerMachineCircuitboard
   - ServiceSelectiveDropper

@@ -29,7 +29,6 @@ entities:
       name: grid
     - type: Transform
       pos: 5.21875,4.53125
-      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -290,7 +289,7 @@ entities:
     - type: Transform
       pos: 3.5120964,2.4606547
       parent: 1
-- proto: GeneratorRTG
+- proto: XenoGeneratorRTG
   entities:
   - uid: 36
     components:

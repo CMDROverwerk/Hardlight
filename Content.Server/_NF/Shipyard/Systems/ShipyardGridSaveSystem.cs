@@ -1,36 +1,48 @@
-using Content.Shared._NF.Shipyard.Components;
-using Content.Shared._NF.Shipyard.Events;
-using Content.Shared.DeviceLinking;
-using Content.Shared.DeviceLinking.Components;
-using Content.Shared.Shuttles.Save; // For SendShipSaveDataClientMessage
-using Content.Server.Atmos.Piping.Components;
-using Content.Server.Power.Components;
-using Content.Server.Power.EntitySystems;
-using Content.Shared.VendingMachines;
-using Robust.Shared.Player;
-using Robust.Shared.Map.Components;
-using Robust.Shared.EntitySerialization.Systems;
-using Robust.Shared.Utility;
-using Robust.Shared.ContentPack;
-using Robust.Server.Player;
-using Robust.Shared.EntitySerialization;
-using Robust.Shared.Physics.Components;
-using Robust.Shared.Containers;
 using System.IO;
 using System.Threading.Tasks;
+using Content.Server.Atmos.Piping.Components;
+using Content.Server.Chemistry.Components;
+using Content.Server.Construction.Components;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
+using Content.Server.Store.Components; // HardLight
+using Content.Server._HL.Shipyard; // HardLight
+using Content.Shared._Common.Consent; // HardLight
+using Content.Shared._HL.Shipyard; // HardLight
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._NF.Shipyard.Events;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.DeviceLinking;
+using Content.Shared.DeviceLinking.Components;
+using Content.Shared.Implants.Components; // HardLight
+using Content.Shared.Light.Components; // HardLight
+using Content.Shared.Mind.Components; // HardLight
+using Content.Shared.Shuttles.Save; // For SendShipSaveDataClientMessage
+using Content.Shared.SprayPainter.Components; // HardLight
+using Content.Shared.SprayPainter.Prototypes; // HardLight
+using Content.Shared.Storage.Components;
+using Content.Shared.VendingMachines;
+using Content.Shared.Wall; // WallMountComponent for preserving wall-mounted fixtures
+using Robust.Server.GameObjects; // HardLight
+using Robust.Server.Player;
+using Robust.Shared.Containers;
+using Robust.Shared.ContentPack;
+using Robust.Shared.EntitySerialization;
+using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes; // HardLight
+using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Value;
-using YamlDotNet.RepresentationModel;
+using Robust.Shared.Utility;
 using YamlDotNet.Core;
-using Robust.Shared.Serialization;
-using Content.Shared.Storage.Components;
-using Content.Shared.Wall; // WallMountComponent for preserving wall-mounted fixtures
-using Robust.Shared.Physics;
-using Content.Shared.Chemistry.Components;
-using Content.Shared.Chemistry.Components.SolutionManager;
-using Content.Server.Construction.Components;
-using Content.Shared._HL.Shipyard;
+using YamlDotNet.RepresentationModel;
 
 namespace Content.Server._NF.Shipyard.Systems;
 
@@ -41,6 +53,14 @@ namespace Content.Server._NF.Shipyard.Systems;
 /// </summary>
 public sealed class ShipyardGridSaveSystem : EntitySystem
 {
+    // HardLight: List of currency prototypes that should be stripped from ship saves.
+    private static readonly HashSet<string> NonPersistentShipSaveCurrencies = new(StringComparer.Ordinal)
+    {
+        "FrontierUplinkCoin",
+        "Telecrystal",
+        "Doubloon",
+    };
+
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -48,6 +68,8 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly SharedDeviceLinkSystem _deviceLink = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // HardLight
+    [Dependency] private readonly AppearanceSystem _appearance = default!; // HardLight
 
     private ISawmill _sawmill = default!;
     private MapLoaderSystem _mapLoader = default!;
@@ -184,6 +206,12 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
             // This mutates the live grid, but only removes objects explicitly deemed non-persistent by design.
             PurgeTransientEntities(gridUid);
 
+            // HardLight: Remove components that fail serialization (e.g., player state) from entities on the grid.
+            RemoveSerializationBlockingComponentsOnGrid(gridUid);
+
+            // HardLight: Preserve spray-painted visual prototype by copying runtime appearance data into a serialized component field.
+            StampSprayPaintedPrototypesOnGrid(gridUid);
+
             //_sawmill.Info($"Serializing ship grid {gridUid} as '{shipName}' after transient purge using direct serialization");
 
             // 1) Serialize the grid and its children to a MappingDataNode (engine-standard format)
@@ -230,8 +258,42 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
         }
         catch (Exception ex)
         {
-            //_sawmill.Error($"Exception during non-destructive ship save: {ex}");
+            Logger.GetSawmill("hardlight").Error($"Ship save failed for '{shipName}' on grid {gridUid}: {ex}");
             return false;
+        }
+        finally
+        {
+            // No-op: mind containers are intentionally removed during ship save.
+        }
+    }
+
+    /// <summary>
+    /// HardLight start: Utility method to write a MappingDataNode to a YAML string using YamlDotNet, without touching disk.
+    /// </summary>
+    private void RemoveSerializationBlockingComponentsOnGrid(EntityUid gridUid)
+    {
+        var toRemove = new HashSet<EntityUid>();
+
+        var mindQuery = _entityManager.EntityQueryEnumerator<MindContainerComponent, TransformComponent>();
+        while (mindQuery.MoveNext(out var uid, out var _, out var xform))
+        {
+            if (xform.GridUid != gridUid)
+                continue;
+            toRemove.Add(uid);
+        }
+
+        var consentQuery = _entityManager.EntityQueryEnumerator<ConsentComponent, TransformComponent>();
+        while (consentQuery.MoveNext(out var uid, out var _, out var xform))
+        {
+            if (xform.GridUid != gridUid)
+                continue;
+            toRemove.Add(uid);
+        }
+
+        foreach (var uid in toRemove)
+        {
+            _entityManager.RemoveComponent<MindContainerComponent>(uid);
+            _entityManager.RemoveComponent<ConsentComponent>(uid);
         }
     }
 
@@ -474,6 +536,12 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
         // Skip if terminating
         if (_entityManager.GetComponent<MetaDataComponent>(uid).EntityLifeStage >= EntityLifeStage.Terminating)
             return false;
+        // HardLight: Remove uplink currencies
+        if (IsNonPersistentShipSaveCurrency(uid))
+            return true;
+        // HardLight: Remove used disposable implanters
+        if (IsSpentDisposableImplanter(uid))
+            return true;
         if (_secretStashQuery.HasComp(uid) || _persistOnSaveQuery.HasComp(uid))
             return false; // preserve stash root outright
         if (_gridQuery.HasComp(uid))
@@ -507,6 +575,36 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
         // Only unanchored entities are eligible for deletion. If it's unanchored (loose) or unanchored-in-container, delete.
         return true;
     }
+
+    // HardLight start
+    // Checks if the entity is a currency that matches any in the NonPersistentShipSaveCurrencies list.
+    private bool IsNonPersistentShipSaveCurrency(EntityUid uid)
+    {
+        if (!TryComp<CurrencyComponent>(uid, out var currency) || currency.Price.Count == 0)
+            return false;
+
+        foreach (var currencyId in currency.Price.Keys)
+        {
+            if (NonPersistentShipSaveCurrencies.Contains(currencyId))
+                return true;
+        }
+
+        return false;
+    }
+
+    // Checks if the entity is an implanter that is marked as implant-only and has no implant currently slotted.
+    private bool IsSpentDisposableImplanter(EntityUid uid)
+    {
+        if (!TryComp<ImplanterComponent>(uid, out var implanter))
+            return false;
+
+        // Disposable implanters are marked implant-only. Once used, they have no implant in the slot.
+        if (!implanter.ImplantOnly)
+            return false;
+
+        return implanter.ImplanterSlot.ContainerSlot?.ContainedEntity is not { Valid: true };
+    }
+    // HardLight end
 
     private bool TryQueueLoose(EntityUid ent, List<EntityUid> list, HashSet<EntityUid> processed)
     {
@@ -581,6 +679,8 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
                 return true; // Found stash root above.
             if (HasComp<MachineComponent>(owner))
                 return true; // This is so machines keep their upgraded parts.
+            if (HasComp<PoweredLightComponent>(owner)) // HardLight
+                return true; // Keep bulbs inside powered lights so ship loads don't depend on ContainerFill.
             current = owner;
         }
         return false;
@@ -602,6 +702,24 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
         }
     }
 
+    // HardLight start: Scans painted entities on a grid and copies current paint appearance into SprayPainted.PaintedPrototype before save.
+    private void StampSprayPaintedPrototypesOnGrid(EntityUid gridUid)
+    {
+        var query = _entityManager.EntityQueryEnumerator<SprayPaintedComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var painted, out var xform))
+        {
+            if (xform.GridUid != gridUid)
+                continue;
+
+            if (_appearance.TryGetData(uid, PaintableVisuals.Prototype, out string styleProto))
+            {
+                painted.PaintedPrototype = styleProto;
+                Dirty(uid, painted);
+            }
+        }
+    }
+    // HardLight end
+
     /// <summary>
     /// Remove fields and components from the serialized YAML node to match blueprint output:
     /// - Clear nullspace
@@ -612,615 +730,7 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
     /// </summary>
     private void SanitizeShipSaveNode(MappingDataNode root)
     {
-        // Ensure nullspace is empty
-        try
-        {
-            root["nullspace"] = new SequenceDataNode();
-        }
-        catch (Exception e)
-        {
-            _sawmill.Warning($"Failed to clear nullspace: {e.Message}");
-        }
-
-        if (!root.TryGet("entities", out SequenceDataNode? protoSeq) || protoSeq == null)
-            return;
-
-        var filteredTypes = new HashSet<string>
-        {
-            "Joint",
-            "StationMember",
-            "NavMap",
-            "ShuttleDeed",
-            "IFF",
-            "LinkedLifecycleGridParent",
-            "AccessReader", // Door logs
-            "DeviceList",
-            "DeviceNetwork",
-            "DeviceNetworkComponent",
-            "UserInterface", // Contains invalid EntityUid references
-            "Docking", // Contains invalid EntityUid references to docked entities
-            "ActionGrant", // Contains invalid EntityUid references to granted actions
-        };
-
-        // Prototype-level exclusions for obvious non-ship entities.
-        // If we encounter these, we drop them entirely from the export.
-        var filteredPrototypes = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase)
-        {
-            // admin / ghost observers, spectators, etc.
-            "AdminObserver",
-            "AdminObserverDummy",
-            "Ghost",
-            "Forensics",
-            "DnaComponent",
-            "DNA",
-            "Store",
-            "MindContainer",
-            "GhostRole",
-            "GhostTakeoverAvailable",
-            "PayloadCase",
-            "GhostRoleMob",
-            "HumanoidAppearance",
-            "GeneralStationRecordConsole",
-            // Uplinks and bundled items
-            "BaseMercenaryUplinkRadio",
-            "BriefcaseSyndieLobbyingBundleFilled",
-            "BriefcaseThiefBribingBundleFilled",
-            "VendingMachineRobotics",
-            "MachineFlatpacker",
-            "ClothingBackpackDuffelEVABundleAtmosTech",
-            "ClothingBackpackDuffelEVABundleBoxerBlue",
-            "ClothingBackpackDuffelEVABundleBoxerGreen",
-            "ClothingBackpackDuffelEVABundleBoxerRandom",
-            "ClothingBackpackDuffelEVABundleBoxerRed",
-            "ClothingBackpackDuffelEVABundleBoxerYellow",
-            "ClothingBackpackDuffelEVABundleCaptain",
-            "ClothingBackpackDuffelEVABundleCargo",
-            "ClothingBackpackDuffelEVABundleChaplain",
-            "ClothingBackpackDuffelEVABundleContractor",
-            "ClothingBackpackDuffelEVABundleEngineer",
-            "ClothingBackpackDuffelEVABundleJanitor",
-            "ClothingBackpackDuffelEVABundleMail",
-            "ClothingBackpackDuffelEVABundleMedical",
-            "ClothingBackpackDuffelEVABundleMercenary",
-            "ClothingBackpackDuffelEVABundleNfsd",
-            "ClothingBackpackDuffelEVABundlePilot",
-            "ClothingBackpackDuffelEVABundlePrivateSec",
-            "ClothingBackpackDuffelEVABundleSalvage",
-            "ClothingBackpackDuffelEVABundleScientist",
-            "ClothingBackpackDuffelEVABundleServiceWorker",
-            "ClothingBackpackDuffelEVABundleSr",
-            "ClothingBackpackDuffelHoldingNitchFilled",
-            "ClothingBackpackDuffelHoldingShiftTheGlaceon",
-            "ClothingBackpackDuffelHoldingVulrikFilled",
-            "ClothingBackpackDuffelSurgeryAdvancedFilled",
-            "ClothingBackpackDuffelSurgeryFilled",
-            "ClothingBackpackDuffelSurgeryImpovFilled",
-            "ClothingBackpackDuffelSyndicateAmmoFilled",
-            "ClothingBackpackDuffelSyndicateDecoyKitFilled",
-            "ClothingBackpackDuffelSyndicateFilledAtreides",
-            "ClothingBackpackDuffelSyndicateFilledCarbine",
-            "ClothingBackpackDuffelSyndicateFilledGrenadeLauncher",
-            "ClothingBackpackDuffelSyndicateFilledLMG",
-            "ClothingBackpackDuffelSyndicateFilledMedical",
-            "ClothingBackpackDuffelSyndicateFilledRevolver",
-            "ClothingBackpackDuffelSyndicateFilledShotgun",
-            "ClothingBackpackDuffelSyndicateFilledSMG",
-            "ClothingBackpackDuffelSyndicateFilledWSPR",
-            "ClothingBackpackDuffelSyndicateMedicalBundleFilled",
-            "ClothingBackpackMessengerChaplainMarrikFilled",
-            "ClothingBackpackMessengerColorGreenJosephFilled",
-            "ClothingBackpackPirateBundle",
-            "ClothingBackpackSatchelHoldingNirouFilled",
-            "ClothingBackpackSatchelLeatherWinterFilled",
-            "ClothingBackpackSatchelSmugglerFilled",
-            "ClothingBeltArcadiaArachneFilled",
-            "ClothingBeltAssaultMarrikFilled",
-            "ClothingBeltChaplainSashFilled",
-            "ClothingBeltChefFilled",
-            "ClothingBeltChiefEngineerFilled",
-            "ClothingBeltHolsterFilled",
-            "ClothingBeltHolsterJosephFilled",
-            "ClothingBeltJanitorFilled",
-            "ClothingBeltMedicalEMTFilled",
-            "ClothingBeltMedicalFilled",
-            "ClothingBeltMedicalNitchFilled",
-            "ClothingBeltMilitaryWebbingGrenadeFilled",
-            "ClothingBeltMilitaryWebbingMedFilled",
-            "ClothingBeltNfsdFilled",
-            "ClothingBeltNfsdWebbingFilled",
-            "ClothingBeltNfsdWebbingFilledBrigmedic",
-            "ClothingBeltPilotFilled",
-            "ClothingBeltSalvageWebbingFilledNF",
-            "ClothingBeltSecurityFilled",
-            "ClothingBeltSecurityWebbingFilled",
-            "ClothingBeltWandFilled",
-            "ClothingWalletLeatherBlackArachneFilled",
-            "ComputerContrabandPalletConsole",
-            "ComputerContrabandPalletConsolePirate",
-            "ComputerCriminalRecords",
-            "ComputerEmergencyShuttle",
-            "ComputerMarketConsoleNFHigh",
-            "ComputerMarketConsoleNFLow",
-            "ComputerMarketConsoleNFNormal",
-            "ComputerMedicalRecords",
-            "ComputerPalletConsoleNFHighMarket",
-            "ComputerPalletConsoleNFLowMarket",
-            "ComputerPalletConsoleNFNormalMarket",
-            "ComputerPalletConsoleNFVeryHighMarket",
-            "ComputerPalletConsoleNFVeryLowMarket",
-            "ComputerPsionicsRecords",
-            "ComputerRoboticsControl",
-            "ComputerShipyard",
-            "ComputerShipyardBlackMarket",
-            "ComputerShipyardExpedition",
-            "ComputerShipyardMedical",
-            "ComputerShipyardNfsd",
-            "ComputerShipyardScrap",
-            "ComputerShipyardSecurity",
-            "ComputerShipyardSr",
-            "ComputerShipyardSyndicate",
-            "ComputerShuttleRecords",
-            "ComputerStationRecords",
-            "ComputerTabletopContrabandPalletConsole",
-            "ComputerTabletopContrabandPalletConsolePirate",
-            "ComputerTabletopCriminalRecords",
-            "ComputerTabletopMarketConsoleNFHigh",
-            "ComputerTabletopMarketConsoleNFLow",
-            "ComputerTabletopMarketConsoleNFNormal",
-            "ComputerTabletopMedicalRecords",
-            "ComputerTabletopPalletConsoleNFHighMarket",
-            "ComputerTabletopPalletConsoleNFLowMarket",
-            "ComputerTabletopPalletConsoleNFNormalMarket",
-            "ComputerTabletopPalletConsoleNFVeryLowMarket",
-            "ComputerTabletopShipyardBlackMarket",
-            "ComputerTabletopShipyardExpedition",
-            "ComputerTabletopShipyardNfsd",
-            "ComputerTabletopShipyardScrap",
-            "ComputerTabletopShipyardSecurity",
-            "ComputerTabletopShuttleAntag",
-            "ComputerTabletopStationRecords",
-            "ComputerWallmountStationRecords",
-            "CowToolboxFilled",
-            "CrateCybersunDarkGygaxBundle",
-            "CrateCybersunJuggernautBundle",
-            "CrateCybersunMaulerBundle",
-            "CrateFunToyBox",
-            "CrateMaterialsBasicFilled",
-            "DEBUGVendingMachineAmmoBoxes",
-            "DEBUGVendingMachineMagazines",
-            "DEBUGVendingMachineRangedWeapons",
-            "LessLethalVendingMachine",
-            "LessLethalVendingMachinePOI",
-            "LockerMaterialsBasicFilled",
-            "LockerWallMaterialsBasicFilled",
-            "ClosetFsbEvaFilled",
-            "LockerWallEVAColorFsbFilled",
-            "LockerWallEVAColorChaplainFilled",
-            "LockerChemistryFilled",
-            "LockerClownFilled",
-            "LockerEvacRepairFilled",
-            "LockerWallEVAColorMailFilled",
-            "ClosetFscEvaFilled",
-            "LockerWallEVAColorFscFilled",
-            "LockerWallColorL1FireFilled",
-            "LockerWallEVAColorCargoFilled",
-            "HLLockerChemistryFilled",
-            "LockerWallEVAColorContractorFilled",
-            "LockerWallEvacRepairFilled",
-            "LockerMailCarrierFilled",
-            "LockerMaterialsBasic10Filled",
-            "LockerWallColorL2RadiationFilled",
-            "LockerWallColorL3BiohazardFilled",
-            "LockerWallColorL4BombFilled",
-            "HLLockerCaptainFilledLaser",
-            "LockerWallColorChemistryFilled",
-            "HLLockerDetectiveFilled",
-            "LockerFreezerSushi",
-            "LockerWallEVAColorLvhiFilled",
-            "LockerWallEVAColorNfsdFilled",
-            "LockerNfsdBailiff",
-            "HLLockerCaptainFilledHardsuit",
-            "LockerChiefEngineerFilled",
-            "LockerWallEVAColorMedicalFilled",
-            "LockerWallEVAColorGoblinFilled",
-            "LockerWallMaterialsBasic10Filled",
-            "LockerMedicalFilled",
-            "LockerNfsdBrigmedic",
-            "LockerNfsdSheriff",
-            "LockerNfsdCopper",
-            "HLLockerCaptainFilledNoLaser",
-            "LockerChiefEngineerFilledHardsuit",
-            "LockerElectricalSuppliesFilled",
-            "LockerHeadOfPersonnelFilled",
-            "HLLockerMedicalFilled",
-            "LockerWallMedicalDoctorFilled",
-            "LockerCaptainFilledHardsuit",
-            "LockerCaptainFilled",
-            "LockerCaptainFilledNoLaser",
-            "HLLockerChiefEngineerFilled",
-            "HLLockerChiefEngineerFilledHardsuit",
-            "LockerHeadOfSecurityFilled",
-            "LockerHeadOfSecurityFilledHardsuit",
-            "HLLockerHeadOfSecurityFilled",
-            "HLLockerHeadOfSecurityFilledHardsuit",
-            "HLLockerBrigmedicFilled",
-            "HLLockerBrigmedicFilledNoHardsuit",
-            "HLLockerHeadOfPersonnelFilled",
-            "LockerChiefMedicalOfficerFilled",
-            "LockerChiefMedicalOfficerFilledHardsuit",
-            "HLLockerChiefMedicalOfficerFilled",
-            "HLLockerChiefMedicalOfficerFilledHardsuit",
-            "LockerSalvageSpecialistFilled",
-            "HLLockerResearchDirectorFilled",
-            "HLLockerResearchDirectorFilledHardsuit",
-            "LockerResearchDirectorFilled",
-            "LockerResearchDirectorFilledHardsuit",
-            "LockerQuarterMasterFilled",
-            "LockerQuarterMasterFilledHardsuit",
-            "HLLockerQuarterMasterFilled",
-            "HLLockerSalvageSpecialistFilled",
-            "HLLockerWardenFilled",
-            "HLLockerWardenFilledHardsuit",
-            "HLLockerSecurityFilled",
-            "NFLockerSecurityFilled",
-            "HLLockerSalvageSpecialistFilledHardsuit",
-            "LockerSalvageSpecialistFilled",
-            "LockerWallColorSalvageFilled",
-            "LockerWallEVAColorSalvageFilled",
-            "LockerWallEVAColorSrFilled",
-            "LockerStationRepresentativeFilled",
-            "LockerNfsdSilverDetectiveFilled",
-            "LockerNfsdSheriffFilled",
-            "LockerNfsdSergeant",
-            "HLLockerElectricalSuppliesFilled",
-            "LockerWallColorMedicalDoctorFilled",
-            "HLLockerWallMedicalDoctorFilled",
-            "LockerNfsdSilver",
-            "LockerSyndicatePersonalFilled",
-            "LockerWallEVAColorAtmosTechFilled",
-            "LockerWallEVAColorEmergencyFilled",
-            "LockerMedicineFilled",
-            "HLLockerMedicineFilled",
-            "LockerAtmosphericsFilled",
-            "LockerAtmosphericsFilledHardsuit",
-            "HLLockerAtmosphericsFilled",
-            "LockerWallEVAColorEngineerFilled",
-            "LockerWallMedicalFilled",
-            "LockerWallColorMedicalFilled",
-            "HLLockerAtmosphericsFilledHardsuit",
-            "LockerWallMaterialsFuelBananiumFilled",
-            "LockerWallMaterialsFuelBananiumFilled2",
-            "LockerWallEVAColorCaptainFilled",
-            "LockerEngineerFilled",
-            "HLLockerWallMedicalFilled",
-            "LockerWallEVAColorMercenaryFilled",
-            "LockerBoozeFilled",
-            "HLLockerBoozeFilled",
-            "LockerWallEVAColorHydroponicsFilled",
-            "LockerEngineerFilledHardsuit",
-            "LockerMercenaryFilled",
-            "LockerWallEVAColorParamedicFilled",
-            "LockerWallColorHydroponicsFilled",
-            "LockerBotanistFilled",
-            "HLLockerBotanistFilled",
-            "HLLockerEngineerFilled",
-            "LockerWallEVAColorJanitorFilled",
-            "LockerParamedicFilled",
-            "LockerParamedicFilledHardsuit",
-            "LockerWallMaterialsFuelWeldingFilled",
-            "LockerWallEVAColorStcFilled",
-            "LockerWeldingSuppliesFilled",
-            "HLLockerWeldingSuppliesFilled",
-            "HLLockerScienceFilled",
-            "NFLockerScienceFilled",
-            "LockerWallEVAColorScientistFilled",
-            "LockerWallEVAColorServiceWorkerFilled",
-            "LockerWallMaterialsFuelUraniumFilled",
-            "LockerWallMaterialsFuelUraniumFilled2",
-            "LockerWallEVAColorBoxerBlueFilled",
-            "LockerWallEVAColorBoxerGreenFilled",
-            "LockerWallEVAColorBoxerRandomFilled",
-            "LockerWallEVAColorBoxerRedFilled",
-            "LockerWallEVAColorBoxerYellowFilled",
-            "HLLockerEngineerFilledHardsuit",
-            "LockerJanitorFilled",
-            "HLLockerParamedicFilledNoHardsuit",
-            "HLLockerParamedicFilled",
-            "LockerWallColorParamedicFilled",
-            "LockerWallEVAColorPilotFilled",
-            "LockerPilotFilled",
-            "LockerWallMaterialsFuelPlasmaFilled",
-            "LockerWallMaterialsFuelPlasmaFilled2",
-            "LockerWallEVAColorPrivateSecFilled",
-            "LockerPsychologistFilled",
-            "MedicalPodFilled",
-            "NFPouchMercenaryArachneFilled",
-            "NFTelecomServerFilled",
-            "NFVendingMachineCart",
-            "NFVendingMachineCartNfsd",
-            "NonLethalVendingMachine",
-            "PsionicsRecordsComputerCircuitboard",
-            "StationAiUploadComputer",
-            "StructureRackBloodCultFilled",
-            "StructureRackWallmountedSalvageFilled",
-            "StructurePistolRackPiratesFilled",
-            "StructurePistolRackWallmountedMercenaryFilled",
-            "TelecomServerFilledArcadia",
-            "TelecomServerFilledCartel",
-            "TelecomServerFilledColComm",
-            "TelecomServerFilledEvent",
-            "TelecomServerFilledFreelance",
-            "TelecomServerFilledNotrasen",
-            "TelecomServerFilledNfsd",
-            "TelecomServerFilledShuttle",
-            "TelecomServerFilledStatic",
-            "TelecomServerFilledSyndicate",
-            "TelecomServerFilledViperCell",
-            "ToolboxElectricalFilled",
-            "ToolboxElectricalTurretFilled",
-            "ToolboxMechanicalFilled",
-            "ToolboxMechanicalFilledAllTools",
-            "ToolboxSyndicateFilled",
-            "VendingBarDrobe",
-            "VendingMachineAmmo",
-            "VendingMachineAmmoPOI",
-            "VendingMachineArcadia",
-            "VendingMachineAstroVend",
-            "VendingMachineAstroVendPOI",
-            "VendingMachineAtmosDrobe",
-            "VendingMachineAutoTuneVend",
-            "VendingMachineBooze",
-            "VendingMachineBoozePOI",
-            "VendingMachineBoozeSyndicate",
-            "VendingMachineBountyVend",
-            "VendingMachineBountyVendPOI",
-            "VendingMachineBountyVendPunk",
-            "VendingMachineBoxingDrobe",
-            "VendingMachineCargoDrobe",
-            "VendingMachineCart",
-            "VendingMachineCentDrobe",
-            "VendingMachineChang",
-            "VendingMachineChapel",
-            "VendingMachineChefDrobe",
-            "VendingMachineChefvend",
-            "VendingMachineChemDrobe",
-            "VendingMachineChemicals",
-            "VendingMachineChemicalsSyndicate",
-            "VendingMachineCigs",
-            "VendingMachineCigsPOI",
-            "VendingMachineCiviMed",
-            "VendingMachineCiviMedPlus",
-            "VendingMachineClothing",
-            "VendingMachineClothingPunk",
-            "VendingMachineCoffee",
-            "VendingMachineCola",
-            "VendingMachineColaBlack",
-            "VendingMachineColaRed",
-            "VendingMachineCondim",
-            "VendingMachineCuddlyCritterVend",
-            "VendingMachineCuraDrobe",
-            "VendingMachineDetDrobe",
-            "VendingMachineDinnerware",
-            "VendingMachineDiscount",
-            "VendingMachineDonut",
-            "VendingMachineDrGibb",
-            "VendingMachineEngiDrobe",
-            "VendingMachineEngivend",
-            "VendingMachineEngivendPOI",
-            "VendingMachineExpeditionaryFlatpackVend",
-            "VendingMachineFlatpackVend",
-            "VendingMachineFuelVend",
-            "VendingMachineGames",
-            "VendingMachineGamesPOI",
-            "VendingMachineGeneDrobe",
-            "VendingMachineHappyHonk",
-            "VendingMachineHydrobe",
-            "VendingMachineJaniDrobe",
-            "VendingMachineLawDrobe",
-            "VendingMachineMagivend",
-            "VendingMachineMailDrobe",
-            "VendingMachineMailVend",
-            "VendingMachineMedical",
-            "VendingMachineMediDrobe",
-            "VendingMachineMediDrobePOI",
-            "VendingMachineMercVend",
-            "VendingMachineSyndieDrobe",
-            "VendingMachineTankDisserEngineering",
-            "VendingMachineTankDisserEVA",
-            "VendingMachineTankDisserEVAPOI",
-            "VendingMachineTheater",
-            "VendingMachineValetDrobe",
-            "VendingMachineVendomat",
-            "VendingMachineVendomatPOI",
-            "VendingMachineViroDrobe",
-            "VendingMachineWallMedical",
-            "VendingMachineWinter",
-            "VendingMachineYarrrDrobe",
-            "VendingMachineYouTool",
-            "VendingMachineYouToolPOI",
-            "BaseMercenaryUplinkRadio",
-            "BaseUplinkRadio",
-            "BaseUplinkRadio20TC",
-            "BaseUplinkRadio25TC",
-            "BaseUplinkRadio40TC",
-            "BaseUplinkRadio60TC",
-            "UplinkImplanter",
-            "BaseSecurityUplinkRadio",
-            "BaseSecurityUplinkRadioSheriff",
-            "BaseSecurityUplinkRadioOfficer",
-            "BaseSecurityUplinkRadioDeputy",
-            "BasePirateUplink",
-            "BasePirateUplinkRadioPirateCaptain",
-            "BasePirateUplinkPirateCrew",
-
-        };
-
-        foreach (var protoNode in protoSeq)
-        {
-            if (protoNode is not MappingDataNode protoMap)
-                continue;
-
-            if (!protoMap.TryGet("entities", out SequenceDataNode? entitiesSeq) || entitiesSeq == null)
-                continue;
-
-            for (var i = 0; i < entitiesSeq.Count; i++)
-            {
-                if (entitiesSeq[i] is not MappingDataNode entMap)
-                    continue;
-
-                // Remove map initialization flags
-                entMap.Remove("mapInit");
-                entMap.Remove("paused");
-
-                // Optional: Drop entities that are clearly unrelated by prototype id.
-                // Each proto group node contains a "proto" key with the prototype id string.
-                if (protoMap.TryGet("proto", out ValueDataNode? protoIdNode) && protoIdNode != null)
-                {
-                    var protoId = protoIdNode.Value;
-                    if (filteredPrototypes.Contains(protoId))
-                    {
-                        // Remove this entity entirely
-                        entitiesSeq.RemoveAt(i);
-                        i--;
-                        continue;
-                    }
-                }
-
-                // Components cleanup
-                if (!entMap.TryGet("components", out SequenceDataNode? comps) || comps == null)
-                {
-                    // If there are no components left, this entity is empty and can be removed
-                    entitiesSeq.RemoveAt(i);
-                    i--;
-                    continue;
-                }
-
-                // Determine if this entity is the grid root (has MapGrid component)
-                var hasMapGrid = false;
-                var compsNotNull = comps!; // Assert non-null for analyzer; guarded above.
-                foreach (var c in compsNotNull)
-                {
-                    if (c is MappingDataNode cm && cm.TryGet("type", out ValueDataNode? t) && t != null && t.Value == "MapGrid")
-                    {
-                        hasMapGrid = true;
-                        break;
-                    }
-                }
-
-                var newComps = new SequenceDataNode();
-                foreach (var compNode in compsNotNull)
-                {
-                    if (compNode is not MappingDataNode compMap)
-                        continue;
-
-                    if (!compMap.TryGet("type", out ValueDataNode? typeNode) || typeNode == null)
-                    {
-                        newComps.Add(compMap);
-                        continue;
-                    }
-
-                    var typeName = typeNode.Value;
-
-                    // Filter out undesired component types entirely
-                    if (filteredTypes.Contains(typeName))
-                        continue;
-
-                    // Transform: remove rotation on the grid root to match blueprint expectations
-                    if (typeName == "Transform" && hasMapGrid)
-                    {
-                        compMap.Remove("rot");
-                    }
-
-                    // Gravity: preserve enabled state so gravity persists on ship load
-                    // (Removed stripping of enabled field)
-
-                    // SpreaderGrid: strip accumulator fields
-                    if (typeName == "SpreaderGrid")
-                    {
-                        compMap.Remove("updateAccumulator");
-                        compMap.Remove("UpdateAccumulator");
-                    }
-
-                    // VendingMachine: strip runtime inventory & timers to match blueprint expectations
-                    if (typeName == "VendingMachine")
-                    {
-                        compMap.Remove("Inventory");
-                        compMap.Remove("EmaggedInventory");
-                        compMap.Remove("ContrabandInventory");
-                        compMap.Remove("Contraband");
-                        compMap.Remove("EjectEnd");
-                        compMap.Remove("DenyEnd");
-                        compMap.Remove("DispenseOnHitEnd");
-                        compMap.Remove("NextEmpEject");
-                        compMap.Remove("EjectRandomCounter");
-                    }
-
-                    // DeviceLink: Keep device links intact - they should persist
-                    // (Removed clearing of linkedPorts and links)
-
-                    // Solution/SolutionContainer: Keep solution contents - they should persist
-                    // (Removed clearing of solutions and contents)
-
-                    // ResearchServer: reset research server state
-                    if (typeName == "ResearchServer")
-                    {
-                        compMap.Remove("points");
-                        compMap.Remove("Points");
-                        compMap.Remove("pointsPerSecond");
-                        compMap.Remove("PointsPerSecond");
-                    }
-
-                    // TechnologyDatabase: reset unlocked technologies and recipes
-                    if (typeName == "TechnologyDatabase")
-                    {
-                        compMap.Remove("unlockedTechnologies");
-                        compMap.Remove("UnlockedTechnologies");
-                        compMap.Remove("unlockedRecipes");
-                        compMap.Remove("UnlockedRecipes");
-                        compMap.Remove("currentTechnologyCards");
-                        compMap.Remove("CurrentTechnologyCards");
-                        compMap.Remove("mainDiscipline");
-                        compMap.Remove("MainDiscipline");
-                    }
-
-                    // Battery: reset charge to 0
-                    if (typeName == "Battery")
-                    {
-                        compMap["currentCharge"] = new ValueDataNode("0");
-                        compMap["CurrentCharge"] = new ValueDataNode("0");
-                    }
-
-                    // DeviceNetwork: clear device lists that contain invalid EntityUid references
-                    if (typeName == "DeviceNetwork")
-                    {
-                        compMap.Remove("devices");
-                        compMap.Remove("Devices");
-                    }
-
-                    // UserInterface: remove to prevent invalid EntityUid references
-                    // (This is handled by filteredTypes but adding explicit note)
-
-                    // Docking: remove to prevent invalid EntityUid references to docked entities
-                    // (This is handled by filteredTypes but adding explicit note)
-
-                    // ActionGrant: remove to prevent invalid EntityUid references to granted actions
-                    // (This is handled by filteredTypes but adding explicit note)
-
-                    newComps.Add(compMap);
-                }
-
-                if (newComps.Count > 0)
-                {
-                    entMap["components"] = newComps;
-                }
-                else
-                {
-                    // No components left; remove the entire entity
-                    entitiesSeq.RemoveAt(i);
-                    i--;
-                }
-            }
-        }
+        ShipSaveYamlSanitizer.SanitizeShipSaveNode(root, _prototypeManager); // HardLight
     }
 
     private string WriteYamlToString(MappingDataNode node)
@@ -1316,6 +826,22 @@ public sealed class ShipyardGridSaveSystem : EntitySystem
                 // Remove problematic atmospheric state
                 if (_entityManager.RemoveComponent<AtmosDeviceComponent>(entity))
                     componentsRemoved++;
+
+				// ChemMaster: Log buffer solution state for debugging
+                if (_entityManager.TryGetComponent<ChemMasterComponent>(entity, out var chemMaster))
+                {
+                    if (_entitySystemManager.TryGetEntitySystem<SharedSolutionContainerSystem>(out var solutionSystem))
+                    {
+                        if (solutionSystem.TryGetSolution(entity, "buffer", out var bufferEntity, out var bufferSolution))
+                        {
+                            Logger.GetSawmill("hardlight").Info($"ChemMaster {entity} buffer before save: {bufferSolution.Volume}u, {bufferSolution.Contents.Count} types");
+                            foreach (var reagent in bufferSolution.Contents)
+                            {
+                                Logger.GetSawmill("hardlight").Info($"  - {reagent.Reagent.Prototype}: {reagent.Quantity}u");
+                            }
+                        }
+                    }
+                }
 
                 // Remove any other problematic components
                 // Note: We're being conservative here - removing things that commonly cause issues
