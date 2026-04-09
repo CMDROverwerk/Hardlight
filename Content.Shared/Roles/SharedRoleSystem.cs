@@ -6,7 +6,7 @@ using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Roles.Jobs;
-using Content.Shared.Whitelist;
+using Content.Shared.Whitelist; // Starlight
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -20,13 +20,14 @@ namespace Content.Shared.Roles;
 
 public abstract class SharedRoleSystem : EntitySystem
 {
-    [Dependency] private   readonly IConfigurationManager _cfg = default!;
-    [Dependency] private   readonly IEntityManager _entityManager = default!;
-    [Dependency] private   readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private   readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!; // Starlight
+    [Dependency] private readonly SharedAudioSystem _audio = default!; // Starlight
+    [Dependency] private readonly IConfigurationManager _cfg = default!; // Starlight
     [Dependency] protected readonly ISharedPlayerManager Player = default!;
-    [Dependency] private   readonly SharedAudioSystem _audio = default!;
-    [Dependency] private   readonly SharedMindSystem _minds = default!;
+    [Dependency] private readonly IEntityManager _entityManager = default!; // Starlight
+    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!; // Starlight
+    [Dependency] private readonly SharedMindSystem _minds = default!; // Starlight
+    [Dependency] private readonly IPrototypeManager _prototypes = default!; // Starlight
 
     private JobRequirementOverridePrototype? _requirementOverride;
 
@@ -362,6 +363,20 @@ public abstract class SharedRoleSystem : EntitySystem
     }
 
     /// <summary>
+    /// Starlight: Returns true if a mind has a role that matches a whitelist.
+    /// </summary>
+    public bool MindHasRole(Entity<MindComponent> mind, EntityWhitelist whitelist)
+    {
+        foreach (var roleEnt in mind.Comp.MindRoles)
+        {
+            if (_whitelist.IsWhitelistPass(whitelist, roleEnt))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Finds the first mind role of a specific T type on a mind entity.
     /// Outputs entity components for the mind role's MindRoleComponent and for T
     /// </summary>
@@ -400,39 +415,6 @@ public abstract class SharedRoleSystem : EntitySystem
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Finds whether a mind has at least one role matching a whitelist.
-    /// </summary>
-    /// <param name="mindId">The mind entity uid.</param>
-    /// <param name="whitelist">The whitelist to match against mind role entities.</param>
-    /// <returns>True if any mind role entity matches the whitelist.</returns>
-    public bool MindHasRole(EntityUid mindId, EntityWhitelist whitelist)
-    {
-        if (!TryComp<MindComponent>(mindId, out var mindComp))
-            return false;
-
-        var whitelistSys = _entityManager.System<EntityWhitelistSystem>();
-
-        foreach (var roleEnt in mindComp.MindRoles)
-        {
-            if (whitelistSys.IsValid(whitelist, roleEnt))
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Finds whether a mind has at least one role matching a whitelist.
-    /// </summary>
-    /// <param name="mind">The mind entity.</param>
-    /// <param name="whitelist">The whitelist to match against mind role entities.</param>
-    /// <returns>True if any mind role entity matches the whitelist.</returns>
-    public bool MindHasRole(Entity<MindComponent?> mind, EntityWhitelist whitelist)
-    {
-        return MindHasRole(mind.Owner, whitelist);
     }
 
     /// <summary>
