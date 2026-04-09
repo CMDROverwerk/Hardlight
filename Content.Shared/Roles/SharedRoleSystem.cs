@@ -5,12 +5,12 @@ using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
-using Content.Shared.Roles.Components;
+using Content.Shared.Roles.Jobs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
-using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -20,24 +20,21 @@ namespace Content.Shared.Roles;
 
 public abstract class SharedRoleSystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private   readonly IConfigurationManager _cfg = default!;
+    [Dependency] private   readonly IEntityManager _entityManager = default!;
+    [Dependency] private   readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private   readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] protected readonly ISharedPlayerManager Player = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly SharedMindSystem _minds = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private   readonly SharedAudioSystem _audio = default!;
+    [Dependency] private   readonly SharedMindSystem _minds = default!;
 
     private JobRequirementOverridePrototype? _requirementOverride;
-
-    // Starlight
-    [Dependency] private readonly SharedPvsOverrideSystem _pvsOverride = default!;
-    // Starlight
 
     public override void Initialize()
     {
         Subs.CVar(_cfg, CCVars.GameRoleTimerOverride, SetRequirementOverride, true);
 
+        SubscribeLocalEvent<MindRoleComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<StartingMindRoleComponent, PlayerSpawnCompleteEvent>(OnSpawn);
     }
 
@@ -57,7 +54,7 @@ public abstract class SharedRoleSystem : EntitySystem
             return;
         }
 
-        if (!_prototypes.TryIndex(value, out _requirementOverride))
+        if (!_prototypes.TryIndex(value, out _requirementOverride ))
             Log.Error($"Unknown JobRequirementOverridePrototype: {value}");
     }
 
@@ -144,7 +141,7 @@ public abstract class SharedRoleSystem : EntitySystem
             return;
         }
 
-        if (!_prototypes.Resolve(protoId, out var protoEnt))
+        if (!_prototypes.TryIndex(protoId, out var protoEnt))
         {
             Log.Error($"Failed to add role {protoId} to {ToPrettyString(mindId)} : Role prototype does not exist");
             return;
@@ -154,27 +151,21 @@ public abstract class SharedRoleSystem : EntitySystem
         //If that was somehow to occur, a second mindrole for that comp would be created
         //Meaning any mind role checks could return wrong results, since they just return the first match they find
 
-        if (!PredictedTrySpawnInContainer(protoId, mindId, MindComponent.MindRoleContainerId, out var mindRoleId))
-        {
-            Log.Error($"Failed to add role {protoId} to {ToPrettyString(mindId)} : Could not spawn the role entity inside the container");
-            return;
-        }
+        var mindRoleId = Spawn(protoId, MapCoordinates.Nullspace);
+        EnsureComp<MindRoleComponent>(mindRoleId);
+        var mindRoleComp = Comp<MindRoleComponent>(mindRoleId);
 
-        var mindRoleComp = EnsureComp<MindRoleComponent>(mindRoleId.Value);
-
+        mindRoleComp.Mind = (mindId,mind);
         if (jobPrototype is not null)
         {
             mindRoleComp.JobPrototype = jobPrototype;
-            EnsureComp<JobRoleComponent>(mindRoleId.Value);
+            EnsureComp<JobRoleComponent>(mindRoleId);
             DebugTools.AssertNull(mindRoleComp.AntagPrototype);
             DebugTools.Assert(!mindRoleComp.Antag);
             DebugTools.Assert(!mindRoleComp.ExclusiveAntag);
         }
-        
-        //starlight start
-        if (TryComp(mind.CurrentEntity, out ActorComponent? actor))
-            _pvsOverride.AddSessionOverride(mind.CurrentEntity.Value, actor.PlayerSession);
-        //starlight end
+
+        mind.MindRoles.Add(mindRoleId);
 
         var update = MindRolesUpdate((mindId, mind));
 
@@ -209,13 +200,13 @@ public abstract class SharedRoleSystem : EntitySystem
     /// </returns>>
     private bool MindRolesUpdate(Entity<MindComponent?> ent)
     {
-        if (!Resolve(ent.Owner, ref ent.Comp))
+        if(!Resolve(ent.Owner, ref ent.Comp))
             return false;
 
         //get the most important/latest mind role
         var (roleType, subtype) = GetRoleTypeByTime(ent.Comp);
 
-        if (ent.Comp.RoleType == roleType && ent.Comp.Subtype == subtype)
+        if (ent.Comp.RoleType == roleType &&  ent.Comp.Subtype == subtype)
             return false;
 
         SetRoleType(ent.Owner, roleType, subtype);
@@ -238,7 +229,7 @@ public abstract class SharedRoleSystem : EntitySystem
     {
         var roles = new List<Entity<MindRoleComponent>>();
 
-        foreach (var role in mind.MindRoleContainer.ContainedEntities)
+        foreach (var role in mind.MindRoles)
         {
             var comp = Comp<MindRoleComponent>(role);
             if (comp.RoleType is not null)
@@ -291,11 +282,11 @@ public abstract class SharedRoleSystem : EntitySystem
     }
 
     /// <summary>
-    /// Finds and removes all mind roles of a specific type
+    ///     Removes all instances of a specific role from this mind.
     /// </summary>
     /// <param name="mind">The mind to remove the role from.</param>
     /// <typeparam name="T">The type of the role to remove.</typeparam>
-    /// <returns>True if the role existed and was removed</returns>>
+    /// <returns>Returns false if the role did not exist. True if successful</returns>>
     public bool MindRemoveRole<T>(Entity<MindComponent?> mind) where T : IComponent
     {
         if (typeof(T) == typeof(MindRoleComponent))
@@ -304,112 +295,29 @@ public abstract class SharedRoleSystem : EntitySystem
         if (!Resolve(mind.Owner, ref mind.Comp))
             return false;
 
+        var found = false;
         var delete = new List<EntityUid>();
-        // If there were no matches and thus no mind role entity names, we'll need the component's name, to report what role failed to be removed
-        var original = "'" + typeof(T).Name + "'";
-        var deleteName = original;
-
-        foreach (var role in mind.Comp.MindRoleContainer.ContainedEntities)
+        foreach (var role in mind.Comp.MindRoles)
         {
-            if (!HasComp<MindRoleComponent>(role))
-            {
-                Log.Error($"Encountered mind role entity {ToPrettyString(role)} without a {nameof(MindRoleComponent)}");
-                continue;
-            }
-
             if (!HasComp<T>(role))
                 continue;
 
-            delete.Add(role);
-            deleteName = RemoveRoleLogNameGeneration(deleteName, MetaData(role).EntityName, original);
-        }
-
-        return MindRemoveRoleDo(mind, delete, deleteName);
-    }
-
-    private string RemoveRoleLogNameGeneration(string name, string newName, string original)
-    {
-        // If there were matches for deletion, this will run, and we get a new name to replace the original input
-        if (name == original)
-            name = "'" + newName + "'";
-        // It is theoretically possible to get multiple matches
-        // If they have different names, then we want all of them listed
-        else if (!name.Contains(newName))
-            // and we can't just drop the multiple names within a single ' ' section later, because that would
-            // make it look like it's one name that is just formatted to look like a list
-            name = name + ", " + "'" + newName + "'";
-
-        return name;
-    }
-
-    /// <summary>
-    /// Finds and removes all mind roles of a specific type
-    /// </summary>
-    /// <param name="mindId">The mind entity</param>
-    /// <typeparam name="T">The type of the role to remove.</typeparam>
-    /// <returns>True if the role existed and was removed</returns>
-    public bool MindRemoveRole<T>(EntityUid mindId) where T : IComponent
-    {
-        if (!TryComp<MindComponent>(mindId, out var mind))
-        {
-            Log.Error($"The specified mind entity '{ToPrettyString(mindId)}' does not have a {nameof(MindComponent)}");
-            return false;
-        }
-
-        return MindRemoveRole<T>((mindId, mind));
-    }
-
-    /// <summary>
-    /// Finds and removes all mind roles of a specific type
-    /// </summary>
-    /// <param name="mind">The mind entity and component</param>
-    /// /// <param name="protoId">The prototype ID of the mind role to be removed</param>
-    /// <returns>True if the role existed and was removed</returns>
-    public bool MindRemoveRole(Entity<MindComponent?> mind, EntProtoId<MindRoleComponent> protoId)
-    {
-        if (!Resolve(mind.Owner, ref mind.Comp))
-            return false;
-
-        // If there were no matches and thus no mind role entity names, we'll need the protoId, to report what role failed to be removed
-        var original = "'" + protoId + "'";
-        var deleteName = original;
-        var delete = new List<EntityUid>();
-        foreach (var role in mind.Comp.MindRoleContainer.ContainedEntities)
-        {
             if (!HasComp<MindRoleComponent>(role))
             {
                 Log.Error($"Encountered mind role entity {ToPrettyString(role)} without a {nameof(MindRoleComponent)}");
                 continue;
             }
 
-            var id = MetaData(role).EntityPrototype?.ID;
-            if (id is null || id != protoId)
-                continue;
-
             delete.Add(role);
-            deleteName = RemoveRoleLogNameGeneration(deleteName, MetaData(role).EntityName, original);
+            found = true;
         }
 
-        return MindRemoveRoleDo(mind, delete, deleteName);
-    }
-
-    /// <summary>
-    /// Performs the actual role entity deletion.
-    /// </summary>
-    private bool MindRemoveRoleDo(Entity<MindComponent?> mind, List<EntityUid> delete, string? logName = "")
-    {
-        if (!Resolve(mind.Owner, ref mind.Comp))
+        if (!found)
             return false;
-
-        if (delete.Count <= 0)
-        {
-            Log.Warning($"Failed to remove mind role {logName} from {ToPrettyString(mind.Owner)} : mind does not have this role ");
-            return false;
-        }
 
         foreach (var role in delete)
         {
-            PredictedDel(role);
+            _entityManager.DeleteEntity(role);
         }
 
         var update = MindRolesUpdate(mind);
@@ -419,9 +327,38 @@ public abstract class SharedRoleSystem : EntitySystem
 
         _adminLogger.Add(LogType.Mind,
             LogImpact.Low,
-            $"All roles of type {logName} removed from mind of {ToPrettyString(mind.Comp.OwnedEntity)}");
+            $"All roles of type '{typeof(T).Name}' removed from mind of {ToPrettyString(mind.Comp.OwnedEntity)}");
 
         return true;
+    }
+
+    // Removing the mind role's reference on component shutdown
+    // to make sure the reference gets removed even if the mind role entity was deleted by outside code
+    private void OnComponentShutdown(Entity<MindRoleComponent> ent, ref ComponentShutdown args)
+    {
+        //TODO: Just ensure that the tests don't spawn unassociated mind role entities
+        if (ent.Comp.Mind.Comp is null)
+            return;
+
+        ent.Comp.Mind.Comp.MindRoles.Remove(ent.Owner);
+    }
+
+    /// <summary>
+    /// Finds and removes all mind roles of a specific type
+    /// </summary>
+    /// <param name="mindId">The mind entity</param>
+    /// <typeparam name="T">The type of the role to remove.</typeparam>
+    /// <returns>True if the role existed and was removed</returns>
+    public bool MindTryRemoveRole<T>(EntityUid mindId) where T : IComponent
+    {
+        if (typeof(T) == typeof(MindRoleComponent))
+            return false;
+
+        if (MindRemoveRole<T>(mindId))
+            return true;
+
+        Log.Warning($"Failed to remove role {typeof(T)} from {ToPrettyString(mindId)} : mind does not have role ");
+        return false;
     }
 
     /// <summary>
@@ -436,10 +373,18 @@ public abstract class SharedRoleSystem : EntitySystem
         [NotNullWhen(true)] out Entity<MindRoleComponent, T>? role) where T : IComponent
     {
         role = null;
-        if (!Resolve(mind.Owner, ref mind.Comp))
-            return false;
+        if (mind.Comp is null)
+        {
+            if (!TryComp(mind.Owner, out MindComponent? mindComp))
+                return false;
 
-        foreach (var roleEnt in mind.Comp.MindRoleContainer.ContainedEntities)
+            mind.Comp = mindComp;
+        }
+// HardLight: Apparently single-handedly caused the unknown job bug.
+// I'm commenting it out instead of just deleting it for future historians.
+//            return false;
+
+        foreach (var roleEnt in mind.Comp.MindRoles)
         {
             if (!TryComp(roleEnt, out T? tcomp))
                 continue;
@@ -455,6 +400,39 @@ public abstract class SharedRoleSystem : EntitySystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Finds whether a mind has at least one role matching a whitelist.
+    /// </summary>
+    /// <param name="mindId">The mind entity uid.</param>
+    /// <param name="whitelist">The whitelist to match against mind role entities.</param>
+    /// <returns>True if any mind role entity matches the whitelist.</returns>
+    public bool MindHasRole(EntityUid mindId, EntityWhitelist whitelist)
+    {
+        if (!TryComp<MindComponent>(mindId, out var mindComp))
+            return false;
+
+        var whitelistSys = _entityManager.System<EntityWhitelistSystem>();
+
+        foreach (var roleEnt in mindComp.MindRoles)
+        {
+            if (whitelistSys.IsValid(whitelist, roleEnt))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Finds whether a mind has at least one role matching a whitelist.
+    /// </summary>
+    /// <param name="mind">The mind entity.</param>
+    /// <param name="whitelist">The whitelist to match against mind role entities.</param>
+    /// <returns>True if any mind role entity matches the whitelist.</returns>
+    public bool MindHasRole(Entity<MindComponent?> mind, EntityWhitelist whitelist)
+    {
+        return MindHasRole(mind.Owner, whitelist);
     }
 
     /// <summary>
@@ -484,7 +462,7 @@ public abstract class SharedRoleSystem : EntitySystem
 
         var found = false;
 
-        foreach (var roleEnt in mind.MindRoleContainer.ContainedEntities)
+        foreach (var roleEnt in mind.MindRoles)
         {
             if (!HasComp(roleEnt, type))
                 continue;
@@ -501,20 +479,6 @@ public abstract class SharedRoleSystem : EntitySystem
         }
 
         return found;
-    }
-
-    /// <summary>
-    /// Returns true if a mind has a role that matches a whitelist.
-    /// </summary>
-    public bool MindHasRole(Entity<MindComponent> mind, EntityWhitelist whitelist)
-    {
-        foreach (var roleEnt in mind.Comp.MindRoleContainer.ContainedEntities)
-        {
-            if (_whitelist.IsWhitelistPass(whitelist, roleEnt))
-                return true;
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -541,10 +505,10 @@ public abstract class SharedRoleSystem : EntitySystem
 
         var mind = Comp<MindComponent>(mindId);
 
-        foreach (var uid in mind.MindRoleContainer.ContainedEntities)
+        foreach (var uid in mind.MindRoles)
         {
             if (HasComp<T>(uid) && TryComp<MindRoleComponent>(uid, out var comp))
-                result = (uid, comp);
+                result = (uid,comp);
         }
         return result;
     }
@@ -561,7 +525,7 @@ public abstract class SharedRoleSystem : EntitySystem
         if (!Resolve(mind.Owner, ref mind.Comp))
             return roleInfo;
 
-        foreach (var role in mind.Comp.MindRoleContainer.ContainedEntities)
+        foreach (var role in mind.Comp.MindRoles)
         {
             var valid = false;
             var name = "game-ticker-unknown-role";
@@ -573,11 +537,6 @@ public abstract class SharedRoleSystem : EntitySystem
                 Log.Error($"Encountered mind role entity {ToPrettyString(role)} without a {nameof(MindRoleComponent)}");
                 continue;
             }
-
-            // Starlight start
-            if (comp.FallbackPlayTimeTracker is not null)
-                playTimeTracker = comp.FallbackPlayTimeTracker;
-            // Starlight end
 
             if (comp.AntagPrototype is not null)
                 prototype = comp.AntagPrototype;
@@ -601,7 +560,6 @@ public abstract class SharedRoleSystem : EntitySystem
                 prototype = comp.AntagPrototype;
                 if (_prototypes.TryIndex(comp.AntagPrototype, out var antag))
                 {
-                    playTimeTracker = antag.PlayTimeTracker ?? playTimeTracker; // Starlight
                     name = antag.Name;
                     valid = true;
                 }
@@ -647,14 +605,14 @@ public abstract class SharedRoleSystem : EntitySystem
         return CheckAntagonistStatus(mindId.Value).ExclusiveAntag;
     }
 
-    private (bool Antag, bool ExclusiveAntag) CheckAntagonistStatus(Entity<MindComponent?> mind)
-    {
-        if (!Resolve(mind.Owner, ref mind.Comp))
-            return (false, false);
+   private (bool Antag, bool ExclusiveAntag) CheckAntagonistStatus(Entity<MindComponent?> mind)
+   {
+       if (!Resolve(mind.Owner, ref mind.Comp))
+           return (false, false);
 
         var antagonist = false;
         var exclusiveAntag = false;
-        foreach (var role in mind.Comp.MindRoleContainer.ContainedEntities)
+        foreach (var role in mind.Comp.MindRoles)
         {
             if (!TryComp<MindRoleComponent>(role, out var roleComp))
             {
@@ -682,13 +640,10 @@ public abstract class SharedRoleSystem : EntitySystem
             _audio.PlayGlobal(sound, session);
     }
 
-    // TODO ROLES Change to readonly?
+    // TODO ROLES Change to readonly.
     // Passing around a reference to a prototype's hashset makes me uncomfortable because it might be accidentally
     // mutated.
-    /// <summary>
-    /// Returns the list of requirements for a role, or null. May be altered by requirement overrides.
-    /// </summary>
-    public HashSet<JobRequirement>? GetRoleRequirements(JobPrototype job)
+    public HashSet<JobRequirement>? GetJobRequirement(JobPrototype job)
     {
         if (_requirementOverride != null && _requirementOverride.Jobs.TryGetValue(job.ID, out var req))
             return req;
@@ -696,28 +651,31 @@ public abstract class SharedRoleSystem : EntitySystem
         return job.Requirements;
     }
 
-    // TODO ROLES Change to readonly?
-    /// <inheritdoc cref="GetRoleRequirements(JobPrototype)"/>
-    public HashSet<JobRequirement>? GetRoleRequirements(AntagPrototype antag)
+    // TODO ROLES Change to readonly.
+    public HashSet<JobRequirement>? GetJobRequirement(ProtoId<JobPrototype> job)
     {
-        if (_requirementOverride != null && _requirementOverride.Jobs.TryGetValue(antag.ID, out var req))
+        if (_requirementOverride != null && _requirementOverride.Jobs.TryGetValue(job, out var req))
+            return req;
+
+        return _prototypes.Index(job).Requirements;
+    }
+
+    // TODO ROLES Change to readonly.
+    public HashSet<JobRequirement>? GetAntagRequirement(ProtoId<AntagPrototype> antag)
+    {
+        if (_requirementOverride != null && _requirementOverride.Antags.TryGetValue(antag, out var req))
+            return req;
+
+        return _prototypes.Index(antag).Requirements;
+    }
+
+    // TODO ROLES Change to readonly.
+    public HashSet<JobRequirement>? GetAntagRequirement(AntagPrototype antag)
+    {
+        if (_requirementOverride != null && _requirementOverride.Antags.TryGetValue(antag.ID, out var req))
             return req;
 
         return antag.Requirements;
-    }
-
-    // TODO ROLES Change to readonly?
-    /// <inheritdoc cref="GetRoleRequirements(JobPrototype)"/>
-    public HashSet<JobRequirement>? GetRoleRequirements(ProtoId<JobPrototype> jobId)
-    {
-        return _prototypes.TryIndex(jobId, out var job) ? GetRoleRequirements(job) : null;
-    }
-
-    // TODO ROLES Change to readonly?
-    /// <inheritdoc cref="GetRoleRequirements(JobPrototype)"/>
-    public HashSet<JobRequirement>? GetRoleRequirements(ProtoId<AntagPrototype> antagId)
-    {
-        return _prototypes.TryIndex(antagId, out var antag) ? GetRoleRequirements(antag) : null;
     }
 
     /// <summary>
@@ -727,6 +685,18 @@ public abstract class SharedRoleSystem : EntitySystem
     {
         return string.IsNullOrEmpty(subtype) ? Loc.GetString(roleType) : Loc.GetString(subtype);
     }
+
+    // Frontier: alternate requirement sets
+    public Dictionary<string, HashSet<JobRequirement>>? GetAlternateJobRequirements(JobPrototype job)
+    {
+        return job.AlternateRequirementSets;
+    }
+
+    public Dictionary<string, HashSet<JobRequirement>>? GetAlternateJobRequirements(ProtoId<JobPrototype> job)
+    {
+        return _prototypes.Index(job).AlternateRequirementSets;
+    }
+    // End Frontier: alternate requirement sets
 }
 
 /// <summary>
