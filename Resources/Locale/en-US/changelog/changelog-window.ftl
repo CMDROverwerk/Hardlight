@@ -11,8 +11,4 @@ changelog-version-tag = { $fork }/{ $version }
 changelog-button = Changelog
 changelog-button-new-entries = Changelog (new!)
 
-# Frontier: Changelog<Upstream
-changelog-tab-title-Changelog = Upstream
-changelog-tab-title-Admin = Admin
 changelog-tab-title-HardlightChangelog = HardLight
-changelog-tab-title-Monolith = Monolith
