@@ -49,7 +49,7 @@
                 min: 10
                 max: 15
   - type: Construction
-    graph: ArgoArmorHard
+    graph: ArgoArmorHardGraph
     node: finish
    
 - type: entity
@@ -103,5 +103,5 @@
                 min: 10
                 max: 15
   - type: Construction
-    graph: ArgoArmorLight
+    graph: ArgoArmorLightGraph
     node: finish
