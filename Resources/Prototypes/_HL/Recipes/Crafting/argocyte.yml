@@ -18,7 +18,7 @@
  
 - type: construction
   id: ArgoGauntletsHard
-  graph: ArgoGauntletsHardGraph
+  graph: ArgoGauntletsHeavyGraph
   startNode: start
   targetNode: finish
   category: construction-category-clothing
@@ -36,7 +36,7 @@
  
 - type: construction
   id: ArgoHelmetHard
-  graph: ArgoHelmetHardGraph
+  graph: ArgoHelmetHeavyGraph
   startNode: start
   targetNode: finish
   category: construction-category-clothing
@@ -54,7 +54,7 @@
  
 - type: construction
   id: ArgoShieldHard
-  graph: ArgoShieldHardGraph
+  graph: ArgoShieldHeavyGraph
   startNode: start
   targetNode: finish
   category: construction-category-weapons
@@ -72,7 +72,7 @@
  
 - type: construction
   id: ArgoBootsHard
-  graph: ArgoBootsHardGraph
+  graph: ArgoBootsHeavyGraph
   startNode: start
   targetNode: finish
   category: construction-category-clothing
