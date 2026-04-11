@@ -30,7 +30,7 @@
           Piercing: 2
           Heat: 2
     - type: Construction
-      graph: ArgoShieldHeavy
+      graph: ArgoShieldHeavyGraph
       node: finish
     - type: MeleeWeapon
       damage:
@@ -100,7 +100,7 @@
           Piercing: 1
           Heat: 2
     - type: Construction
-      graph: ArgoShieldLight
+      graph: ArgoShieldLightGraph
       node: finish
     - type: MeleeWeapon
       damage:
@@ -206,7 +206,7 @@
     - back
     - suitStorage
   - type: Construction
-    graph: ArgoHammer
+    graph: ArgoHammerGraph
     node: finish
    
 - type: entity
@@ -274,5 +274,5 @@
     - back
     - suitStorage
   - type: Construction
-    graph: ArgoTwinsword
+    graph: ArgoTwinswordGraph
     node: finish
