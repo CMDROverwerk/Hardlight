@@ -255,7 +255,7 @@
     wieldSound: null
   - type: MeleeWeapon
     wideAnimationRotation: -135
-    SoundHit:
+    soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     attackRate: 1.5
     angle: 100
