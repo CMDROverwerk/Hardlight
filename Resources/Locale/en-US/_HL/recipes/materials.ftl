@@ -25,3 +25,4 @@ stack-bullet-casing-12_gauge = brass shotgun shell (12 gauge)
 stack-bullet-flechette = flechette(s)
 stack-argocyte-plate-heavy = heavy argocyte plate(s)
 stack-argocyte-plate-light = light argocyte plate(s)
+crafting-menu-name-bone-armor = bone armor
