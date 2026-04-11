@@ -46,7 +46,7 @@
     slots:
     - Hair
   - type: Construction
-    graph: ArgoHelmetHeavy
+    graph: ArgoHelmetHeavyGraph
     node: finish
    
 - type: entity
@@ -97,5 +97,5 @@
     slots:
     - Hair
   - type: Construction
-    graph: ArgoHelmetLight
+    graph: ArgoHelmetLightGraph
     node: finish
