@@ -43,7 +43,7 @@
     entity: ClothingOuterArmorArgocyteLight
    
 - type: constructionGraph
-  id: ArgoGauntletsHardGraph
+  id: ArgoGauntletsHeavyGraph
   start: start
   graph:
   - node: start
@@ -77,7 +77,7 @@
     entity: ClothingHandsGlovesArgocyteLight
    
 - type: constructionGraph
-  id: ArgoHelmetHardGraph
+  id: ArgoHelmetHeavyGraph
   start: start
   graph:
   - node: start
@@ -111,7 +111,7 @@
     entity: HLClothingHeadHelmetArgoLight
    
 - type: constructionGraph
-  id: ArgoBootsHardGraph
+  id: ArgoBootsHeavyGraph
   start: start
   graph:
   - node: start
@@ -145,7 +145,7 @@
     entity: HLClothingShoesArgocyteLight
    
 - type: constructionGraph
-  id: ArgoShieldHardGraph
+  id: ArgoShieldHeavyGraph
   start: start
   graph:
   - node: start
