@@ -45,7 +45,7 @@
                 min: 1
                 max: 5
   - type: Construction
-    graph: ArgoBootsHeavy
+    graph: ArgoBootsHeavyGraph
     node: finish
        
 - type: entity
@@ -95,5 +95,5 @@
                 min: 1
                 max: 5
   - type: Construction
-    graph: ArgoBootsLight
+    graph: ArgoBootsLightGraph
     node: finish
