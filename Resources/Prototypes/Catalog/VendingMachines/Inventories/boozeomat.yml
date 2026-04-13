@@ -53,6 +53,7 @@
     DrinkBeerCan: 5
     DrinkWineCan: 5
     DrinkDisposableCup: 5 # #imp
+    DrinkAngobittersBottleFull: 3 # DeltaV - Angostura Bitters Bottle
   contrabandInventory:
     ChemistryBottleEthanol: 3
     DrinkBottleOfNothingFull: 1
