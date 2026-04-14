@@ -41,7 +41,7 @@
   parent: JetInjector
   id: InterdyneJetInjector
   name: interdyne jet injector
-  description: A high quality injector branded in Interdyne's signature colors.
+  description: A high quality injector branded in Interdyne's signature colors. Interdyne R&D improved upon the design to include a larger internal reservoir.
   components:
   - type: Sprite
     sprite: _HL/Objects/Specific/Interdyne/jetinjector.rsi
