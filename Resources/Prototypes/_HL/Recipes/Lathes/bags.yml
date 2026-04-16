@@ -25,3 +25,12 @@
     Silver: 375
     Plasma: 500
     Bluespace: 100
+
+- type: latheRecipe
+  id: DocumentCaseShortMagnet
+  result: DocumentCaseShortMagnet
+  completetime: 5
+  materials:
+    Steel: 2000
+    Silver: 750
+    Plasma: 1000
