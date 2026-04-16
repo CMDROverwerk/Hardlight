@@ -11,6 +11,9 @@
       tags:
       - Recyclable
       - Trash
+    grid:
+    - 0,0,19,9
+    maxItemSize: Huge
   - type: Sprite
     sprite: _HL/Objects/Specific/Salvage/debris_bag.rsi
     layers:
