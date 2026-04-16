@@ -26,8 +26,9 @@
     solutionName: hypospray
     ignoreClosed: false
     ignoreMobs: false
-    activeModeProtoId: HyposprayInjectMode
+    activeModeProtoId: HyposprayDynamicMode
     allowedModes:
+    - HyposprayDynamicMode
     - HyposprayInjectMode
   - type: UseDelay
     delay: 2.5
