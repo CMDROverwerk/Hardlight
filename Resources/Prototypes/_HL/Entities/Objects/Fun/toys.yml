@@ -988,23 +988,23 @@
     - HEAD
   - type: EmitSoundOnUse
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnLand
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnActivate
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnTrigger
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnCollide
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: MeleeWeapon
     wideAnimationRotation: 180
     soundHit:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: Item
     heldPrefix: plushmaints
 
@@ -1028,23 +1028,23 @@
     - HEAD
   - type: EmitSoundOnUse
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnLand
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnActivate
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnTrigger
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: EmitSoundOnCollide
     sound:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: MeleeWeapon
     wideAnimationRotation: 180
     soundHit:
-      path: /Audio/Items/Toys/weh.ogg
+      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
   - type: Item
     heldPrefix: shadeplush
 
