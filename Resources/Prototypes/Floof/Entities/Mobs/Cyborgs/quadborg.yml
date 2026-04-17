@@ -1,14 +1,30 @@
-
 - type: entity
   id: BorgChassisQuad
   parent: BaseBorgChassisNT
   components:
   - type: Body
-    prototype: Quadborg
+    prototype: Borg
+  - type: QuadborgSpriteOffset # HardLight
+    defaultOffset: 0,0.2
+    bigOffset: 0,0.3
+    smallOffset: 0,0.1
+    tinyOffset: 0,0.075
   - type: Inventory
-    templateId: borgquad #Hardlight - Changes Quadborgs over to use our armor slots
+    speciesId: Borg
+    templateId: borgquad # Hardlight: Changes Quadborgs over to use our armor slots
+  - type: Fixtures # HardLight
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 150
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: quadsprite
@@ -29,55 +45,71 @@
       movement:
         state: quadsprite
   - type: Stripping
-  - type: Strap #Hardlight. Enables buckling to borgs
-    blacklist: # Hardlight. Stop crashing the damned clients and server!
+  - type: Strap # HardLight: Enables buckling to borgs
+    blacklist: # HardLight: Stop crashing the damned clients and server!
       components:
       - BorgChassis
     position: Stand
     buckleOffset: "0,-0.2"
     buckleSelfDoafterTime: 4.5 # people attempting to buckle to the borg will have a doafter
+  - type: LockingWhitelist
+    blacklist:
+      components:
+      - RoboticsConsole
   - type: Sanitized
   - type: Hands
-  - type: Cuffable
+  # - type: Cuffable # Removed due to not having a cuffed sprite, throwing errors.
   - type: ComplexInteraction
-  #- type: IdExaminable #HL. These have borg hands and ID slots again!
+  # - type: IdExaminable # HardLight: Quadborgs have hands and ID slots again!
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - Science
+    - Common
   - type: IntrinsicRadioTransmitter
-    channels:
-    - Security
+    intrinsicChannels:
     - Binary
-    - Common
     - Science
+    - Common
   - type: ActiveRadio
-    channels:
-    - Security
+    intrinsicChannels:
     - Binary
-    - Common
     - Science
+    - Common
+  # HardLight end
   - type: BorgChassis
-    maxModules: 4
+    maxModules: 5
     moduleWhitelist:
       tags:
       - BorgModuleGeneric
+      - XenoborgModuleGeneric
       - BorgModuleSecurity
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
     hasMindState: quadspritel
     noMindState: quadspriter
-  - type: AccessReader
-    access: [["Security"], ["Armory"], ["Command"], ["Mercenary"]]
   - type: BorgTransponder
     sprite:
-      sprite: Floof/Mobs/Silicon/quad.rsi
+      sprite: _HL/Mobs/Player/borgs/quads.rsi
       state: quadsprite
     name: cyborg
   - type: Construction
     node: cyborg
   - type: Speech
     speechVerb: Robotic
-  - type: LayingDown
+  - type: Crawler # HardLight: LayingDown<Crawler
+  - type: CumProducer
+    maxVol: 250
+    reVol: 50
+  - type: AccessReader
+    access: [["Security"], ["Command"], ["Research"], ["Mercenary"]]
   - type: SiliconLawProvider
     laws: Qborg
   - type: LeashAnchor # Floofstation
+    kind: Intrinsic
   - type: InteractionPopup  # Hardlight change
     interactSuccessString: petting-success-generic-cyborg
     interactFailureString: petting-failure-generic-cyborg
@@ -91,11 +123,84 @@
     movementStateOn: quadsprite_movingballz
 
 - type: entity
+  id: BorgChassisQuadSec
+  parent: [BorgChassisQuad, ShowSecurityIcons]
+  components:
+  - type: Sprite
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
+    scale: 0.7, 0.7
+    layers:
+    - state: quadsprite
+      map: ["movement"]
+    - state: quadspritel
+      map: ["enum.BorgVisualLayers.Light"]
+      shader: unshaded
+      visible: false
+    - state: quadspriter
+      shader: unshaded
+      map: ["light"]
+      visible: false
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: quadsprite_moving
+    noMovementLayers:
+      movement:
+        state: quadsprite
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - ColSec
+    - Security
+    - Science
+    - Common
+  - type: IntrinsicRadioTransmitter
+    intrinsicChannels:
+    - Binary
+    - ColSec
+    - Security
+    - Science
+    - Common
+  - type: ActiveRadio
+    intrinsicChannels:
+    - Binary
+    - ColSec
+    - Security
+    - Science
+    - Common
+  # HardLight end
+  - type: BorgChassis
+    maxModules: 5
+    moduleWhitelist:
+      tags:
+      - BorgModuleGeneric
+      - XenoborgModuleGeneric
+      - BorgModuleSecurity
+      - BorgModuleSyndicate
+      - BorgModuleSyndicateAssault
+    hasMindState: quadspritel
+    noMindState: quadspriter
+  - type: AccessReader
+    access: [["Security"], ["Command"], ["Mercenary"]] # Hardlight allow freelancers to unlock borgs.
+  - type: SiliconLawProvider
+    laws: Qborg
+  - type: FlashImmunity
+  - type: SpriteStateToggle
+    spriteLayer: movement
+    stateOff: quadspritesec
+    stateOn: quadspritesecballz
+    movementStateOff: quadspritesec_moving
+    movementStateOn: quadspritesec_movingballz
+
+- type: entity
   id: SyndiQuad
   parent: [BorgChassisQuad, BaseBorgChassisSyndicate]
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: SyndQuad
@@ -115,16 +220,25 @@
     noMovementLayers:
       movement:
         state: SyndQuad
-  - type: IntrinsicRadioTransmitter
-    channels:
-    - Syndicate
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
     - Binary
+    - Syndicate
+    - Common
+  - type: IntrinsicRadioTransmitter
+    intrinsicChannels:
+    - Binary
+    - Syndicate
     - Common
   - type: ActiveRadio
-    channels:
-    - Syndicate
+    intrinsicChannels:
     - Binary
+    - Syndicate
     - Common
+  # HardLight end
   - type: NpcFactionMember
     factions:
     - Syndicate
@@ -137,6 +251,7 @@
       - BorgModuleMedical
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: SyndQuadl
     noMindState: SyndQuadr
   - type: Access #HL
@@ -144,10 +259,10 @@
     - SyndicateAgent #HL
     - NuclearOperative #HL
   - type: AccessReader
-    access: [["NuclearOperative"], ["SyndicateAgent"], ["Mercenary"]]
+    access: [["NuclearOperative"], ["SyndicateAgent"]]
   - type: BorgTransponder
     sprite:
-      sprite: Floof/Mobs/Silicon/quad.rsi
+      sprite: _HL/Mobs/Player/borgs/quads.rsi
       state: SyndQuad
     name: cyborg
   - type: SpriteStateToggle
@@ -163,7 +278,7 @@
   parent: BorgChassisQuad
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: quadspriteCC
@@ -176,30 +291,49 @@
       shader: unshaded
       map: ["light"]
       visible: false
-  - type: IntrinsicRadioTransmitter
-    channels:
-    - ColCom #HL
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - ColCom
     - Command
+    - ColSec
     - Security
-    - Supply
-    - Service
     - Medical
     - Engineering
     - Science
+    - Supply
+    - Service
+    - Common
+  - type: IntrinsicRadioTransmitter
+    intrinsicChannels:
     - Binary
+    - ColCom
+    - Command
+    - ColSec
+    - Security
+    - Medical
+    - Engineering
+    - Science
+    - Supply
+    - Service
     - Common
   - type: ActiveRadio
-    channels:
-    - ColCom #HL
+    intrinsicChannels:
+    - Binary
+    - ColCom
     - Command
+    - ColSec
     - Security
-    - Supply
-    - Service
     - Medical
     - Engineering
     - Science
-    - Binary
+    - Supply
+    - Service
     - Common
+  # HardLight end
   - type: BorgChassis
     maxModules: 12 #HL
     moduleWhitelist:
@@ -214,11 +348,12 @@
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
       - BorgModuleJanitor
+      - XenoborgModuleGeneric
   - type: Access #HL
     tags: #HL
     - CentralCommand #HL
   - type: AccessReader
-    access: [["Security"], ["Armory"], ["Command"], ["CentralCommand"]]
+    access: [["CentralCommand"]]
   - type: SpriteMovement
     movementLayers:
       movement:
@@ -240,7 +375,7 @@
   parent: BorgChassisQuad
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: quadspritesalv
@@ -260,30 +395,41 @@
     noMovementLayers:
       movement:
         state: quadspritesalv
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - Science
+    - Supply
+    - Common
   - type: IntrinsicRadioTransmitter
-    channels:
-    - Supply
+    intrinsicChannels:
     - Binary
-    - Common
     - Science
+    - Supply
+    - Common
   - type: ActiveRadio
-    channels:
-    - Supply
+    intrinsicChannels:
     - Binary
-    - Common
     - Science
+    - Supply
+    - Common
+  # HardLight end
   - type: BorgChassis
-    maxModules: 6
+    maxModules: 7
     moduleWhitelist:
       tags:
       - BorgModuleGeneric
       - BorgModuleCargo
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: quadspritesalvl
     noMindState: quadspritesalvr
   - type: AccessReader
-    access: [["Cargo"], ["Salvage"], ["Command"], ["Research"], ["Maintenance"]]
+    access: [["Command"], ["Research"], ["Mercenary"]] # Hardlight allow freelancers to unlock borgs.
   - type: SiliconLawProvider
     laws: Corporate
   - type: SpriteStateToggle
@@ -298,7 +444,7 @@
   parent: BorgChassisQuad
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: quadspriteserv
@@ -318,20 +464,30 @@
     noMovementLayers:
       movement:
         state: quadspriteserv
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - Science
+    - Service
+    - Common
   - type: IntrinsicRadioTransmitter
-    channels:
-    - Service
+    intrinsicChannels:
     - Binary
-    - Common
     - Science
+    - Service
+    - Common
   - type: ActiveRadio
-    channels:
-    - Service
+    intrinsicChannels:
     - Binary
-    - Common
     - Science
+    - Service
+    - Common
+  # HardLight end
   - type: BorgChassis
-    maxModules: 7
+    maxModules: 8
     moduleWhitelist:
       tags:
       - BorgModuleGeneric
@@ -339,10 +495,11 @@
       - BorgModuleJanitor #HL
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: quadspriteservl
     noMindState: quadspriteservr
   - type: AccessReader
-    access: [["Cargo"], ["Service"], ["Command"], ["Research"], ["Maintenance"]]
+    access: [["Command"], ["Research"], ["Mercenary"]] # Hardlight allow freelancers to unlock borgs.
   - type: SiliconLawProvider
     laws: StationEfficiency
   - type: SpriteStateToggle
@@ -352,13 +509,12 @@
     movementStateOff: quadspriteserv_moving
     movementStateOn: quadspriteserv_movingballz
 
-
 - type: entity
   id: BorgChassisQuadEngineer
   parent: BorgChassisQuad
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: engieborg
@@ -378,34 +534,47 @@
     noMovementLayers:
       movement:
         state: engieborg
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - Engineering
+    - Science
+    - Common
   - type: IntrinsicRadioTransmitter
-    channels:
-    - Service
+    intrinsicChannels:
     - Binary
-    - Common
-    - Science
     - Engineering
+    - Science
+    - Common
   - type: ActiveRadio
-    channels:
-    - Service
+    intrinsicChannels:
     - Binary
-    - Common
-    - Science
     - Engineering
+    - Science
+    - Common
+  # HardLight end
   - type: BorgChassis
-    maxModules: 7
+    maxModules: 8
     moduleWhitelist:
       tags:
       - BorgModuleGeneric
       - BorgModuleEngineering
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: engieborgl
     noMindState: engieborgr
   - type: AccessReader
-    access: [["Cargo"], ["Service"], ["Command"], ["Research"], ["Maintenance"], ["Engineering"]]
+    access: [["Command"], ["Research"], ["Mercenary"]] # Hardlight allow freelancers to unlock borgs.
   - type: SiliconLawProvider
     laws: StationEfficiency
+  - type: ShowHealthBars
+    damageContainers:
+    - Inorganic
+    - Silicon
   - type: SpriteStateToggle
     spriteLayer: movement
     stateOff: engieborg
@@ -416,10 +585,10 @@
 
 - type: entity
   id: BorgChassisQuadmed
-  parent: BorgChassisQuad
+  parent: [BorgChassisQuad, ShowMedicalIcons]
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: quadspritemed
@@ -439,32 +608,50 @@
     noMovementLayers:
       movement:
         state: quadspritemed
+  # HardLight start: Added encryption key slots in addition to intrinsic radio channels.
+  - type: EncryptionKeyHolder
+    keySlots: 10
+    preserveExistingChannels: true
+    intrinsicChannels:
+    - Binary
+    - Medical
+    - Science
+    - Common
   - type: IntrinsicRadioTransmitter
-    channels:
-    - Medical
+    intrinsicChannels:
     - Binary
-    - Common
+    - Medical
     - Science
+    - Common
   - type: ActiveRadio
-    channels:
-    - Medical
+    intrinsicChannels:
     - Binary
-    - Common
+    - Medical
     - Science
+    - Common
+  - type: SurgerySpeedModifier #shitmed
+    speedModifier: 1.75
+  # HardLight end
   - type: BorgChassis
-    maxModules: 6
+    maxModules: 7
     moduleWhitelist:
       tags:
       - BorgModuleGeneric
       - BorgModuleMedical
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: quadspritemedl
     noMindState: quadspritemedr
   - type: AccessReader
-    access: [["Medical"], ["Salvage"], ["Command"], ["Research"], ["Maintenance"]]
+    access: [["Command"], ["Research"], ["Mercenary"]] # Hardlight allow freelancers to unlock borgs.
   - type: SiliconLawProvider
     laws: Medical
+  - type: SolutionScanner
+  - type: FabricateActions
+    actions:
+    - ActionFabricateLollipop
+    - ActionFabricateGumball
   - type: SpriteStateToggle
     spriteLayer: movement
     stateOff: quadspritemed
@@ -491,10 +678,10 @@
 
 - type: entity
   id: BorgChassisApex
-  parent: BorgChassisQuad
+  parent: BorgChassisQuadCC
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
     - state: Apex
@@ -510,28 +697,10 @@
   - type: SpriteMovement
     movementLayers:
       movement:
-        state: apex_moving
+        state: Apex_moving
     noMovementLayers:
       movement:
         state: Apex
-  - type: IntrinsicRadioTransmitter
-    channels:
-    - Medical
-    - Supply
-    - Service
-    - Security
-    - Binary
-    - Common
-    - Science
-  - type: ActiveRadio
-    channels:
-    - Medical
-    - Supply
-    - Service
-    - Security
-    - Binary
-    - Common
-    - Science
   - type: BorgChassis
     maxModules: 10
     moduleWhitelist:
@@ -544,30 +713,31 @@
       - BorgModuleEngineering
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: quadspritel
     noMindState: quadspriter
   - type: AccessReader
-    access: [["Medical"], ["Salvage"], ["Service"], ["Security"], ["Command"], ["Research"], ["Mercenary"]]
+    access: [["CentralCommand"]]
   - type: SiliconLawProvider
     laws: Qborg
   - type: SpriteStateToggle
     spriteLayer: movement
     stateOff: Apex
     stateOn: Apexballz
-    movementStateOff: apex_moving
+    movementStateOff: Apex_moving
     movementStateOn: Apex_movingballz
 
 - type: entity
   id: BorgChassisChip
-  parent: BorgChassisQuad
+  parent: BorgChassisQuadCC
   components:
   - type: Sprite
-    sprite: Floof/Mobs/Silicon/quad.rsi
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
     scale: 0.7, 0.7
     layers:
-    - state: Chip
+    - state: chip_quadsprite
       map: ["movement"]
-    - state: quadspritechip
+    - state: quadspritel
       map: ["enum.BorgVisualLayers.Light"]
       shader: unshaded
       visible: false
@@ -578,28 +748,10 @@
   - type: SpriteMovement
     movementLayers:
       movement:
-        state: chip_moving
+        state: chip_quadsprite_moving
     noMovementLayers:
       movement:
-        state: Chip
-  - type: IntrinsicRadioTransmitter
-    channels:
-    - Medical
-    - Supply
-    - Service
-    - Security
-    - Binary
-    - Common
-    - Science
-  - type: ActiveRadio
-    channels:
-    - Medical
-    - Supply
-    - Service
-    - Security
-    - Binary
-    - Common
-    - Science
+        state: chip_quadsprite
   - type: BorgChassis
     maxModules: 10
     moduleWhitelist:
@@ -612,10 +764,96 @@
       - BorgModuleEngineering
       - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
+      - XenoborgModuleGeneric
     hasMindState: quadspritel
     noMindState: quadspriter
   - type: AccessReader
-    access: [["Medical"], ["Salvage"], ["Service"], ["Security"], ["Command"], ["Research"], ["Mercenary"]]
+    access: [["CentralCommand"]]
   - type: SiliconLawProvider
     laws: Qborg
+  - type: SpriteStateToggle
+    spriteLayer: movement
+    stateOff: chip_quadsprite
+    stateOn: chip_quadspriteballz
+    movementStateOff: chip_quadsprite
+    movementStateOn: chip_quadsprite_movingballz
+
   # Note: No toggle added here; no provided Chip ballz states.
+
+- type: entity
+  parent: [ BaseXenoborgChassis, BaseXenoborgTransponder ]
+  id: Xenoquad
+  name: Quad Xenoborg
+  suffix: with brain
+  description: A man-machine hybrid that aims to replicate itself. They love extracting brains to insert into fresh Xenoborg chassis to grow their army. This one seems to have 4 legs and additional assets.
+  components:
+  - type: Construction
+    node: start
+  - type: BorgTransponder
+    name: Quad xenoborg
+    sprite:
+      sprite: _HL/Mobs/Player/borgs/quads.rsi
+      state: XenoQuad
+  - type: BorgChassis
+    maxModules: 10
+    hasMindState: XenoQuad_e
+    noMindState: XenoQuad_e_r
+    moduleWhitelist:
+      tags:
+      - BorgModuleGeneric
+      - XenoborgModuleGeneric
+      - BorgModuleSecurity
+      - BorgModuleSyndicate
+      - BorgModuleSyndicateAssault
+      - BorgModuleMedical
+      - BorgModuleEngineering
+      - BorgModuleScience
+  - type: ContainerFill
+    containers:
+      borg_brain:
+      - MMIFilled
+      borg_module:
+      - XenoborgModuleBasic
+      - BorgModuleKill
+      - BorgModuleConstruction
+      - BorgModuleRCD
+      - BorgModuleTool
+      - BorgModuleAdvancedSurgery
+      - BorgModuleOperative
+      - XenoborgModuleFireExtinguisher
+  - type: ShowHealthBars
+    damageContainers:
+    - Inorganic
+    - Silicon
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellHigh
+  - type: Sprite
+    sprite: _HL/Mobs/Player/borgs/quads.rsi
+    scale: 0.7, 0.7
+    layers:
+    - state: XenoQuad
+      map: ["movement"]
+    - state: XenoQuad_e
+      map: ["enum.BorgVisualLayers.Light"]
+      shader: unshaded
+      visible: false
+    - state: XenoQuad_e
+      shader: unshaded
+      map: ["light"]
+      visible: false
+  - type: SpriteStateToggle
+    spriteLayer: movement
+    stateOff: XenoQuad
+    stateOn: XenoQuadballz
+    movementStateOff: XenoQuad_moving
+    movementStateOn: XenoQuad_movingballz
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: XenoQuad_moving
+    noMovementLayers:
+      movement:
+        state: XenoQuad

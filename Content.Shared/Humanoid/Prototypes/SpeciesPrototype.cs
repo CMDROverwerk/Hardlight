@@ -1,5 +1,6 @@
 using Content.Shared.Dataset;
 using Content.Shared.Humanoid.Markings;
+using Content.Shared.Preferences.Loadouts;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
@@ -83,6 +84,13 @@ public sealed partial class SpeciesPrototype : IPrototype
     [DataField(required: true)]
     public HumanoidSkinColor SkinColoration { get; private set; }
 
+    /// <summary>
+    /// Starlight
+    /// Method of eyes coloration used by the species.
+    /// </summary>
+    [DataField]
+    public HumanoidEyeColor EyeColoration { get; private set; } = HumanoidEyeColor.Standard;
+
     [DataField]
     public ProtoId<LocalizedDatasetPrototype> MaleFirstNames { get; private set; } = "NamesFirstMale";
 
@@ -128,6 +136,20 @@ public sealed partial class SpeciesPrototype : IPrototype
     /// </summary>
     [DataField]
     public Color ForcedMarkingColor { get; private set; } = new();
+
+    // Far Horizons Start - Subspecies system
+    [DataField]
+    public ProtoId<SpeciesPrototype>? SubspeciesOf = null;
+
+    [DataField]
+    public LocId? SubspeciesName = null;
+
+    [DataField]
+    public bool HasSubspecies = false;
+
+    [DataField]
+    public ProtoId<RoleLoadoutPrototype>? Loadout = null;
+    // Far Horizons End
 }
 
 public enum SpeciesNaming : byte

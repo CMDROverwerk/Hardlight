@@ -44,6 +44,8 @@
   - DiseaseSwab
   - BodyBag
   - WhiteCane
+  - JetInjector
+  - AACTablet # ???
 
 - type: latheRecipePack
   id: RollerBedsStatic
@@ -71,6 +73,8 @@
   - MedkitAdvanced
   - MedkitRadiation
   - MedkitCombat
+  - SyringeCase
+  - SyringeCaseAlt
 
 - type: latheRecipePack
   id: MedicalBoardsStatic
@@ -81,7 +85,7 @@
   # - ChemMasterMachineCircuitboard # Frontier: dynamic
   - CondenserMachineCircuitBoard
   # - HotplateMachineCircuitboard # Frontier: dynamic
-  - OperatingTableCircuitboard # Shitmed Change
+  - OperatingTableCircuitboard # Shitmed
 
 # Shitmed
 - type: latheRecipePack
@@ -99,7 +103,7 @@
   - SynthRightArm
   - SynthLeftHand
   - SynthRightHand
-  - SynthHeadEmpty # Hardlight change
+  - SynthHeadEmpty # Hardlight
 
 # Shitmed
 - type: latheRecipePack
@@ -116,11 +120,13 @@
   recipes:
   - ChemicalPayload
   - CryostasisBeaker
+  - BluespaceCryobeaker
   - SyringeCryostasis
   - BluespaceBeaker
   - SyringeBluespace
-  - BluespaceBucket
-  - BluespaceBarrel
+  - AdvancedJetInjector
+  - BluespaceBucket # HardLight
+  - BluespaceBarrel # HardLight
 
 - type: latheRecipePack
   id: MedicalBoards

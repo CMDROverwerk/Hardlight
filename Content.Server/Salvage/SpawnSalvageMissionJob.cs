@@ -35,7 +35,7 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Server.Shuttles.Components;
 using Content.Server._NF.Salvage.Expeditions; // Frontier
-using Content.Server.Station.Components; // Frontier
+using Content.Shared.Station.Components; // HardLight
 using Content.Server.Station.Systems; // Frontier
 using Content.Server.Shuttles.Systems;
 using Content.Server._NF.Salvage.Expeditions.Structure; // Frontier
@@ -68,6 +68,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     private EntityUid mapUid = EntityUid.Invalid;
 #pragma warning restore IDE1006
     private static readonly ProtoId<SalvageDifficultyPrototype> FallbackDifficulty = "NFModerate";
+    private static readonly ProtoId<LocalizedDatasetPrototype> PlanetNamesId = "NamesBorer";
     // End Frontier
 
     public SpawnSalvageMissionJob(
@@ -192,18 +193,18 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     // Previously this required a coordinates disk and was beacon-limited which prevented ad-hoc rescue / support.
     var destComp = _entManager.AddComponent<FTLDestinationComponent>(mapUid);
     destComp.BeaconsOnly = false; // Allow direct FTL targeting anywhere on the expedition map.
-    destComp.RequireCoordinateDisk = false; // No coordinate disk required; open access.
+    destComp.RequireCoordinateDisk = CoordinatesDisk.HasValue; // Disk missions require a coordinates disk.
     destComp.Enabled = true; // Keep enabled for entire expedition so multiple ships can jump in.
         _metaData.SetEntityName(
             mapUid,
-            _entManager.System<SharedSalvageSystem>().GetFTLName(_prototypeManager.Index<LocalizedDatasetPrototype>("NamesBorer"), _missionParams.Seed));
+            _entManager.System<SharedSalvageSystem>().GetFTLName(_prototypeManager.Index(PlanetNamesId), _missionParams.Seed));
         _entManager.AddComponent<FTLBeaconComponent>(mapUid);
 
         // Saving the mission mapUid to a CD is made optional, in case one is somehow made in a process without a CD entity
         if (CoordinatesDisk.HasValue)
         {
             var cd = _entManager.EnsureComponent<ShuttleDestinationCoordinatesComponent>(CoordinatesDisk.Value);
-            cd.Destination = mapUid;
+            cd.Destination = _entManager.GetNetEntity(mapUid);
             _entManager.Dirty(CoordinatesDisk.Value, cd);
         }
 
@@ -294,13 +295,13 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             dungeonBox = dungeonBox.ExtendToContain(tile);
         }
 
-        // HARDLIGHT: Modified for round persistence - work with or without StationDataComponent
+        // HardLight: Modified for round persistence - work with or without StationDataComponent
         EntityUid? shuttleUid = null;
 
         // Try to get shuttle from station data if available
-        if (_entManager.TryGetComponent<StationDataComponent>(Station, out var stationData))
+        if (_entManager.TryGetComponent<StationDataComponent>(Station, out StationDataComponent? stationData)) // HardLight: var<StationDataComponent?
         {
-            shuttleUid = _station.GetLargestGrid(stationData);
+            shuttleUid = _station.GetLargestGrid((Station, stationData)); // HardLight: Added Station
             _sawmill.Debug($"Using shuttle {shuttleUid} from station {Station} for mission generation");
         }
         else

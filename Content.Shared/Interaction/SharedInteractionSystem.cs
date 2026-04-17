@@ -10,6 +10,7 @@ using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Input;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
@@ -56,6 +57,7 @@ namespace Content.Shared.Interaction
         [Dependency] private readonly IMapManager _mapManager = default!;
         [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
         [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private readonly SharedHandsSystem _hands = default!;
         [Dependency] private readonly RotateToFaceSystem _rotateToFaceSystem = default!;
         [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
         [Dependency] private readonly SharedPhysicsSystem _broadphase = default!;
@@ -70,6 +72,8 @@ namespace Content.Shared.Interaction
         [Dependency] private readonly SharedStrippableSystem _strippable = default!;
         [Dependency] private readonly SharedPlayerRateLimitManager _rateLimit = default!;
         [Dependency] private readonly ISharedChatManager _chat = default!;
+
+        [Dependency] private readonly INetManager _net = default!; // Mono
 
         private EntityQuery<IgnoreUIRangeComponent> _ignoreUiRangeQuery;
         private EntityQuery<FixturesComponent> _fixtureQuery;
@@ -317,9 +321,29 @@ namespace Content.Shared.Interaction
                 return true;
             }
 
+            // Mono
+            if (_net.IsServer && session != null && Deleted(uid))
+                coords = VelocityCompensateInput(userEntity.Value, coords, session.Channel.Ping * 0.001f);
+
             UserInteraction(userEntity.Value, coords, !Deleted(uid) ? uid : null, checkAccess: ShouldCheckAccess(userEntity.Value));
 
             return false;
+        }
+
+        // Mono - compensate for velocity if target is map
+        // if target is not map assume the user wants to click where they clicked and do nothing
+        private EntityCoordinates VelocityCompensateInput(EntityUid userUid, EntityCoordinates coords, float ping)
+        {
+            var target = coords.EntityId;
+            var ourXform = Transform(userUid);
+            // only trigger if target is map and we're on a grid
+            if (ourXform.MapUid != target || ourXform.GridUid == null || !_physicsQuery.TryComp(ourXform.GridUid, out var gridBody))
+                return coords;
+
+            var grid = ourXform.GridUid.Value;
+            var relCoords = _transform.WithEntityId(coords, grid);
+            var vel = _broadphase.GetLinearVelocity(grid, relCoords.Position, gridBody);
+            return coords.Offset(vel * ping * 3f);
         }
 
         private bool ShouldCheckAccess(EntityUid user)
@@ -338,7 +362,7 @@ namespace Content.Shared.Interaction
         public bool CombatModeCanHandInteract(EntityUid user, EntityUid? target)
         {
             // Always allow attack in these cases
-            if (target == null || !_handsQuery.TryComp(user, out var hands) || hands.ActiveHand?.HeldEntity is not null)
+            if (target == null || !_handsQuery.TryComp(user, out var hands) || _hands.GetActiveItem((user, hands)) is not null)
                 return false;
 
             // Only eat input if:

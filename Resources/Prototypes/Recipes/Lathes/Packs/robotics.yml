@@ -7,44 +7,42 @@
   - PositronicBrain
   - SciFlash
   - CyborgEndoskeleton
-  - Quadborgendoskeleton
+  - Quadborgendoskeleton # Floof
 
 - type: latheRecipePack
-  id: BorgModulesStatic #
+  id: BorgModulesStatic
   recipes:
-  - BorgModuleCable
-  - BorgModuleFireExtinguisher
-  - BorgModuleRadiationDetection
   - BorgModuleTool
-  - BorgModuleStun
-  - BorgModuleKill
+  # - BorgModuleFireExtinguisher # Hardlight
+  - BorgModuleStun # Floof
+  - BorgModuleKill # Floof
   - BorgModuleInvestigation
-  - BorgModuleSurgery # Shitmed Change
-  # Hardlight change start
+  - BorgModuleSurgery # Shitmed
+  # HardLight start
   - BorgModuleCleaning
-  - BorgModuleTreatment
+  - BorgModuleCustodial
+  - BorgModuleTopicals
   - BorgModuleBureaucracy
   - BorgModuleJetpack
   - BorgModuleConstruction
-  - BorgModuleDefibrillator
+  - BorgModuleRescue
   - BorgModuleDiagnosis
-  - BorgModuleNFService
-  - BorgModuleRCDShipyard
+  - BorgModuleClowning
+  - BorgModuleMusique
   - BorgModuleMining
+  # HardLight end
 
-- type: latheRecipePack
+- type: latheRecipePack # HardLight: Why is this up here and not merged with the dynamic BorgModules?
   id: BorgModulesDynamic
   recipes:
   - BorgModuleAdvancedSurgery
-  #Hardlight change start
-  - BorgModuleClowning
-  - BorgModuleMusique
-  - BorgModuleTreatment
-  - BorgModuleadvancedmeasures
-  - BorgModuleAdvancedTreatment
-  - BorgModuleGrapplingGun
-  - BorgModuleLightReplacer
+  # HardLight start
+  - BorgModuleTopicals
+  # - BorgModuleHoS
+  # - BorgModuleWarden
+  - BorgModuleChemical
   - BorgModuleAdvancedParamedic
+  # HardLight end
 
 - type: latheRecipePack
   id: SMCybernetics
@@ -56,6 +54,12 @@
   - BasicCyberneticEyes
   - SecurityCyberneticEyes
   - MedicalCyberneticEyes
+
+- type: latheRecipePack # HardLight: Just the cybernetic eyes from Starlight for now.
+  id: SLCybernetics
+  recipes:
+  - EyeImplantNightVision
+  - EyeImplantThermalVision
 
 - type: latheRecipePack
   id: CombatCybernetics
@@ -79,8 +83,6 @@
   - RightLegBorg
   - LightHeadBorg
   - TorsoBorg
-  - LeftArmBorgEngineer
-  - RightArmBorgEngineer
   - LeftLegBorgEngineer
   - RightLegBorgEngineer
   - HeadBorgEngineer
@@ -89,25 +91,27 @@
   - RightLegBorgJanitor
   - HeadBorgJanitor
   - TorsoBorgJanitor
-  - LeftArmBorgMedical
-  - RightArmBorgMedical
   - LeftLegBorgMedical
   - RightLegBorgMedical
   - HeadBorgMedical
   - TorsoBorgMedical
-  - LeftArmBorgMining
-  - RightArmBorgMining
   - LeftLegBorgMining
   - RightLegBorgMining
   - HeadBorgMining
   - TorsoBorgMining
-  - LeftArmBorgService
-  - RightArmBorgService
   - LeftLegBorgService
   - RightLegBorgService
   - HeadBorgService
   - TorsoBorgService
 
+- type: latheRecipePack # HardLight: Added a recipe pack for security quadborg limbs
+  id: SecBorgLimbsStatic
+  recipes:
+  - LeftLegBorgSecurity
+  - RightLegBorgSecurity
+  - HeadBorgSecurity
+  - TorsoBorgSecurity
+  - Quadborgendoskeleton
 
 ## Dynamic
 
@@ -121,17 +125,13 @@
   recipes:
   - BorgModuleAdvancedCleaning
   - BorgModuleAdvancedTool
-  # - BorgModuleGPS # Frontier: useless
-  - BorgModuleArtifact
-  - BorgModuleAnomaly
-  - BorgModuleGardening
-  - BorgModuleHarvesting
-  #- BorgModuleDefibrillator # Frontier: base module
-  #- BorgModuleAdvancedTreatment # Frontier: base module
+  # - BorgModuleAdvancedClowning # HardLight: We don't have most of the items in this module, so I'm commenting it out for now until we do.
+  - BorgModuleAdvancedChemical
+  - BorgModuleAdvancedMining
   - BorgModuleAdvancedParamedic # Frontier
-  - BorgModuleAdvancedMining # Frontier
   - BorgModuleChef # Frontier
   - BorgModuleRCD # Frontier
+  - BorgModuleStorage # HardLight
 
 - type: latheRecipePack
   id: MechParts

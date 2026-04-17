@@ -158,12 +158,58 @@
   description: signal-port-description-power-discharging
 
 - type: sourcePort
+  id: Trigger
+  name: signal-port-name-trigger-sender
+  description: signal-port-description-trigger-sender
+  defaultLinks: [ AutoClose, On, Open, Forward, Trigger, Timer ]
+
+- type: sourcePort
   id: OperatingTable
   name: signal-port-name-operating-table
   description: signal-port-description-operating-table
 
 - type: sourcePort
-  id: FillItems # Used by Fillbot
+  id: FillItems
   name: signal-port-name-fillitems
   description: signal-port-description-fillitems
   defaultLinks: [ FillbotAnyItem ]
+
+- type: sourcePort
+  id: device-button-1
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-2
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-3
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-4
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-5
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-6
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-7
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse
+
+- type: sourcePort
+  id: device-button-8
+  name: signal-port-name-pulse
+  description: signal-port-description-pulse

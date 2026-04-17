@@ -1,6 +1,6 @@
 using Content.Shared.CCVar;
 using Content.Shared.Drugs;
-using Content.Shared.StatusEffect;
+using Content.Shared.StatusEffectNew;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Configuration;
@@ -17,9 +17,12 @@ public sealed class AbyssalOverlay : Overlay
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IEntitySystemManager _sysMan = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    private readonly StatusEffectsSystem _statusEffects = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
+    private static readonly ProtoId<ShaderPrototype> AbyssalShaderId = "AbyssalWhispers";
     private readonly ShaderInstance _abyssalShader;
 
     public float Intoxication = 0.0f;
@@ -33,7 +36,10 @@ public sealed class AbyssalOverlay : Overlay
     public AbyssalOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _abyssalShader = _prototypeManager.Index<ShaderPrototype>("AbyssalWhispers").InstanceUnique();
+
+        _statusEffects = _sysMan.GetEntitySystem<StatusEffectsSystem>();
+
+        _abyssalShader = _prototypeManager.Index(AbyssalShaderId).InstanceUnique();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -43,15 +49,11 @@ public sealed class AbyssalOverlay : Overlay
         if (playerEntity == null)
             return;
 
-        if (!_entityManager.HasComponent<AbyssalWhispersComponent>(playerEntity)
-            || !_entityManager.TryGetComponent<StatusEffectsComponent>(playerEntity, out var status))
+        if (!_statusEffects.TryGetEffectsEndTimeWithComp<AbyssalWhispersStatusEffectComponent>(playerEntity, out var endTime))
             return;
 
-        var statusSys = _sysMan.GetEntitySystem<StatusEffectsSystem>();
-        if (!statusSys.TryGetTime(playerEntity.Value, DrugOverlaySystem.AbyssalKey, out var time, status))
-            return;
-
-        var timeLeft = (float) (time.Value.Item2 - time.Value.Item1).TotalSeconds;
+        endTime ??= TimeSpan.MaxValue;
+        var timeLeft = (float)(endTime - _timing.CurTime).Value.TotalSeconds;
 
         TimeTicker += args.DeltaSeconds;
 

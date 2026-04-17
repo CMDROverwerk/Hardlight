@@ -7,15 +7,26 @@
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
-  id: BorgModuleNFService
-  result: BorgModuleNFService
+  id: BorgModuleStorage
+  result: BorgModuleStorage
 
 - type: latheRecipe
-  parent: BaseBorgModuleRecipe
-  id: BorgModuleRCDShipyard
-  result: BorgModuleRCDShipyard
+  id: OmniHandRight
+  result: CyberneticsOmnihandRight
+  completetime: 30
+  materials:
+    Steel: 3000
+    Plastic: 300
+    Plasma: 500
+    Gold: 100
 
 - type: latheRecipe
-  parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleadvancedmeasures
-  result: BorgModuleadvancedmeasures
+  id: OmniHandLeft
+  result: CyberneticsOmnihandLeft
+  completetime: 30
+  materials:
+    Steel: 3000
+    Plastic: 300
+    Plasma: 500
+    Gold: 100
+

@@ -46,7 +46,7 @@
       capacity: 1
       whitelist:
         components:
-        - Artifact
+        - XenoArtifact
     - type: Weldable
     - type: SuppressArtifactContainer
     - type: RadiationBlockingContainer
@@ -125,9 +125,9 @@
     - 0,0,1,1
     whitelist:
       components:
-      - Artifact
+      - XenoArtifact
   - type: Item
-    sprite: Objects/Storage/artifact_container.rsi  
+    sprite: Objects/Storage/artifact_container.rsi
     size: Huge
   - type: MeleeWeapon
     damage:
@@ -137,7 +137,7 @@
       path: "/Audio/Weapons/smash.ogg"
   - type: Appearance
   - type: AccessReader
-    access: [["Research"], ["Cargo"]]
+    # access: [["Research"], ["Cargo"]] # HardLight
   - type: Lock
   - type: SuppressArtifactContainer
   - type: RadiationBlockingContainer

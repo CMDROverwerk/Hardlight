@@ -9,6 +9,8 @@ using Robust.Shared.Audio.Systems;
 using Content.Shared.Examine;
 using Content.Server.Explosion.Components;
 using Content.Shared.Explosion.Components;
+using Content.Shared.Trigger.Components.Effects; // HardLight
+using Content.Shared.Trigger.Systems; // HardLight
 
 namespace Content.Server._Crescent.ShipShields;
 public partial class ShipShieldsSystem
@@ -39,8 +41,12 @@ public partial class ShipShieldsSystem
     {
         var parent = Transform(owner.Owner).GridUid;
         if (parent is null)
+        {
+            RemoveEmitterShield(owner.Owner, owner.Comp); // HardLight
             return;
-        UnshieldEntity(parent.Value, null);
+        }
+
+        RemoveEmitterShield(owner.Owner, owner.Comp, parent.Value); // HardLight
     }
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)

@@ -101,18 +101,10 @@
   id: TorsoBorg
   result: TorsoBorg
 
-# Engineer
+ # Engineer
 
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: LeftArmBorgEngineer
-  result: LeftArmBorgEngineer
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: RightArmBorgEngineer
-  result: RightArmBorgEngineer
-
+# Hardlight start: Quadborgs still need these; TODO: Make quadborgs switchable and remove these
+# Livyatan comment: Considering I need to make quadborgs a player species and I'm going to need these for limbs; don't do that.
 - type: latheRecipe
   parent: BaseBorgLimbRecipe
   id: LeftLegBorgEngineer
@@ -134,16 +126,6 @@
   result: TorsoBorgEngineer
 
 # Medical
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: LeftArmBorgMedical
-  result: LeftArmBorgMedical
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: RightArmBorgMedical
-  result: RightArmBorgMedical
 
 - type: latheRecipe
   parent: BaseBorgLimbRecipe
@@ -169,16 +151,6 @@
 
 - type: latheRecipe
   parent: BaseBorgLimbRecipe
-  id: LeftArmBorgMining
-  result: LeftArmBorgMining
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: RightArmBorgMining
-  result: RightArmBorgMining
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
   id: LeftLegBorgMining
   result: LeftLegBorgMining
 
@@ -198,16 +170,6 @@
   result: TorsoBorgMining
 
 # Service
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: LeftArmBorgService
-  result: LeftArmBorgService
-
-- type: latheRecipe
-  parent: BaseBorgLimbRecipe
-  id: RightArmBorgService
-  result: RightArmBorgService
 
 - type: latheRecipe
   parent: BaseBorgLimbRecipe
@@ -256,6 +218,7 @@
   materials:
     Steel: 500
     Glass: 200
+# Hardlight end
 
 # Parts
 
@@ -289,35 +252,24 @@
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
-  id: BorgModuleCable
-  result: BorgModuleCable
-
-- type: latheRecipe
-  parent: BaseBorgModuleRecipe
-  id: BorgModuleFireExtinguisher
-  result: BorgModuleFireExtinguisher
-
-- type: latheRecipe
-  parent: BaseBorgModuleRecipe
-  id: BorgModuleGPS
-  result: BorgModuleGPS
-
-- type: latheRecipe
-  parent: BaseBorgModuleRecipe
-  id: BorgModuleRadiationDetection
-  result: BorgModuleRadiationDetection
-
-- type: latheRecipe
-  parent: BaseBorgModuleRecipe
   id: BorgModuleTool
   result: BorgModuleTool
 
-# Mining Modules
+# Hardlight start: Jetpack module is better than Thruster module
+# - type: latheRecipe
+#   parent: BaseBorgModuleRecipe
+#   id: BorgModuleFireExtinguisher
+#   result: BorgModuleFireExtinguisher
+# Hardlight end
+
+# Cargo Modules
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
   id: BorgModuleAppraisal
   result: BorgModuleAppraisal
+
+# Mining Modules
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
@@ -326,8 +278,14 @@
 
 - type: latheRecipe
   parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleGrapplingGun
-  result: BorgModuleGrapplingGun
+  id: BorgModuleAdvancedMining
+  result: BorgModuleAdvancedMining
+  materials: # Frontier
+    Steel: 1000
+    Glass: 1000
+    Plastic: 250
+    Bluespace: 200
+    Diamond: 100
 
 # Engineering Modules
 
@@ -341,17 +299,12 @@
   id: BorgModuleConstruction
   result: BorgModuleConstruction
 
-# - type: latheRecipe
-  # parent: BaseGoldBorgModuleRecipe
-  # id: BorgModuleRCD
-  # result: BorgModuleRCD
-
 # Janitor Modules
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
-  id: BorgModuleLightReplacer
-  result: BorgModuleLightReplacer
+  id: BorgModuleCustodial
+  result: BorgModuleCustodial
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
@@ -372,24 +325,25 @@
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
-  id: BorgModuleTreatment
-  result: BorgModuleTreatment
-
-# Frontier: base modules for a medical cyborg
+  id: BorgModuleTopicals
+  result: BorgModuleTopicals
 
 - type: latheRecipe
   parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleAdvancedTreatment
-  result: BorgModuleAdvancedTreatment
+  id: BorgModuleChemical
+  result: BorgModuleChemical
 
 - type: latheRecipe
   parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleDefibrillator
-  result: BorgModuleDefibrillator
+  id: BorgModuleAdvancedChemical
+  result: BorgModuleAdvancedChemical
 
-# End Frontier
+- type: latheRecipe
+  parent: BaseGoldBorgModuleRecipe
+  id: BorgModuleRescue
+  result: BorgModuleRescue
 
-# Science Modules
+# Science Modules (if we add a advanced sci module that requires crafting)
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
@@ -415,6 +369,22 @@
 
 - type: latheRecipe
   parent: BaseBorgModuleRecipe
+  id: BorgModuleClowning
+  result: BorgModuleClowning
+
+# HardLight: We don't have most of the items in this module, so I'm commenting it out for now until we do.
+# - type: latheRecipe
+#   parent: BaseGoldBorgModuleRecipe
+#   id: BorgModuleAdvancedClowning
+#   result: BorgModuleAdvancedClowning
+#   materials:
+#     Steel: 500
+#     Glass: 500
+#     Plastic: 250
+#     Bananium: 375
+
+- type: latheRecipe
+  parent: BaseBorgModuleRecipe
   id: BorgModuleGardening
   result: BorgModuleGardening
 
@@ -423,17 +393,11 @@
   id: BorgModuleHarvesting
   result: BorgModuleHarvesting
 
-- type: latheRecipe
-  parent: BaseBorgModuleRecipe
-  id: BorgModuleClowning
-  result: BorgModuleClowning
-
-# Security Recipes
+# Security Modules
 
 - type: latheRecipe
   id: BorgModuleStun
   result: BorgModuleStun
-#  category: Weapons
   completetime: 5
   materials:
     Steel: 700
@@ -443,7 +407,6 @@
 - type: latheRecipe
   id: BorgModuleKill
   result: BorgModuleKill
-#  category: Weapons
   completetime: 5
   materials:
     Steel: 1500
@@ -453,14 +416,13 @@
 - type: latheRecipe
   id: BorgModuleInvestigation
   result: BorgModuleInvestigation
-#  category: Weapons
   completetime: 5
   materials:
     Steel: 1500
     Glass: 1000
     Gold: 850
 
-# Shitmed Recipes
+# Shitmed Modules
 
 - type: latheRecipe
   id: BorgModuleSurgery
@@ -480,6 +442,8 @@
     Glass: 500
     Plastic: 250
     Gold: 50
+
+# Cybernetics
 
 - type: latheRecipe
   id: JawsOfLifeLeftArm
@@ -621,3 +585,26 @@
     Gold: 700
     Silver: 400
     Diamond: 100
+
+# Starlight Cybernetics
+
+- type: latheRecipe
+  id: EyeImplantNightVision
+  result: EyeImplantNightVision
+  completetime: 5
+  materials:
+    Plastic: 100
+    Steel: 100
+    Gold: 100
+    Glass: 100
+
+- type: latheRecipe
+  id: EyeImplantThermalVision # HardLight: EyeImplantThermal<EyeImplantThermalVision
+  result: EyeImplantThermalVision # HardLight: EyeImplantThermal<EyeImplantThermalVision
+  completetime: 10
+  materials:
+    Plastic: 200
+    Steel: 100
+    Gold: 300
+    Plasma: 300
+    Glass: 100

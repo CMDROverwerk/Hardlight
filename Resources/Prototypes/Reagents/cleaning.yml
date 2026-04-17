@@ -58,6 +58,9 @@
       effects:
       - !type:ChemVomit
         conditions:
+        - !type:OrganType # HardLight: Prevents Synths vomiting
+          type: Synth
+          shouldHave: false
         - !type:ReagentThreshold
           min: 6
         probability: 0.20
@@ -65,6 +68,9 @@
       effects:
       - !type:ChemVomit
         conditions:
+        - !type:OrganType # HardLight: Prevents Synths vomiting
+          type: Synth
+          shouldHave: false
         - !type:ReagentThreshold
           min: 6
         probability: 0.20
@@ -84,7 +90,7 @@
   meltingPoint: 18.2
   tileReactions:
   - !type:SpillTileReaction
-  friction: 0.0
+  friction: 0.05
 
 - type: reagent
   id: SpaceGlue
@@ -108,11 +114,10 @@
   metabolisms:
     Narcotic:
       effects:
-      - !type:GenericStatusEffect
-        key: SeeingRainbows
-        component: SeeingRainbows
-        type: Add
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectSeeingRainbow
         time: 5
+        type: Add
         refresh: false
     Drink:
       effects:

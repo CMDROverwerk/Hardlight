@@ -44,6 +44,8 @@
   description: trait-unrevivable-desc
   category: Physical
   cost: -4
+  speciesBlacklist: # HardLight
+  - IPC
   components:
     - type: Unrevivable
       cloneable: true
@@ -80,5 +82,7 @@
   description: trait-painnumbness-desc
   category: Physical
   cost: -1
-  components:
-  - type: PainNumbness
+  specials:
+  - !type:ApplyStatusEffectSpecial
+    statusEffects:
+    - PainNumbnessTraitStatusEffect

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:28:45
-  entityCount: 345
+  entityCount: 344
 maps: []
 grids:
 - 1
@@ -31,7 +31,6 @@ entities:
       name: Sparrow
     - type: Transform
       pos: -0.039024353,-0.12682906
-      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -312,6 +311,7 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Sparrow
+    - type: InitRepairSnapshot
     - type: SpreaderGrid
 - proto: AirAlarm
   entities:
@@ -1131,9 +1131,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -1.5,0.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 361
   - uid: 135
     components:
     - type: Transform
@@ -1543,9 +1540,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -3.5,0.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 361
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 187
@@ -1573,9 +1567,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -3.5,1.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 361
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 190
@@ -2164,13 +2155,6 @@ entities:
     components:
     - type: Transform
       pos: 6.5,-2.5
-      parent: 1
-- proto: SpawnPointLatejoin
-  entities:
-  - uid: 282
-    components:
-    - type: Transform
-      pos: 0.5,2.5
       parent: 1
 - proto: StorageCanister
   entities:

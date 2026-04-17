@@ -135,6 +135,11 @@
   - type: Airtight
   - type: StaticPrice
     price: 25 # Frontier 75<25
+# mono
+  - type: ShipRepairable
+    repairTime: 2
+    repairCost: 3
+# end mono   
   - type: RadiationBlocker
     resistance: 2
   - type: BlockWeather
@@ -208,6 +213,10 @@
     fx: EffectRCDDeconstruct8 # Frontier
   - type: StaticPrice # Frontier 75
     price: 75 # Frontier 75
+  # mono. HL - Brass is more expensive than steel for similar health stats, so same repair time but +1 cost. 
+  - type: ShipRepairable
+    repairTime: 2
+    repairCost: 4
 
 - type: entity
   parent: BaseWall
@@ -244,6 +253,10 @@
   - type: IconSmooth
     key: walls
     base: clown
+  # mono. HL - Bananium is more expensive than steel for similar health stats, so same repair time but +3 cost for price and rad protection.
+  - type: ShipRepairable
+    repairTime: 2
+    repairCost: 6
 
 - type: entity
   parent: BaseWall
@@ -307,6 +320,10 @@
   - type: IconSmooth
     key: walls
     base: cult
+  # Mono. HL - Cult walls slightly stronger than normal solids, but cost and time same because I don't think you can make these anyway.
+  - type: ShipRepairable
+    repairTime: 3
+    repairCost: 4
 
 - type: entity
   parent: BaseWall
@@ -371,6 +388,10 @@
   - type: IconSmooth
     key: walls
     base: diamond
+ # mono. HL - Diamonds expensive, so high cost and higher repair time.
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
 
 - type: entity
   parent: BaseWall
@@ -416,6 +437,10 @@
   - type: IconSmooth
     key: walls
     base: gold
+ # mono. HL - Gold is brittle, so repairs quick, but is expensive because gold.
+  - type: ShipRepairable
+    repairTime: 2
+    repairCost: 8
 
 - type: entity
   parent: BaseWall
@@ -492,6 +517,10 @@
     base: plasma
   - type: RadiationBlocker
     resistance: 5
+   # Mono. HL - Plasma rarer than steel so +1 cost but same speed
+  - type: ShipRepairable
+    repairTime: 2
+    repairCost: 4
 
 - type: entity
   parent: BaseWall
@@ -537,6 +566,9 @@
   - type: IconSmooth
     key: walls
     base: plastic
+  - type: ShipRepairable
+    repairTime: 2
+    repairCost: 3
 
 - type: entity
   parent: BaseWall
@@ -556,6 +588,7 @@
     - type: IconSmooth
       key: walls
       base: plastitanium
+
 
 - type: entity
   parent: WallPlastitaniumIndestructible
@@ -584,7 +617,98 @@
         acts: [ "Destruction" ]
 
 - type: entity
-  parent: WallShuttleDiagonal
+  id: WallDiagonal
+  abstract: true
+  name: plastitanium wall
+  suffix: diagonal
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Tag
+    tags:
+    - Wall
+    - Diagonal
+  - type: Sprite
+    drawdepth: Walls
+    sprite: Structures/Walls/shuttle_diagonal.rsi
+    state: state0
+  - type: IconSmooth
+    mode: Diagonal
+    key: walls
+    base: state
+  - type: Icon
+    sprite: Structures/Walls/shuttle_diagonal.rsi
+    state: state0
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Physics
+    bodyType: Static
+#  - type: Reflect # Frontier
+#    reflectProb: 1 # Frontier
+  - type: Pullable
+  - type: Airtight
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+    - East
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PolygonShape
+            vertices:
+            - "-0.5,-0.5"
+            - "0.5,0.5"
+            - "0.5,-0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400 # Mono - wall buff - 6x
+      behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 300 # Mono - wall buff - 6x
+      behaviors:
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  #- type: Reflect    # Frontier
+  #  reflectProb: 0.9 # Hardlight change, down to 0.2 from Frontier's 1
+  #- type: Construction
+  #  graph: Girder
+  #  node: diagonalshuttleWall
+  - type: RCDDeconstructable #Frontier
+    cost: 6 #Frontier
+    delay: 8 #Frontier
+    fx: EffectRCDDeconstruct8 #Frontier
+    # Not originally possible in mono but possible in HL now since... this is a shuttle wall
+  - type: ShipRepairable
+    repairTime: 5
+    repairCost: 6
+
+  
+- type: entity
+  parent: WallDiagonal
   id: WallPlastitaniumDiagonal
   name: plastitanium wall
   suffix: diagonal
@@ -628,6 +752,10 @@
         acts: ["Destruction"]
   - type: RCDDeconstructable # Frontier
     deconstructable: false # Frontier
+    # Mono
+  - type: ShipRepairable
+    repairTime: 20
+    repairCost: 50
 
 - type: entity
   id: WallPlastitaniumDiagonalIndestructible
@@ -678,6 +806,11 @@
         - FullTileMask
         layer:
         - WallLayer
+    # Mono
+  - type: ShipRepairable
+    repairTime: 20
+    repairCost: 50
+
 
 - type: entity
   parent: BaseWall
@@ -741,6 +874,11 @@
     cost: 6 #Frontier
     delay: 8 #Frontier
     fx: EffectRCDDeconstruct8 #Frontier
+    # Mono
+  - type: ShipRepairable
+    repairTime: 3
+    repairCost: 6
+
 
 - type: entity
   parent: WallReinforced
@@ -784,10 +922,13 @@
         node: girder
       - !type:DoActsBehavior
         acts: ["Destruction"]
-
+  # Mono
+  - type: ShipRepairable
+    repairTime: 3
+    repairCost: 6
 
 - type: entity
-  parent: WallShuttleDiagonal
+  parent: WallDiagonal
   id: WallReinforcedDiagonal
   name: reinforced wall
   suffix: diagonal
@@ -810,7 +951,7 @@
   - type: Icon
     sprite: _NF/Structures/Walls/reinforced_diagonal.rsi # Frontier: _NF folder
     state: state0
-  - type: Destructible # Mono - override HP stats from parent: WallShuttleDiagonal, matches reinforced wall
+  - type: Destructible # Mono - override HP stats from parent: WallDiagonal, matches reinforced wall
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -832,6 +973,10 @@
         node: girder
       - !type:DoActsBehavior
         acts: ["Destruction"]
+  # Mono
+  - type: ShipRepairable
+    repairTime: 3
+    repairCost: 6
 
 # Riveting
 - type: entity
@@ -871,6 +1016,10 @@
     cost: 6 #Frontier
     delay: 8 #Frontier
     fx: EffectRCDDeconstruct8 #Frontier
+ # Mono
+  - type: ShipRepairable
+    repairTime: 5
+    repairCost: 8
 
 - type: entity
   parent: BaseWall
@@ -949,6 +1098,9 @@
   - type: IconSmooth
     key: walls
     base: silver
+  # Mono. HL - Silver parity with gold because why not
+    repairTime: 2
+    repairCost: 8
 
 #shuttle walls
 - type: entity
@@ -1009,7 +1161,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 3600 # Mono - wall buff - 6x
+        damage: 400 # Mono - wall buff - 6x
       behaviors:
         - !type:DoActsBehavior
           acts: [ "Destruction" ]
@@ -1018,7 +1170,7 @@
             collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 1800 # Mono - wall buff - 6x
+        damage: 300 # Mono - wall buff - 6x
       behaviors:
       - !type:ChangeConstructionNodeBehavior
         node: girder
@@ -1027,6 +1179,8 @@
           collection: MetalSlam
       - !type:DoActsBehavior
         acts: ["Destruction"]
+  - type: Reflect    # Frontier
+    reflectProb: 0.9 # Hardlight change, down to 0.2 from Frontier's 1
   - type: Construction
     graph: Girder
     node: diagonalshuttleWall
@@ -1034,7 +1188,10 @@
     cost: 6 #Frontier
     delay: 8 #Frontier
     fx: EffectRCDDeconstruct8 #Frontier
-
+  # Mono. 
+  - type: ShipRepairable
+    repairTime: 5
+    repairCost: 6
 - type: entity
   parent: BaseWall
   id: WallShuttle
@@ -1047,7 +1204,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 3600 # Mono - wall buff - 6x
+        damage: 400 # Mono - wall buff - 6x
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -1056,7 +1213,7 @@
           collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 2400 # Mono - wall buff - 6x
+        damage: 300 # Mono - wall buff - 6x
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -1096,8 +1253,19 @@
     cost: 6 #Frontier
     delay: 8 #Frontier
     fx: EffectRCDDeconstruct8 #Frontier
-#  - type: Reflect # Frontier
-#    reflectProb: 1 # Frontier
+  - type: Reflect    # Frontier
+    reflectProb: 0.9 # Hardlight change, down to 0.2 from Frontier's 1
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 2000
 
 - type: entity
   parent: BaseWall
@@ -1141,8 +1309,8 @@
   - type: IconSmooth
     key: walls
     base: state
-#  - type: Reflect # Frontier
-#    reflectProb: 1 # Frontier
+  - type: Reflect    # Frontier
+    reflectProb: 0.2 # Hardlight change, down to 0.2 from Frontier's 1
 
 - type: entity
   parent: BaseWall
@@ -1191,7 +1359,7 @@
     base: solid
 
 - type: entity
-  parent: WallShuttleDiagonal
+  parent: WallDiagonal
   id: WallSolidDiagonal
   name: solid wall
   suffix: diagonal
@@ -1211,7 +1379,7 @@
   - type: Icon
     sprite: Structures/Walls/solid_diagonal.rsi
     state: state0
-  - type: Destructible # Mono - override HP stats from parent: WallShuttleDiagonal, matches solid wall
+  - type: Destructible # Mono - override HP stats from parent: WallDiagonal, matches solid wall
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -1272,6 +1440,36 @@
         node: girder
       - !type:DoActsBehavior
         acts: ["Destruction"]
+  - type: ShipRepairable
+    repairTime: 3
+    repairCost: 6
+
+- type: entity
+  parent: WallPlastitanium
+  id: WallXenoborg
+  name: xenoborg wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/xenoborg.rsi
+  - type: Icon
+    sprite: Structures/Walls/xenoborg.rsi
+  - type: IconSmooth
+    key: walls
+    base: xenoborg
+
+- type: entity
+  parent: WallPlastitaniumDiagonal
+  id: WallXenoborgDiagonal
+  name: xenoborg wall
+  suffix: diagonal
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: Structures/Walls/xenoborg_diagonal.rsi
+    state: state0
+  - type: Icon
+    sprite: Structures/Walls/xenoborg_diagonal.rsi
+    state: state0
 
 - type: entity
   parent: BaseWall
@@ -1316,6 +1514,11 @@
     cost: 6 #Frontier
     delay: 8 #Frontier
     fx: EffectRCDDeconstruct8 #Frontier
+  # Mono. HL - Uranium walls are strong and have rad resistence, so slower and more expensive 
+  - type: ShipRepairable
+    repairTime: 6
+    repairCost: 10
+
 
 - type: entity
   parent: BaseWall
@@ -1361,6 +1564,10 @@
     fx: EffectRCDDeconstruct8 #Frontier
   - type: StaticPrice # Frontier
     price: 30 # Frontier
+ # Mono. HL - Wood walls are weak as hell, so much faster and cheaper to repair.
+  - type: ShipRepairable
+    repairTime: 1
+    repairCost: 3
 
 - type: entity
   parent: BaseWall
@@ -1465,9 +1672,14 @@
     - mining
     - miningB
   - type: Appearance
+   # Mono
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 5
+
 
 - type: entity
-  parent: WallShuttleDiagonal
+  parent: WallDiagonal
   id: WallMiningDiagonal
   name: mining wall
   suffix: diagonal
@@ -1489,7 +1701,10 @@
     state: state0
   - type: RCDDeconstructable # Frontier
     deconstructable: false # Frontier
-
+   # Mono
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 5
 
 # Vault Walls
 

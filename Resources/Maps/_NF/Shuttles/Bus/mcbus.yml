@@ -31,9 +31,9 @@ entities:
     - type: MetaData
       name: McBus
     - type: Transform
-      parent: invalid
     - type: BecomesStation
       id: McBus
+    - type: InitRepairSnapshot
     - type: MapGrid
       chunks:
         -1,-1:

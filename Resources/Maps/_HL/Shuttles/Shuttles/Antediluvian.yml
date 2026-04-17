@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/07/2025 23:36:11
-  entityCount: 361
+  entityCount: 360
 maps: []
 grids:
 - 1
@@ -31,7 +31,6 @@ entities:
       name: grid
     - type: Transform
       pos: -3.445197,3.6341567
-      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -1100,6 +1099,7 @@ entities:
       parent: 1
     - type: BecomesStation
       id: Antidiluvian
+    - type: InitRepairSnapshot
 - proto: ComputerWallmountStationRecords
   entities:
   - uid: 150
@@ -1324,8 +1324,6 @@ entities:
       pos: 5.5,-9.5
       parent: 1
     - type: DeviceNetwork
-      configurators:
-      - invalid
       deviceLists:
       - 290
       - 337
@@ -1335,8 +1333,6 @@ entities:
       pos: 6.5,-9.5
       parent: 1
     - type: DeviceNetwork
-      configurators:
-      - invalid
       deviceLists:
       - 290
       - 337
@@ -1346,8 +1342,6 @@ entities:
       pos: 7.5,-9.5
       parent: 1
     - type: DeviceNetwork
-      configurators:
-      - invalid
       deviceLists:
       - 290
       - 337
@@ -1357,8 +1351,6 @@ entities:
       pos: 8.5,-6.5
       parent: 1
     - type: DeviceNetwork
-      configurators:
-      - invalid
       deviceLists:
       - 289
       - 290
@@ -2183,13 +2175,6 @@ entities:
     components:
     - type: Transform
       pos: 4.5,-7.5
-      parent: 1
-- proto: SpawnPointLatejoin
-  entities:
-  - uid: 288
-    components:
-    - type: Transform
-      pos: 6.5,-7.5
       parent: 1
 - proto: SubstationWallBasic
   entities:

@@ -8,25 +8,35 @@
   - type: IntrinsicRadioTransmitter
     channels:
     - Binary
+    - ColSec
     - Common
     - Command
     - Engineering
+    - Freelance
     - Medical
+    # Needed for ColSec for some reason?
+    - Nfsd
     - Science
     - Security
     - Service
     - Supply
+    - Traffic
   - type: ActiveRadio
     channels:
     - Binary
+    - ColSec
     - Common
     - Command
     - Engineering
+    - Freelance
     - Medical
+    # See above
+    - Nfsd
     - Science
     - Security
     - Service
     - Supply
+    - Traffic
   - type: IgnoreUIRange
   - type: StationAiHeld
   - type: StationAiOverlay
@@ -34,8 +44,8 @@
   - type: ActionGrant
     actions:
     - ActionJumpToCore
-    - ActionSurvCameraLights
     - ActionAIViewLaws
+    - ActionOpenRemoteDevicesMenu # Corvax-Next-AiRemoteControl
   - type: UserInterface
     interfaces:
       enum.RadarConsoleUiKey.Key:
@@ -48,6 +58,8 @@
         type: SiliconLawBoundUserInterface
       enum.CommunicationsConsoleUiKey.Key:
         type: CommunicationsConsoleBoundUserInterface
+      enum.RemoteDeviceUiKey.Key: # Corvax-Next-AiRemoteControl
+        type: RemoteDevicesBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:
@@ -66,6 +78,7 @@
     transmitFrequencyId: ShuttleTimer
   - type: RadarConsole
     followEntity: false
+    pannable: true # Mono
   - type: CommunicationsConsole
     canShuttle: false
     title: comms-console-announcement-title-station-ai
@@ -431,6 +444,7 @@
     visible: false
   - type: SiliconLawProvider
     laws: Crewsimov
+  - type: BypassInteractionChecks
   - type: SiliconLawBound
   - type: ActionGrant
     actions:
@@ -490,6 +504,16 @@
   description: The AI's viewer.
   categories: [ HideSpawnMenu, DoNotMap ]
   components:
+  - type: Fixtures
+    fixtures:
+      lightTrigger:
+        shape:
+          !type:PhysShapeCircle
+          radius: 8
+        density: 80
+        hard: false
+        layer:
+        - GhostImpassable
   - type: NoFTL
   - type: Tag
     tags:
@@ -509,6 +533,7 @@
     - state: ai_camera
       shader: unshaded
       map: ["base"]
+  - type: CameraActiveOnCollideCollider
 
 # The holographic representation of the AI that is projected from a holopad.
 - type: entity
@@ -539,27 +564,8 @@
 
 # Borgs
 - type: entity
-  id: PlayerBorgGeneric
-  parent: BorgChassisGeneric
-  suffix: Battery, Tools
-  components:
-  - type: ContainerFill
-    containers:
-      borg_brain:
-        - PositronicBrain
-      borg_module:
-        - BorgModuleTool
-  - type: ItemSlots
-    slots:
-      cell_slot:
-        name: power-cell-slot-component-slot-name-default
-        startingItem: PowerCellMedium
-  - type: RandomMetadata
-    nameSegments: [NFNamesBorg]
-
-- type: entity
   id: PlayerBorgBattery
-  parent: BorgChassisGeneric
+  parent: BorgChassisSelectable
   suffix: Battery
   components:
   - type: ContainerFill
@@ -668,8 +674,7 @@
         - PositronicBrain
       borg_module:
         - BorgModuleTool
-        # - BorgModuleFireExtinguisher # Frontier: jetpack is superior
-        # - BorgModuleGPS # Frontier: useless
+        # - BorgModuleFireExtinguisher # Frontier: Jetpack is superior
         - BorgModuleJetpack # Frontier
   - type: ItemSlots
     slots:

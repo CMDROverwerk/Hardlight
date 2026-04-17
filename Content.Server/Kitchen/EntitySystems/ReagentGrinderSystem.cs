@@ -1,3 +1,4 @@
+using Content.Server.Botany.Components;
 using Content.Server.Chemistry.Containers.EntitySystems; // Frontier
 using Content.Server.Construction; // Frontier
 using Content.Server.Kitchen.Components;
@@ -12,6 +13,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Kitchen;
 using Content.Shared.Kitchen.Components;
+using Content.Shared.Nutrition.Components;
+using Content.Server.Nutrition.Components;
 using Content.Shared.Popups;
 using Content.Shared.Random;
 using Content.Shared.Stacks;
@@ -22,6 +25,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 using System.Linq;
+using Content.Server.Construction.Completions;
 using Content.Server.Jittering;
 using Content.Shared.Jittering;
 using Content.Shared.Power;
@@ -40,6 +44,7 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
         [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
         [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
+        [Dependency] private readonly SharedDestructibleSystem _destructible = default!;
         [Dependency] private readonly RandomHelperSystem _randomHelper = default!;
         [Dependency] private readonly JitteringSystem _jitter = default!;
 
@@ -127,10 +132,7 @@ namespace Content.Server.Kitchen.EntitySystems
                         if (solution.Volume > containerSolution.AvailableVolume)
                             continue;
 
-                        var dev = new DestructionEventArgs();
-                        RaiseLocalEvent(item, dev);
-
-                        QueueDel(item);
+                        _destructible.DestroyEntity(item);
                     }
 
                     _solutionContainersSystem.TryAddSolution(containerSoln.Value, solution);
@@ -178,7 +180,7 @@ namespace Content.Server.Kitchen.EntitySystems
             var heldEnt = args.Used;
             var inputContainer = _containerSystem.EnsureContainer<Container>(entity.Owner, SharedReagentGrinder.InputContainerId);
 
-            if (!HasComp<ExtractableComponent>(heldEnt))
+            if (!HasComp<ExtractableComponent>(heldEnt) && !HasComp<ProduceComponent>(heldEnt))
             {
                 if (!HasComp<FitsInDispenserComponent>(heldEnt))
                 {
@@ -331,7 +333,7 @@ namespace Content.Server.Kitchen.EntitySystems
             active.Program = program;
 
             reagentGrinder.AudioStream = _audioSystem.PlayPvs(sound, uid,
-                AudioParams.Default.WithPitchScale(1 / reagentGrinder.WorkTimeMultiplier))?.Entity; //slightly higher pitched
+                AudioParams.Default.WithPitchScale(1 / reagentGrinder.WorkTimeMultiplier))?.Entity; // Slightly higher pitched
             _userInterfaceSystem.ServerSendUiMessage(uid, ReagentGrinderUiKey.Key,
                 new ReagentGrinderWorkStartedMessage(program));
         }
@@ -343,21 +345,43 @@ namespace Content.Server.Kitchen.EntitySystems
 
         private Solution? GetGrindSolution(EntityUid uid)
         {
-            if (TryComp<ExtractableComponent>(uid, out var extractable)
-                && extractable.GrindableSolution is not null
-                && _solutionContainersSystem.TryGetSolution(uid, extractable.GrindableSolution, out _, out var solution))
-            {
+            if (TryGetGrindSolution(uid, out var solution))
                 return solution;
-            }
-            else
-                return null;
+
+            return null;
         }
 
         private bool CanGrind(EntityUid uid)
         {
-            var solutionName = CompOrNull<ExtractableComponent>(uid)?.GrindableSolution;
+            return TryGetGrindSolution(uid, out _);
+        }
 
-            return solutionName is not null && _solutionContainersSystem.TryGetSolution(uid, solutionName, out _, out _);
+        private bool TryGetGrindSolution(EntityUid uid, out Solution solution)
+        {
+            if (TryComp<ExtractableComponent>(uid, out var extractable)
+                && extractable.GrindableSolution is not null
+                && _solutionContainersSystem.TryGetSolution(uid, extractable.GrindableSolution, out _, out var found))
+            {
+                solution = found;
+                return true;
+            }
+
+            if (TryComp<EdibleComponent>(uid, out var edible) // HardLight: FoodComponent<EdibleComponent
+                && _solutionContainersSystem.TryGetSolution(uid, edible.Solution, out _, out var foodSolution)) // HardLight: food.Solution<edible.Solution
+            {
+                solution = foodSolution;
+                return true;
+            }
+
+            if (TryComp<ProduceComponent>(uid, out var produce)
+                && _solutionContainersSystem.TryGetSolution(uid, produce.SolutionName, out _, out var produceSolution))
+            {
+                solution = produceSolution;
+                return true;
+            }
+
+            solution = default!;
+            return false;
         }
 
         private bool CanJuice(EntityUid uid)

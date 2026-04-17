@@ -58,7 +58,6 @@ using Content.Shared.Forensics.Components;
 using Robust.Server.Player;
 using Robust.Shared.Log;
 using Content.Shared.Shuttles.Components;
-using Content.Server.Shuttles.Systems;
 using Content.Shared._HL.Shipyard;
 
 // Suppress naming style rule for the _NF namespace prefix (project convention)
@@ -68,7 +67,6 @@ namespace Content.Server._NF.Shipyard.Systems;
 
 public sealed partial class ShipyardSystem : SharedShipyardSystem
 {
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IServerPreferencesManager _prefManager = default!;
@@ -96,6 +94,12 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     private void OnPurchaseMessage(EntityUid shipyardConsoleUid, ShipyardConsoleComponent component, ShipyardConsolePurchaseMessage args)
     {
         if (args.Actor is not { Valid: true } player)
+            return;
+
+        if (!TryConsumeShipyardActionDelay(player)) // HardLight
+            return;
+
+        if (IsShipyardActionRestricted(player, shipyardConsoleUid, component)) // HardLight
             return;
 
         if (component.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } targetId)
@@ -242,10 +246,12 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         var deedID = EnsureComp<ShuttleDeedComponent>(targetId);
 
         var shuttleOwner = Name(player).Trim();
-        AssignShuttleDeedProperties((targetId, deedID), shuttleUid, name, shuttleOwner, voucherUsed);
+        var ownerUserId = GetPlayerUserId(player);
+
+        AssignShuttleDeedProperties((targetId, deedID), shuttleUid, name, shuttleOwner, voucherUsed, ownerUserId);
 
         var deedShuttle = EnsureComp<ShuttleDeedComponent>(shuttleUid);
-        AssignShuttleDeedProperties((shuttleUid, deedShuttle), shuttleUid, name, shuttleOwner, voucherUsed);
+        AssignShuttleDeedProperties((shuttleUid, deedShuttle), shuttleUid, name, shuttleOwner, voucherUsed, ownerUserId);
 
         if (!voucherUsed && component.NewJobTitle != null)
         {
@@ -284,10 +290,30 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 TryComp<FingerprintComponent>(player, out var fingerprintComponent);
                 TryComp<DnaComponent>(player, out var dnaComponent);
                 TryComp<StationRecordsComponent>(shuttleStation, out var stationRec);
-                _records.CreateGeneralRecord(shuttleStation.Value, targetId, profile.Name, profile.Age, profile.Species, profile.Gender, $"Captain", fingerprintComponent!.Fingerprint, dnaComponent!.DNA, profile, stationRec!);
+
+                var fingerprint = fingerprintComponent?.Fingerprint ?? string.Empty;
+                var dna = dnaComponent?.DNA ?? string.Empty;
+
+                if (stationRec != null)
+                {
+                    _records.CreateGeneralRecord(
+                        shuttleStation.Value,
+                        targetId,
+                        profile.Name,
+                        profile.Age,
+                        profile.Species,
+                        profile.Gender,
+                        $"Captain",
+                        fingerprint,
+                        dna,
+                        profile,
+                        stationRec);
+                }
             }
         }
-        _records.Synchronize(shuttleStation!.Value);
+
+        if (shuttleStation != null)
+            _records.Synchronize(shuttleStation.Value);
 
         EntityManager.AddComponents(shuttleUid, vessel.AddComponents);
 
@@ -348,6 +374,12 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     public void OnSaveMessage(EntityUid uid, ShipyardConsoleComponent component, ShipyardConsoleSaveMessage args)
     {
         if (args.Actor is not { Valid: true } player)
+            return;
+
+        if (!TryConsumeShipyardActionDelay(player)) // HardLight
+            return;
+
+        if (IsShipyardActionRestricted(player, uid, component)) // HardLight
             return;
 
         if (component.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } targetId)
@@ -425,6 +457,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (args.Actor is not { Valid: true } player)
             return;
 
+        if (!TryConsumeShipyardActionDelay(player)) // HardLight
+            return;
+
         if (component.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } targetId)
         {
             ConsolePopup(player, Loc.GetString("shipyard-console-no-idcard"));
@@ -440,6 +475,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             PlayDenySound(player, uid, component);
             return;
         }
+
+        if (IsShipyardActionRestricted(player, uid, component)) // HardLight
+            return;
 
         if (HasComp<ShuttleDeedComponent>(targetId))
         {
@@ -476,7 +514,14 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         bool loaded = false;
         try
         {
-            if (!string.IsNullOrWhiteSpace(args.SourceFilePath))
+            // HardLight start
+            if (!string.IsNullOrWhiteSpace(args.YamlData))
+            {
+                loaded = TryPurchaseShuttleFromYamlData(uid, args.YamlData, out shuttleUidOut);
+            }
+
+            if (!loaded && !string.IsNullOrWhiteSpace(args.SourceFilePath))
+            // HardLight end
             {
                 // Normalize to a ResPath under /UserData
                 var norm = args.SourceFilePath!.Replace('\\', '/');
@@ -487,12 +532,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
                 var resPath = new ResPath(norm);
                 loaded = TryPurchaseShuttleFromFile(uid, resPath, out shuttleUidOut);
-            }
-
-            // Fallback: write to a temp file and then load via purchase-from-file
-            if (!loaded)
-            {
-                loaded = TryPurchaseShuttleFromYamlData(uid, args.YamlData, out shuttleUidOut);
             }
         }
         catch (Exception ex)
@@ -620,10 +659,12 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         var shuttleOwner = Name(player).Trim();
         const bool loadedFromSave = true; // mark as voucher-like to prevent resale
-        AssignShuttleDeedProperties((targetId, deedID), shuttleUid, name, shuttleOwner, loadedFromSave);
+        var loadOwnerUserId = GetPlayerUserId(player);
+
+        AssignShuttleDeedProperties((targetId, deedID), shuttleUid, name, shuttleOwner, loadedFromSave, loadOwnerUserId);
 
         var deedShuttle = EnsureComp<ShuttleDeedComponent>(shuttleUid);
-        AssignShuttleDeedProperties((shuttleUid, deedShuttle), shuttleUid, name, shuttleOwner, loadedFromSave);
+        AssignShuttleDeedProperties((shuttleUid, deedShuttle), shuttleUid, name, shuttleOwner, loadedFromSave, loadOwnerUserId);
 
         var stationList = EntityQueryEnumerator<StationRecordsComponent>();
 
@@ -651,7 +692,25 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 TryComp<FingerprintComponent>(player, out var fingerprintComponent);
                 TryComp<DnaComponent>(player, out var dnaComponent);
                 TryComp<StationRecordsComponent>(shuttleStation, out var stationRec);
-                _records.CreateGeneralRecord(shuttleStation.Value, targetId, playerProfile.Name, playerProfile.Age, playerProfile.Species, playerProfile.Gender, $"Captain", fingerprintComponent!.Fingerprint, dnaComponent!.DNA, playerProfile, stationRec!);
+
+                var fingerprint = fingerprintComponent?.Fingerprint ?? string.Empty;
+                var dna = dnaComponent?.DNA ?? string.Empty;
+
+                if (stationRec != null)
+                {
+                    _records.CreateGeneralRecord(
+                        shuttleStation.Value,
+                        targetId,
+                        playerProfile.Name,
+                        playerProfile.Age,
+                        playerProfile.Species,
+                        playerProfile.Gender,
+                        $"Captain",
+                        fingerprint,
+                        dna,
+                        playerProfile,
+                        stationRec);
+                }
             }
         }
         if (shuttleStation != null)
@@ -716,6 +775,12 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     {
 
         if (args.Actor is not { Valid: true } player)
+            return;
+
+        if (!TryConsumeShipyardActionDelay(player)) // HardLight
+            return;
+
+        if (IsShipyardActionRestricted(player, uid, component)) // HardLight
             return;
 
         if (component.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } targetId)
@@ -937,6 +1002,31 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     {
         _audio.PlayEntity(component.ConfirmSound, playerUid, consoleUid);
     }
+
+    // HardLight start
+    // Prevent shipyard actions from being spammed by adding a short delay between actions for each player.
+    private bool TryConsumeShipyardActionDelay(EntityUid actor)
+    {
+        var now = _timing.CurTime;
+        if (_shipyardActionDelayUntil.TryGetValue(actor, out var nextAllowed) && now < nextAllowed)
+            return false;
+
+        _shipyardActionDelayUntil[actor] = now + ShipyardActionDelay;
+        return true;
+    }
+
+    // Check for job restrictions before allowing shipyard actions.
+    // If the action is restricted, show a popup and play a deny sound.
+    private bool IsShipyardActionRestricted(EntityUid actor, EntityUid consoleUid, ShipyardConsoleComponent component)
+    {
+        if (!HasComp<ShipyardJobRestrictedComponent>(actor))
+            return false;
+
+        ConsolePopup(actor, Loc.GetString("shipyard-console-job-restricted"));
+        PlayDenySound(actor, consoleUid, component);
+        return true;
+    }
+    // HardLight end
 
     private void OnItemSlotChanged(EntityUid uid, ShipyardConsoleComponent component, ContainerModifiedMessage args)
     {
@@ -1176,12 +1266,25 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     // Shipyard console no longer exposes docked grids for deed creation
 
     #region Deed Assignment
-    void AssignShuttleDeedProperties(Entity<ShuttleDeedComponent> deed, EntityUid? shuttleUid, string? shuttleName, string? shuttleOwner, bool purchasedWithVoucher)
+    /// <summary>
+    /// Extracts the UserId string from a player entity's mind component.
+    /// </summary>
+    private string? GetPlayerUserId(EntityUid player)
+    {
+        if (!_mind.TryGetMind(player, out _, out var mindComp))
+            return null;
+
+        var userId = mindComp.UserId;
+        return userId?.ToString();
+    }
+
+    void AssignShuttleDeedProperties(Entity<ShuttleDeedComponent> deed, EntityUid? shuttleUid, string? shuttleName, string? shuttleOwner, bool purchasedWithVoucher, string? ownerUserId = null)
     {
         deed.Comp.ShuttleUid = GetNetEntity(shuttleUid);
         TryParseShuttleName(deed.Comp, shuttleName!);
         deed.Comp.ShuttleOwner = shuttleOwner;
         deed.Comp.PurchasedWithVoucher = purchasedWithVoucher;
+        deed.Comp.OwnerUserId = ownerUserId;
         // Note: Removed Dirty() call to prevent networking error on non-networked components
     }
 
@@ -1202,7 +1305,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         var deedID = EnsureComp<ShuttleDeedComponent>(uid);
         var convertedShuttleUid = TryGetEntity(shuttleDeed.ShuttleUid, out var entityUid) ? entityUid : null;
-        AssignShuttleDeedProperties((uid, deedID), convertedShuttleUid, shuttleDeed.ShuttleName, shuttleDeed.ShuttleOwner, shuttleDeed.PurchasedWithVoucher);
+        AssignShuttleDeedProperties((uid, deedID), convertedShuttleUid, shuttleDeed.ShuttleName, shuttleDeed.ShuttleOwner, shuttleDeed.PurchasedWithVoucher, shuttleDeed.OwnerUserId);
     }
     #endregion
 

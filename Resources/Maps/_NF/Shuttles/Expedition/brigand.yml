@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:46:26
-  entityCount: 727
+  entityCount: 724
 maps: []
 grids:
 - 1
@@ -36,7 +36,6 @@ entities:
       name: Brigand
     - type: Transform
       pos: -0.48437524,-0.48437494
-      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -738,6 +737,7 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Brigand
+    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -2211,7 +2211,7 @@ entities:
     - type: Transform
       pos: 2.5,11.5
       parent: 1
-- proto: ComputerTabletopSalvageExpedition
+- proto: ComputerTabletopBroken
   entities:
   - uid: 257
     components:
@@ -4445,25 +4445,6 @@ entities:
     components:
     - type: Transform
       pos: 5.5,4.5
-      parent: 1
-- proto: SpawnPointLatejoin
-  entities:
-  - uid: 549
-    components:
-    - type: Transform
-      pos: 4.5,3.5
-      parent: 1
-  - uid: 550
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 2.5,3.5
-      parent: 1
-  - uid: 551
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 3.5,3.5
       parent: 1
 - proto: SpawnVehicleATV
   entities:
