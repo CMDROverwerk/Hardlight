@@ -651,7 +651,7 @@
   - type: RevolverAmmoProvider
     proto: Cartridge45_magnumFMJ # Base has AP rounds
 
-# More carp plushie varients.
+# More carp plushie variants.
 - type: entity
   parent: PlushieCarp
   id: PlushieCandycarp
@@ -659,7 +659,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: candycarp-plushie
 
 - type: entity
@@ -669,7 +669,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: dragoncarp-plushie
 
 - type: entity
@@ -679,7 +679,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: electricarp-plushie
 
 - type: entity
@@ -689,7 +689,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: goldcarp-plushie
 
 - type: entity
@@ -699,7 +699,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: icecarp-plushie
 
 - type: entity
@@ -709,7 +709,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: nebulacarp-plushie
 
 - type: entity
@@ -719,7 +719,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: pinkcarp-plushie
 
 - type: entity
@@ -729,7 +729,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: silentcarp-plushie
 
 - type: entity
@@ -739,7 +739,7 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: toxincarp-plushie
 
 - type: entity
@@ -749,5 +749,5 @@
   description: Carp! Now comes with different flavors.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Fun/carpsvarients.rsi
+    sprite: _HL/Objects/Fun/carpsvariants.rsi
     state: voidcarp-plushie
