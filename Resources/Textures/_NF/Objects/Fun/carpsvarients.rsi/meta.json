@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+    "states": [
+        {
+            "name": "candycarp-plushie"
+        },
+        {
+            "name": "dragoncarp-plushie"
+        },
+        {
+            "name": "electricarp-plushie"
+        },
+        {
+            "name": "goldcarp-plushie"
+        },
+        {
+            "name": "icecarp-plushie"
+        },
+        {
+            "name": "nebulacarp-plushie"
+        },
+        {
+            "name": "pinkcarp-plushie"
+        },
+        {
+            "name": "silentcarp-plushie"
+        },
+        {
+            "name": "toxincarp-plushie"
+        },
+        {
+            "name": "voidcarp-plushie"
+        }
+    ]
+}
