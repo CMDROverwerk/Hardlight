@@ -129,6 +129,7 @@
     offset: 0.0
     rarePrototypes:
     - ClothingOuterHardsuitMaximPrototype
+    - ClothingOuterHardsuitMaxim
     rareChance: 0.05
 
 # Lockers
@@ -252,6 +253,7 @@
     - VendingMachineSyndieContraband
     # - VendingMachineSyndieDrobe # A bit less Syndicate loot
     - VendingMachineArcadia
+    - VendingMachineRMCDrobe
     rareChance: 0.01
 
 # Other

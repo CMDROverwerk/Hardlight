@@ -60,6 +60,7 @@ public partial record struct SolutionAccessAttemptEvent(string SolutionName)
 [UsedImplicitly]
 public abstract partial class SharedSolutionContainerSystem : EntitySystem
 {
+    private static readonly ProtoId<MixingCategoryPrototype> ElectrolysisCategory = "Electrolysis"; // HardLight
     [Dependency] protected readonly IPrototypeManager PrototypeManager = default!;
     [Dependency] protected readonly ChemicalReactionSystem ChemicalReactionSystem = default!;
     [Dependency] protected readonly ExamineSystemShared ExamineSystem = default!;
@@ -87,6 +88,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         {
             SubscribeLocalEvent<SolutionContainerManagerComponent, ComponentShutdown>(OnContainerManagerShutdown);
             SubscribeLocalEvent<ContainedSolutionComponent, ComponentShutdown>(OnContainedSolutionShutdown);
+            SubscribeLocalEvent<ContainedSolutionComponent, ComponentStartup>(OnContainedSolutionStartup);
         }
     }
 
@@ -307,7 +309,8 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         var solution = comp.Solution;
 
         // Process reactions
-        if (needsReactionsProcessing && solution.CanReact)
+        var canProcessReactions = solution.CanReact || mixerComponent?.ReactionTypes.Contains(ElectrolysisCategory) == true; // HardLight: Electrolysis can always process reactions
+        if (needsReactionsProcessing && canProcessReactions) // HardLight: solution.CanReact<canProcessReactions
             ChemicalReactionSystem.FullyReactSolution(soln, mixerComponent);
 
         var overflow = solution.Volume - solution.MaxVolume;
@@ -995,6 +998,20 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
                 ContainerSystem.ShutdownContainer(solutionContainer);
         }
         entity.Comp.Containers.Clear();
+    }
+
+    private void OnContainedSolutionStartup(Entity<ContainedSolutionComponent> entity, ref ComponentStartup args)
+    {
+        var parent = Transform(entity).ParentUid;
+
+        if (!parent.IsValid())
+            return;
+
+        if (entity.Comp.Container == parent)
+            return;
+
+        entity.Comp.Container = parent;
+        Dirty(entity);
     }
 
     private void OnContainedSolutionShutdown(Entity<ContainedSolutionComponent> entity, ref ComponentShutdown args)

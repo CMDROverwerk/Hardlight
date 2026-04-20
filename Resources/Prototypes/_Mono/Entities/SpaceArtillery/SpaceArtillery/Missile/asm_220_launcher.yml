@@ -20,6 +20,8 @@
     range: 500
   - type: Gun
     fireRate: 0.1
+    recoil: 0
+    # shootThermalSignature: 16000000 # Deprecated field removed
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/rocket_launcher.ogg
     soundEmpty:
@@ -39,7 +41,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 25000
+        damage: 5000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]

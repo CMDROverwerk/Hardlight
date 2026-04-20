@@ -32,6 +32,8 @@ namespace Content.Server.Singularity.EntitySystems
     [UsedImplicitly]
     public sealed class EmitterSystem : SharedEmitterSystem
     {
+        private static readonly TimeSpan MinimumEmitterDelay = TimeSpan.FromMilliseconds(50);
+
         [Dependency] private readonly IRobustRandom _random = default!;
         [Dependency] private readonly IPrototypeManager _prototype = default!;
         [Dependency] private readonly IAdminLogManager _adminLogger = default!;
@@ -44,6 +46,7 @@ namespace Content.Server.Singularity.EntitySystems
         {
             base.Initialize();
 
+            SubscribeLocalEvent<EmitterComponent, ComponentStartup>(OnStartup); // HardLight
             SubscribeLocalEvent<EmitterComponent, PowerConsumerReceivedChanged>(ReceivedChanged);
             SubscribeLocalEvent<EmitterComponent, PowerChangedEvent>(OnApcChanged);
             SubscribeLocalEvent<EmitterComponent, ActivateInWorldEvent>(OnActivate);
@@ -53,6 +56,26 @@ namespace Content.Server.Singularity.EntitySystems
             SubscribeLocalEvent<EmitterComponent, UpgradeExamineEvent>(OnUpgradeExamine);
             SubscribeLocalEvent<EmitterComponent, AnchorStateChangedEvent>(OnAnchorStateChanged);
             SubscribeLocalEvent<EmitterComponent, SignalReceivedEvent>(OnSignalReceived);
+        }
+
+        // HardLight: Ship load can restore stale runtime power values while the emitter itself starts in an off state.
+        // Normalize runtime state so the first toggle always performs a real power transition.
+        private void OnStartup(EntityUid uid, EmitterComponent component, ComponentStartup args)
+        {
+            component.TimerCancel?.Cancel();
+            component.TimerCancel = null;
+            component.IsPowered = false;
+
+            if (TryComp<PowerConsumerComponent>(uid, out var powerConsumer))
+                powerConsumer.DrawRate = component.IsOn ? component.PowerUseActive : 1;
+
+            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcReceiver))
+                apcReceiver.Load = component.IsOn ? component.PowerUseActive : 1;
+
+            if (component.IsOn && TryComp<ApcPowerReceiverComponent>(uid, out apcReceiver) && apcReceiver.Powered)
+                PowerOn(uid, component);
+
+            UpdateAppearance(uid, component);
         }
 
         private void OnAnchorStateChanged(EntityUid uid, EmitterComponent component, ref AnchorStateChangedEvent args)
@@ -187,6 +210,8 @@ namespace Content.Server.Singularity.EntitySystems
             component.FireInterval = component.BaseFireInterval * MathF.Pow(component.FireRateMultiplier, fireRateRating - 1);
             component.FireBurstDelayMin = component.BaseFireBurstDelayMin * MathF.Pow(component.FireRateMultiplier, fireRateRating - 1);
             component.FireBurstDelayMax = component.BaseFireBurstDelayMax * MathF.Pow(component.FireRateMultiplier, fireRateRating - 1);
+
+            SanitizeTimings(component);
         }
 
         private void OnUpgradeExamine(EntityUid uid, EmitterComponent component, UpgradeExamineEvent args)
@@ -245,6 +270,7 @@ namespace Content.Server.Singularity.EntitySystems
             }
 
             component.IsPowered = true;
+            SanitizeTimings(component);
 
             component.FireShotCounter = 0;
             component.TimerCancel = new CancellationTokenSource();
@@ -261,8 +287,10 @@ namespace Content.Server.Singularity.EntitySystems
 
             // Any power-off condition should result in the timer for this method being cancelled
             // and thus not firing
-            DebugTools.Assert(component.IsPowered);
-            DebugTools.Assert(component.IsOn);
+            if (!component.IsPowered || !component.IsOn)
+                return;
+
+            SanitizeTimings(component);
 
             Fire(uid, component);
 
@@ -283,6 +311,21 @@ namespace Content.Server.Singularity.EntitySystems
             // Must be set while emitter powered.
             DebugTools.AssertNotNull(component.TimerCancel);
             Timer.Spawn(delay, () => ShotTimerCallback(uid, component), component.TimerCancel!.Token);
+        }
+
+        private static void SanitizeTimings(EmitterComponent component)
+        {
+            if (component.FireBurstSize < 1)
+                component.FireBurstSize = 1;
+
+            if (component.FireInterval < MinimumEmitterDelay)
+                component.FireInterval = MinimumEmitterDelay;
+
+            if (component.FireBurstDelayMin < MinimumEmitterDelay)
+                component.FireBurstDelayMin = MinimumEmitterDelay;
+
+            if (component.FireBurstDelayMax < component.FireBurstDelayMin)
+                component.FireBurstDelayMax = component.FireBurstDelayMin;
         }
 
         private void Fire(EntityUid uid, EmitterComponent component)

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Teleportation.Components;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared.Teleportation.Systems;
 
@@ -18,7 +19,39 @@ public sealed class LinkedEntitySystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<LinkedEntityComponent, ComponentGetState>(OnGetState);
+        SubscribeLocalEvent<LinkedEntityComponent, ComponentHandleState>(OnHandleState);
         SubscribeLocalEvent<LinkedEntityComponent, ComponentShutdown>(OnLinkShutdown);
+    }
+
+    private void OnGetState(EntityUid uid, LinkedEntityComponent component, ref ComponentGetState args)
+    {
+        var linkedEntities = new HashSet<NetEntity>();
+
+        foreach (var linked in component.LinkedEntities)
+        {
+            if (TerminatingOrDeleted(linked) || !HasComp<MetaDataComponent>(linked))
+                continue;
+
+            linkedEntities.Add(GetNetEntity(linked));
+        }
+
+        args.State = new LinkedEntityComponentState(linkedEntities);
+    }
+
+    private void OnHandleState(EntityUid uid, LinkedEntityComponent component, ref ComponentHandleState args)
+    {
+        if (args.Current is not LinkedEntityComponentState state)
+            return;
+
+        component.LinkedEntities.Clear();
+        foreach (var linked in state.LinkedEntities)
+        {
+            if (!TryGetEntity(linked, out var linkedUid) || TerminatingOrDeleted(linkedUid))
+                continue;
+
+            component.LinkedEntities.Add(linkedUid.Value);
+        }
     }
 
     private void OnLinkShutdown(EntityUid uid, LinkedEntityComponent component, ComponentShutdown args)
@@ -89,26 +122,37 @@ public sealed class LinkedEntitySystem : EntitySystem
     public bool TryUnlink(EntityUid first, EntityUid second,
         LinkedEntityComponent? firstLink = null, LinkedEntityComponent? secondLink = null)
     {
-        if (!Resolve(first, ref firstLink))
+        var resolvedFirst = Resolve(first, ref firstLink, false);
+        var resolvedSecond = Resolve(second, ref secondLink, false);
+
+        if (!resolvedFirst && !resolvedSecond)
             return false;
 
-        if (!Resolve(second, ref secondLink))
-            return false;
+        var success = false;
 
-        var success = firstLink.LinkedEntities.Remove(second)
-                      && secondLink.LinkedEntities.Remove(first);
+        if (resolvedFirst)
+        {
+            var firstComponent = firstLink!;
+            success |= firstComponent.LinkedEntities.Remove(second);
 
-        _appearance.SetData(first, LinkedEntityVisuals.HasAnyLinks, firstLink.LinkedEntities.Any());
-        _appearance.SetData(second, LinkedEntityVisuals.HasAnyLinks, secondLink.LinkedEntities.Any());
+            _appearance.SetData(first, LinkedEntityVisuals.HasAnyLinks, firstComponent.LinkedEntities.Any());
+            Dirty(first, firstComponent);
 
-        Dirty(first, firstLink);
-        Dirty(second, secondLink);
+            if (firstComponent.LinkedEntities.Count == 0 && firstComponent.DeleteOnEmptyLinks)
+                QueueDel(first);
+        }
 
-        if (firstLink.LinkedEntities.Count == 0 && firstLink.DeleteOnEmptyLinks)
-            QueueDel(first);
+        if (resolvedSecond)
+        {
+            var secondComponent = secondLink!;
+            success |= secondComponent.LinkedEntities.Remove(first);
 
-        if (secondLink.LinkedEntities.Count == 0 && secondLink.DeleteOnEmptyLinks)
-            QueueDel(second);
+            _appearance.SetData(second, LinkedEntityVisuals.HasAnyLinks, secondComponent.LinkedEntities.Any());
+            Dirty(second, secondComponent);
+
+            if (secondComponent.LinkedEntities.Count == 0 && secondComponent.DeleteOnEmptyLinks)
+                QueueDel(second);
+        }
 
         return success;
     }

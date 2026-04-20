@@ -13,11 +13,11 @@
   - MiningDrill
   - WeaponGrapplingGun # Frontier
   - MineralScannerEmpty
-  #- BorgModuleMining # HL
-  - BorgModuleGrapplingGun
   - OreProcessorIndustrialMachineCircuitboard
   - ClothingMaskWeldingGas
+  - ClothingShoesBootsJump
   - MechEquipmentDrill # Goobstation
+  - DebrisBag
 
 - type: technology
   id: SpaceScanning
@@ -191,12 +191,13 @@
     - JawsOfLife
     - UtilityBeltChiefEngineer
     - BorgModuleAdvancedTool
-    - BorgModuleRCD
     - Fulton # Frontier
     - FultonBeacon # Frontier
     - NFBlueprintPowerDrill # Frontier
     - NFBlueprintJawsOfLife # Frontier
     - NFBlueprintWelderExperimental # Frontier
+    - OmniHandLeft # HardLight
+    - OmniHandRight # HardLight
 
 - type: technology
   id: MassExcavation
@@ -274,6 +275,10 @@
   - NFBlueprintClothingBackpackSatchelHolding # Frontier
   - NFBlueprintClothingBackpackDuffelHolding # Frontier
   - NFBlueprintClothingBackpackMessengerHolding # Frontier
+  - BorgModuleStorage # HardLight
+  - ClothingBackpackTacticalHolding # Hardlight
+  - DebrisBagOfHolding
+  - ClothingWalletLeatherBlackMagnet
 
 - type: technology
   id: PortableFission

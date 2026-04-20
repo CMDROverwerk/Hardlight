@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:17:43
-  entityCount: 868
+  entityCount: 866
 maps: []
 grids:
 - 1
@@ -37,7 +37,6 @@ entities:
       name: Phoenix
     - type: Transform
       pos: -0.5367565,-0.4877653
-      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -1037,6 +1036,7 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Phoenix
+    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -4065,9 +4065,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 5.5,4.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 508
@@ -4076,9 +4073,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -2.5,-3.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 509
@@ -4095,9 +4089,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -7.5,7.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 511
@@ -4105,9 +4096,6 @@ entities:
     - type: Transform
       pos: -2.5,2.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 512
@@ -4116,9 +4104,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -2.5,7.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 513
@@ -4126,9 +4111,6 @@ entities:
     - type: Transform
       pos: 12.5,12.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
   - uid: 514
@@ -4136,9 +4118,6 @@ entities:
     - type: Transform
       pos: 5.5,12.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#0055CCFF'
 - proto: GasVentScrubber
@@ -4148,9 +4127,6 @@ entities:
     - type: Transform
       pos: 10.5,12.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 516
@@ -4159,9 +4135,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 9.5,7.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 517
@@ -4169,9 +4142,6 @@ entities:
     - type: Transform
       pos: 8.5,12.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 518
@@ -4180,9 +4150,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,4.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 519
@@ -4191,9 +4158,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -1.5,2.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 520
@@ -4202,9 +4166,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -8.5,7.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 521
@@ -4213,9 +4174,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 3.5,-3.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 522
@@ -4223,9 +4181,6 @@ entities:
     - type: Transform
       pos: -2.5,6.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 880
     - type: AtmosPipeColor
       color: '#990000FF'
   - uid: 523
@@ -4233,9 +4188,6 @@ entities:
     - type: Transform
       pos: 4.5,2.5
       parent: 1
-    - type: DeviceNetwork
-      deviceLists:
-      - 879
     - type: AtmosPipeColor
       color: '#990000FF'
 - proto: GravityGeneratorMini
@@ -5514,18 +5466,6 @@ entities:
     components:
     - type: Transform
       pos: 14.5,14.5
-      parent: 1
-- proto: SpawnPointLatejoin
-  entities:
-  - uid: 718
-    components:
-    - type: Transform
-      pos: 8.5,10.5
-      parent: 1
-  - uid: 719
-    components:
-    - type: Transform
-      pos: 8.5,11.5
       parent: 1
 - proto: StorageCanister
   entities:
