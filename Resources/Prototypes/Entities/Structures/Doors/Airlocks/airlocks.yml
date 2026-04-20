@@ -127,8 +127,6 @@
   id: AirlockSyndicate
   suffix: Syndicate
   components:
-  - type: Paintable
-    group: AirlockStandard
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/syndicate.rsi
 
@@ -160,16 +158,6 @@
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/hatch.rsi
   - type: Paintable
-    group: null 
-
-- type: entity
-  parent: Airlock
-  id: AirlockXenoborg
-  name: xenoborg airlock
-  components:
-  - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/xenoborg.rsi
-  - type: Paintable
     group: null
 
 - type: entity
@@ -180,7 +168,7 @@
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Standard/hatch_maint.rsi
   - type: Paintable
-    group: null 
+    group: null
 
 # Glass
 - type: entity
@@ -304,8 +292,6 @@
   components:
   - type: Sprite
     sprite: Structures/Doors/Airlocks/Glass/syndicate.rsi
-  - type: Paintable
-    group: AirlockGlass
 
 - type: entity
   parent: AirlockGlass # Reparented from AirlockCargoGlass to serve as parent for Eidolon doors

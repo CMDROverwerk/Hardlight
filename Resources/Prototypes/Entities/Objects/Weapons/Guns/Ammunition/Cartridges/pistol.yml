@@ -10,7 +10,6 @@
       - CartridgePistol
   - type: CartridgeAmmo
     proto: BulletPistol # Frontier
-    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Casings/ammo_casing.rsi
     layers:

@@ -10,7 +10,7 @@
       time: 1800 #0.5 hr
   startingGear: BartenderGear
   icon: "JobIconBartender"
-  supervisors: job-supervisors-hop # Frontier
+  supervisors: job-supervisors-hire # Frontier
   access:
   - Service
   - Maintenance

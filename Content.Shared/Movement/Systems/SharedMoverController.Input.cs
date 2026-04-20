@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared.Alert;
 using Content.Shared.CCVar;
 using Content.Shared.Follower.Components;
@@ -133,11 +133,10 @@ namespace Content.Shared.Movement.Systems
 
         private void OnMoverGetState(Entity<InputMoverComponent> entity, ref ComponentGetState args)
         {
-            TryGetNetEntity(entity.Comp.RelativeEntity, out var relativeEntity);
             args.State = new InputMoverComponentState()
             {
                 CanMove = entity.Comp.CanMove,
-                RelativeEntity = relativeEntity,
+                RelativeEntity = GetNetEntity(entity.Comp.RelativeEntity),
                 LerpTarget = entity.Comp.LerpTarget,
                 HeldMoveButtons = entity.Comp.HeldMoveButtons,
                 RelativeRotation = entity.Comp.RelativeRotation,
@@ -413,7 +412,7 @@ namespace Content.Shared.Movement.Systems
                 walk += curDir;
             }
 
-            // Logger.GetSawmill(nameof(SharedMoverController)).($"{curDir}{walk}{sprint}");
+            // Logger.Info($"{curDir}{walk}{sprint}");
             return (walk, sprint);
         }
 
@@ -424,7 +423,7 @@ namespace Content.Shared.Movement.Systems
         /// </summary>
         public void SetVelocityDirection(Entity<InputMoverComponent> entity, Direction direction, ushort subTick, bool enabled)
         {
-            // Logger.GetSawmill(nameof(SharedMoverController)).($"[{_gameTiming.CurTick}/{subTick}] {direction}: {enabled}");
+            // Logger.Info($"[{_gameTiming.CurTick}/{subTick}] {direction}: {enabled}");
 
             var bit = direction switch
             {
@@ -480,7 +479,7 @@ namespace Content.Shared.Movement.Systems
 
         public virtual void SetSprinting(Entity<InputMoverComponent> entity, ushort subTick, bool walking)
         {
-            // Logger.GetSawmill(nameof(SharedMoverController)).($"[{_gameTiming.CurTick}/{subTick}] Sprint: {enabled}");
+            // Logger.Info($"[{_gameTiming.CurTick}/{subTick}] Sprint: {enabled}");
 
             SetMoveInput(entity, subTick, walking, MoveButtons.Walk);
         }
@@ -652,4 +651,3 @@ namespace Content.Shared.Movement.Systems
     }
 
 }
-

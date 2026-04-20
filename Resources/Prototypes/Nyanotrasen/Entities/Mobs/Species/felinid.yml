@@ -55,7 +55,6 @@
     - Mew
     - Growl
     - Purr
-    - Trill
   - type: DamageOnHighSpeedImpact # Landing on all fours!
     damage:
       types:
@@ -75,10 +74,10 @@
       Male: MaleFelinid
       Female: FemaleFelinid
       Unsexed: MaleFelinid
-# - type: ItemCougher    # commented out, didnt work anyways
-#    item: Hairball
-#    action: ActionHairball
-#    coughPopup: hairball-cough
+  - type: ItemCougher
+    item: Hairball
+    action: ActionHairball
+    coughPopup: hairball-cough
   - type: Felinid
   - type: NpcFactionMember
     factions:

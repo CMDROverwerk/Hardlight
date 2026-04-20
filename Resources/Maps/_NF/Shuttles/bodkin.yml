@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/02/2025 20:32:26
-  entityCount: 455
+  entityCount: 456
 maps: []
 grids:
 - 2
@@ -36,6 +36,7 @@ entities:
       name: grid
     - type: Transform
       pos: -0.515625,-0.46875
+      parent: invalid
     - type: MapGrid
       chunks:
         -1,-1:
@@ -657,7 +658,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Bodkin
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 83
@@ -3052,6 +3052,13 @@ entities:
     components:
     - type: Transform
       pos: 3.5,-3.5
+      parent: 2
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 428
+    components:
+    - type: Transform
+      pos: -1.5,-1.5
       parent: 2
 - proto: SubstationWallBasic
   entities:

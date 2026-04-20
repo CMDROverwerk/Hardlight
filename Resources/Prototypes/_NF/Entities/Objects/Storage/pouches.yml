@@ -1038,7 +1038,7 @@
 - type: entity
   id: NFPouchNfsd
   parent: NFPouchUtility
-  name: ColSec pouch
+  name: TSFMC pouch
   components:
   - type: Sprite
     layers:

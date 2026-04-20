@@ -7,7 +7,6 @@
   placement:
     mode: SnapgridCenter
   components:
-  - type: CombatMode
   - type: Damageable
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallic
@@ -15,13 +14,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2000
+        damage: 10000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -40,9 +39,9 @@
           bounds: "-0.25,-0.25,0.25,0.25"
         density: 800
         mask:
-        - FullTileMask
+        - MachineMask
         layer:
-        - WallLayer
+        - MachineLayer
   - type: Transform
     anchored: true
   - type: Rotatable
@@ -67,14 +66,12 @@
     visibleFromOtherGrids: true
     radarColor: "#9999FF"
     scale: 1
-    shape: square
   - type: ShipGunType
     shipType: Kinetic
   - type: ShipGunClass
     shipClass: Medium
   - type: LightningTarget
     priority: 1
-  - type: ThermalSignature # at least most have a thermal signature when firing
 
 - type: entity
   id: BallisticArtilleryUnanchorable
@@ -108,13 +105,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2000
+        damage: 10000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -153,7 +150,6 @@
     visibleFromOtherGrids: true
     radarColor: "#9999FF"
     scale: 1
-    shape: square
   - type: Gun
     fireRate: 3
     soundGunshot:
@@ -204,13 +200,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2000
+        damage: 10000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -249,7 +245,6 @@
     visibleFromOtherGrids: true
     radarColor: "#9999FF"
     scale: 1
-    shape: square
   - type: Gun
     fireRate: 3
     soundGunshot:

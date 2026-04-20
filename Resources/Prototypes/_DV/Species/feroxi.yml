@@ -16,8 +16,6 @@
 - type: speciesBaseSprites
   id: MobFeroxiSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobFeroxiHead
     Hair: MobHumanoidAnyMarking
     FacialHair: MobHumanoidAnyMarking
@@ -64,10 +62,10 @@
       points: 3
       required: false
     Arms:
-      points: 2
+      points: 1
       required: false
     Legs:
-      points: 2
+      points: 1
       required: false
     Tail:
       points: 1

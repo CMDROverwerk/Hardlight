@@ -1,7 +1,0 @@
-- type: entity
-  parent: DoorElectronics
-  id: DoorElectronicsJournalism
-  suffix: Journalism, Locked
-  components:
-  - type: AccessReader
-    access: [["Journalism"]]

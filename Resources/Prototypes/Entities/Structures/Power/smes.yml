@@ -105,19 +105,6 @@
       supplyRampingMultiplier: 1
     # End Frontier: upgradable SMES
 
-    # Interface
-    - type: BatteryInterface
-      minChargeRate: 5000
-      maxChargeRate: 150000
-      minSupply: 5000
-      maxSupply: 150000
-    - type: UserInterface
-      interfaces:
-        enum.BatteryUiKey.Key:
-          type: BatteryBoundUserInterface
-    - type: ActivatableUI
-      key: enum.BatteryUiKey.Key
-
 # SMES' in use
 
 - type: entity
@@ -128,10 +115,6 @@
   - type: Battery
     maxCharge: 8000000
     startingCharge: 8000000
-  # Mono
-  - type: ShipRepairable
-    repairTime: 6
-    repairCost: 20
 
 - type: entity
   parent: SMESBasic
@@ -181,10 +164,6 @@
   - type: UpgradeBattery
     baseMaxCharge: 16000000
   # End Frontier: upgradable SMES
-  # Mono
-  - type: ShipRepairable
-    repairTime: 8
-    repairCost: 35
 
 - type: entity
   parent: SMESAdvanced

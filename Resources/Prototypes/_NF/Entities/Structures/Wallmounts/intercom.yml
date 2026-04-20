@@ -14,6 +14,7 @@
     toggleOnInteract: false
   - type: RadioSpeaker
     toggleOnInteract: false
+    outputChatType: Speak
   - type: Intercom
     startSpeakerOnMapInit: true
   - type: Speech
@@ -60,7 +61,7 @@
 - type: entity
   id: IntercomNfsd
   parent: IntercomSecurity
-  suffix: ColSec
+  suffix: TSFMC
   components:
   - type: ContainerFill
     containers:

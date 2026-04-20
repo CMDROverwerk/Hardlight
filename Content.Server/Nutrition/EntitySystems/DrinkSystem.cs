@@ -195,7 +195,7 @@ public sealed class DrinkSystem : SharedDrinkSystem
             _popup.PopupEntity(Loc.GetString("drink-component-force-feed", ("user", userName)), user, target);
 
             // logging
-            _adminLogger.Add(LogType.ForceFeed, LogImpact.Medium, $"{ToPrettyString(user):user} is forcing {ToPrettyString(target):target} to drink {ToPrettyString(item):drink} {SharedSolutionContainerSystem.ToPrettyString(drinkSolution)}"); // Hardlight | High -> Medium. Force-feeding is rarely a round-affecting action, and thus does not need to be promptly visible. It also can and does frequently spam chat.
+            _adminLogger.Add(LogType.ForceFeed, LogImpact.High, $"{ToPrettyString(user):user} is forcing {ToPrettyString(target):target} to drink {ToPrettyString(item):drink} {SharedSolutionContainerSystem.ToPrettyString(drinkSolution)}");
         }
         else
         {
@@ -347,9 +347,8 @@ public sealed class DrinkSystem : SharedDrinkSystem
             !_body.TryGetBodyOrganEntityComps<StomachComponent>((ev.User, body), out var stomachs))
             return;
 
-        // HardLight: Make sure the solution exists and has volume.
-        // If empty, do not add the drink alt-verb so other alternative actions can execute.
-        if (!_solutionContainer.TryGetSolution(entity.Owner, entity.Comp.Solution, out Entity<SolutionComponent>? _, out Solution? solution) || solution.Volume <= 0) // HardLight: Added Entity<SolutionComponent>? _, out Solution? & solution.Volume <= 0
+        // Make sure the solution exists
+        if (!_solutionContainer.TryGetSolution(entity.Owner, entity.Comp.Solution, out var solution))
             return;
 
         // no drinking from living drinks, have to kill them first.

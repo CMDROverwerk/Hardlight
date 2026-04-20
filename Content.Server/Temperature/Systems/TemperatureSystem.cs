@@ -36,7 +36,8 @@ public sealed class TemperatureSystem : EntitySystem
 
     private float _accumulatedFrametime;
 
-    public static readonly ProtoId<AlertCategoryPrototype> TemperatureAlertCategory = new("Temperature");
+    [ValidatePrototypeId<AlertCategoryPrototype>]
+    public const string TemperatureAlertCategory = "Temperature";
 
     public override void Initialize()
     {
@@ -322,15 +323,11 @@ public sealed class TemperatureSystem : EntitySystem
         var temperatureQuery = GetEntityQuery<TemperatureComponent>();
         var transformQuery = GetEntityQuery<TransformComponent>();
         var thresholdsQuery = GetEntityQuery<ContainerTemperatureDamageThresholdsComponent>();
-
-        if (!transformQuery.TryGetComponent(uid, out var xform))
-            return;
-
         // We only need to update thresholds if the thresholds changed for the entity's ancestors.
         var oldThresholds = args.OldParent != null
             ? RecalculateParentThresholds(args.OldParent.Value, transformQuery, thresholdsQuery)
             : (null, null);
-        var newThresholds = RecalculateParentThresholds(xform.ParentUid, transformQuery, thresholdsQuery);
+        var newThresholds = RecalculateParentThresholds(transformQuery.GetComponent(uid).ParentUid, transformQuery, thresholdsQuery);
 
         if (oldThresholds != newThresholds)
         {
@@ -365,10 +362,7 @@ public sealed class TemperatureSystem : EntitySystem
     {
         RecalculateAndApplyParentThresholds(root, temperatureQuery, transformQuery, tempThresholdsQuery);
 
-        if (!transformQuery.TryGetComponent(root, out var xform))
-            return;
-
-        var enumerator = xform.ChildEnumerator;
+        var enumerator = Transform(root).ChildEnumerator;
         while (enumerator.MoveNext(out var child))
         {
             RecursiveThresholdUpdate(child, temperatureQuery, transformQuery, tempThresholdsQuery);
@@ -391,10 +385,7 @@ public sealed class TemperatureSystem : EntitySystem
             return;
         }
 
-        if (!transformQuery.TryGetComponent(uid, out var xform))
-            return;
-
-        var newThresholds = RecalculateParentThresholds(xform.ParentUid, transformQuery, tempThresholdsQuery);
+        var newThresholds = RecalculateParentThresholds(transformQuery.GetComponent(uid).ParentUid, transformQuery, tempThresholdsQuery);
         temperature.ParentHeatDamageThreshold = newThresholds.Item1;
         temperature.ParentColdDamageThreshold = newThresholds.Item2;
     }

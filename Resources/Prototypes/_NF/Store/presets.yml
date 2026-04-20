@@ -64,15 +64,11 @@
     name: store-preset-name-merc-uplink
     categories:
     - UplinkMercenaryHardsuits
-    - UplinkMercenaryArmor
-    - UplinkMercenaryUtility
-    - UplinkMercenaryMedical
-    - UplinkMercenarySnipers
-    - UplinkMercenaryRifles
-    - UplinkMercenaryShotguns
-    - UplinkMercenarySMGs
-    - UplinkMercenaryHandguns
+    - UplinkMercenaryWeapons
     - UplinkMercenaryAmmo
+    - UplinkMercenaryUtility
+    - UplinkMercenaryExplosives
+    - UplinkMercenaryBundles
     currencyWhitelist:
     - MercCoin
     balance:

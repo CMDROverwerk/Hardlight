@@ -10,9 +10,3 @@
   - StorageBinCircuitboard
   - InteractorCircuitboard
   - PlumbingPumpCircuitboard
-
-- type: latheRecipePack
-  id: ServiceBoardsGoob
-  recipes:
-  - VinylPlayerCircuitboard
-  - StationRadioCircuitboard

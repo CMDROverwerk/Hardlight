@@ -79,7 +79,6 @@ namespace Content.Server.Ghost
         private EntityQuery<PhysicsComponent> _physicsQuery;
 
         private static readonly ProtoId<TagPrototype> AllowGhostShownByEventTag = "AllowGhostShownByEvent";
-        private static readonly ProtoId<DamageTypePrototype> AsphyxiationId = "Asphyxiation";
 
         public override void Initialize()
         {
@@ -274,15 +273,6 @@ namespace Content.Server.Ghost
         {
             if (Deleted(uid) || Terminating(uid))
                 return;
-
-            // HardLight: Pre-delete physics cleanup
-            // A ghost can still be present in the current physics island tick after mind detach.
-            // Make it inert before QueueDel so stale body entries cannot trigger transform-missing exceptions.
-            if (_physicsQuery.TryComp(uid, out var physics))
-            {
-                _physics.SetLinearVelocity(uid, Vector2.Zero, body: physics);
-                _physics.SetCanCollide(uid, false, dirty: false, body: physics);
-            }
 
             QueueDel(uid);
         }
@@ -677,7 +667,7 @@ namespace Content.Server.Ghost
                         dealtDamage = playerDeadThreshold - damageable.TotalDamage;
                     }
 
-                    DamageSpecifier damage = new(_prototypeManager.Index(AsphyxiationId), dealtDamage);
+                    DamageSpecifier damage = new(_prototypeManager.Index<DamageTypePrototype>("Asphyxiation"), dealtDamage);
 
                     _damageable.TryChangeDamage(playerEntity, damage, true);
                 }

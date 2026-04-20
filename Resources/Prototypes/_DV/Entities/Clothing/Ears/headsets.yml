@@ -4,14 +4,11 @@
   name: prisoner headset # Frontier: prison<prisoner
   description: A headset used by prisoners. Criminally uncomfortable. # Frontier: reworded
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      # - EncryptionKeyPrison # Frontier
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: _DV/Clothing/Ears/Headsets/prisoner.rsi
   - type: Clothing

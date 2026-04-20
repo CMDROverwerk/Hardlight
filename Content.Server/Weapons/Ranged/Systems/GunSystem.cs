@@ -64,6 +64,7 @@ using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Reflect;
+using Content.Shared.Effects; // Mono
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
 using Robust.Shared.Audio;
@@ -90,6 +91,8 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private readonly StaminaSystem _stamina = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly RequireProjectileTargetSystem _requireProjectileTarget = default!;
+    [Dependency] private readonly IPlayerManager _playerManager = default!;
 
     private const float DamagePitchVariation = 0.05f;
 
@@ -151,7 +154,6 @@ public sealed partial class GunSystem : SharedGunSystem
         // Update shot based on the recoil
         toMap = fromMap.Position + angle.ToVec() * mapDirection.Length();
         mapDirection = toMap - fromMap.Position;
-        mapAngle = mapDirection.ToAngle(); // HardLight
         var gunVelocity = Physics.GetMapLinearVelocity(fromEnt);
 
         // I must be high because this was getting tripped even when true.
@@ -224,17 +226,8 @@ public sealed partial class GunSystem : SharedGunSystem
 
                     if (hitscan.Reflective != ReflectType.None)
                     {
-                        var reflectAttempts = 0;
-                        var allowUnlimitedBounces = false;
-
-                        while (true)
+                        for (var reflectAttempt = 0; reflectAttempt < 3; reflectAttempt++)
                         {
-                            if (reflectAttempts >= 20)
-                                break;
-
-                            if (reflectAttempts >= 3 && !allowUnlimitedBounces)
-                                break;
-
                             var ray = new CollisionRay(from.Position, dir, hitscan.CollisionMask);
                             var rayCastResults =
                                 Physics.IntersectRay(from.MapId, ray, hitscan.MaxLength, lastUser, false).ToList();
@@ -261,24 +254,20 @@ public sealed partial class GunSystem : SharedGunSystem
                             }
 
                             var hit = result.HitEntity;
+                            lastHit = hit;
 
-                            FireEffects(fromEffect, result.Distance, dir.Normalized().ToAngle(), hitscan, hit, user);
+                            FireEffects(fromEffect, result.Distance, dir.Normalized().ToAngle(), hitscan, hit);
 
                             var ev = new HitScanReflectAttemptEvent(user, gunUid, hitscan.Reflective, dir, false);
                             RaiseLocalEvent(hit, ref ev);
 
                             if (!ev.Reflected)
-                            {
-                                lastHit = hit;
                                 break;
-                            }
 
-                            allowUnlimitedBounces = TryComp<BeamPrismComponent>(hit, out _);
                             fromEffect = Transform(hit).Coordinates;
                             from = TransformSystem.ToMapCoordinates(fromEffect);
                             dir = ev.Direction;
                             lastUser = hit;
-                            reflectAttempts++;
                         }
                     }
 
@@ -322,7 +311,7 @@ public sealed partial class GunSystem : SharedGunSystem
                     }
                     else
                     {
-                        FireEffects(fromEffect, hitscan.MaxLength, dir.ToAngle(), hitscan, null, user);
+                        FireEffects(fromEffect, hitscan.MaxLength, dir.ToAngle(), hitscan);
                     }
 
                     // Notify listeners about hitscan raycast result (e.g., to spawn effects/entities on hit)
@@ -378,7 +367,7 @@ public sealed partial class GunSystem : SharedGunSystem
         if (gun.Target is { } target && !TerminatingOrDeleted(target))
         {
             var targeted = EnsureComp<TargetedProjectileComponent>(uid);
-            targeted.Target = GetNetEntity(target);
+            targeted.Target = target;
             Dirty(uid, targeted);
         }
 
@@ -440,7 +429,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
     protected override void CreateEffect(EntityUid gunUid, MuzzleFlashEvent message, EntityUid? user = null)
     {
-        var filter = Robust.Shared.Player.Filter.Pvs(gunUid, 0.6f, EntityManager); // Mono - default -> 0.6f
+        var filter = Robust.Shared.Player.Filter.Pvs(gunUid, entityManager: EntityManager);
 
         if (TryComp<ActorComponent>(user, out var actor))
             filter.RemovePlayer(actor.PlayerSession);
@@ -485,14 +474,8 @@ public sealed partial class GunSystem : SharedGunSystem
     // TODO: Pseudo RNG so the client can predict these.
     #region Hitscan effects
 
-    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle angle, HitscanPrototype hitscan, EntityUid? hitEntity = null, EntityUid? user = null)
+    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle angle, HitscanPrototype hitscan, EntityUid? hitEntity = null)
     {
-        // Raise custom event for radar tracking
-        // Use the actual user as shooter instead of trying to derive from coordinates
-        var shooter = user ?? GetShooterFromCoordinates(fromCoordinates);
-        var radarEv = new _Mono.Radar.HitscanRadarSystem.HitscanFireEffectEvent(fromCoordinates, distance, angle, hitscan, hitEntity, shooter);
-        RaiseLocalEvent(radarEv);
-
         // Lord
         // Forgive me for the shitcode I am about to do
         // Effects tempt me not
@@ -549,30 +532,6 @@ public sealed partial class GunSystem : SharedGunSystem
                 Sprites = sprites,
             }, Filter.Pvs(fromCoordinates, entityMan: EntityManager));
         }
-    }
-
-    // Helper method to find the shooter from coordinates, typically a gun or the coordinate's entity
-    private EntityUid? GetShooterFromCoordinates(EntityCoordinates coordinates)
-    {
-        var entity = coordinates.EntityId;
-
-        // Check if the entity is a gun
-        if (HasComp<GunComponent>(entity))
-            return entity;
-
-        // Try to find a parent that might be the shooter
-        if (TryComp<TransformComponent>(entity, out var transform) && transform.ParentUid != EntityUid.Invalid)
-        {
-            if (HasComp<GunComponent>(transform.ParentUid))
-                return transform.ParentUid;
-
-            // If parent has hands, it might be the shooter
-            if (HasComp<HandsComponent>(transform.ParentUid))
-                return transform.ParentUid;
-        }
-
-        // Default to the entity itself
-        return entity;
     }
 
     #endregion

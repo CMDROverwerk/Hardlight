@@ -162,8 +162,7 @@ public sealed class FollowerSystem : EntitySystem
 
     private void OnFollowedPolymorphed(Entity<FollowedComponent> entity, ref PolymorphedEvent args)
     {
-        var followers = entity.Comp.Following.ToArray();
-        foreach (var follower in followers)
+        foreach (var follower in entity.Comp.Following)
         {
             // Stop following the target's old entity and start following the new one
             StartFollowingEntity(follower, args.NewEntity);
@@ -177,13 +176,11 @@ public sealed class FollowerSystem : EntitySystem
     /// <param name="entity">The entity to be followed</param>
     public void StartFollowingEntity(EntityUid follower, EntityUid entity)
     {
-        if (!follower.IsValid() || !entity.IsValid() || follower == entity || Deleted(follower) || TerminatingOrDeleted(entity))
-            return;
-
-        if (!TryComp(entity, out TransformComponent? targetXform))
+        if (follower == entity || TerminatingOrDeleted(entity))
             return;
 
         // No recursion for you
+        var targetXform = Transform(entity);
         while (targetXform.ParentUid.IsValid())
         {
             if (targetXform.ParentUid == follower)
@@ -295,8 +292,7 @@ public sealed class FollowerSystem : EntitySystem
         if (!Resolve(uid, ref followed))
             return;
 
-        var followers = followed.Following.ToArray();
-        foreach (var player in followers)
+        foreach (var player in followed.Following)
         {
             StopFollowingEntity(player, uid, followed);
         }

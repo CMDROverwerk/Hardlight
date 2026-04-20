@@ -141,23 +141,6 @@ public sealed class AdminSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    /// HardLight: Rebuilds cached entries for connected players and sends a single full-list update to all active admins.
-    /// Useful for batch state changes where many players are updated at once.
-    /// </summary>
-    public void RefreshAndBroadcastPlayerList()
-    {
-        foreach (var session in _playerManager.Sessions)
-        {
-            _playerList[session.UserId] = GetPlayerInfo(session.Data, session);
-        }
-
-        foreach (var admin in _adminManager.ActiveAdmins)
-        {
-            SendFullPlayerList(admin);
-        }
-    }
-
     public PlayerInfo? GetCachedPlayerInfo(NetUserId? netUserId)
     {
         if (netUserId == null)
@@ -174,7 +157,7 @@ public sealed class AdminSystem : EntitySystem
 
     private void OnRoleEvent(RoleEvent ev)
     {
-        if (!_playerManager.TryGetSessionById(ev.Mind.UserId, out var session))
+        if (!ev.RoleTypeUpdate || !_playerManager.TryGetSessionById(ev.Mind.UserId, out var session))
             return;
 
         UpdatePlayerList(session);

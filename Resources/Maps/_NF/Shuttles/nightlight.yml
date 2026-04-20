@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:16:09
-  entityCount: 637
+  entityCount: 638
 maps: []
 grids:
 - 1
@@ -40,6 +40,7 @@ entities:
       name: grid
     - type: Transform
       pos: -0.4375,-0.5
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -706,7 +707,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Nightlight
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -4531,6 +4531,13 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 4.5,2.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 521
+    components:
+    - type: Transform
+      pos: 0.5,-0.5
       parent: 1
 - proto: StoolBar
   entities:

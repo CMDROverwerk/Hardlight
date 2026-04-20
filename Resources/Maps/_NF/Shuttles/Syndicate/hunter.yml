@@ -16,6 +16,7 @@ entities:
       name: Hunter
     - type: Transform
       pos: -1.6250114,-0.453125
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -228,7 +229,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Hunter
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -1190,18 +1190,18 @@ entities:
       parent: 1
 - proto: EmergencyLight
   entities:
-  - uid: 160
+  - uid: 164
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -0.5,-0.5
       parent: 1
-  - uid: 161
+  - uid: 165
     components:
     - type: Transform
       pos: -1.5,-3.5
       parent: 1
-  - uid: 162
+  - uid: 166
     components:
     - type: Transform
       pos: 2.5,-3.5
@@ -1325,8 +1325,7 @@ entities:
   - uid: 177
     components:
     - type: Transform
-      rot: 3.141592653589793 rad
-      pos: -0.5,-2.5
+      pos: 2.5,-7.5
       parent: 1
     - type: AtmosPipeColor
       color: '#0055CCFF'
@@ -1402,7 +1401,7 @@ entities:
     components:
     - type: Transform
       rot: 3.141592653589793 rad
-      pos: 1.5,-3.5
+      pos: -0.5,-6.5
       parent: 1
     - type: AtmosPipeColor
       color: '#990000FF'
@@ -1938,6 +1937,13 @@ entities:
     - type: Transform
       pos: 3.5,-9.5
       parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 257
+    components:
+    - type: Transform
+      pos: 0.5,-6.5
+      parent: 1
 - proto: SubstationWallBasic
   entities:
   - uid: 258
@@ -2286,13 +2292,13 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 4.5,-12.5
       parent: 1
-  - uid: 313
+  - uid: 319
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 4.5,-11.5
       parent: 1
-  - uid: 314
+  - uid: 320
     components:
     - type: Transform
       rot: 1.5707963267948966 rad

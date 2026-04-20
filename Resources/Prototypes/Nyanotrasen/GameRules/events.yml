@@ -1,18 +1,3 @@
-- type: entityTable
-  id: GlimmerEventsTable
-  table: !type:AllSelector
-    children:
-    - id: NoosphericStorm
-    - id: MundaneDischarge
-    - id: NoosphericZap
-    - id: NoosphericFry
-    - id: PsionicCatGotYourTongue
-    - id: MassMindSwap
-    - id: GlimmerWispSpawn
-    - id: FreeProber
-    - id: GlimmerRandomSentience
-
-
 ## Regular station events
 - type: entity
   id: NoosphericStorm
@@ -69,7 +54,6 @@
   # abstract: true
   components:
     - type: GlimmerEvent
-      maximumGlimmer: 100
     - type: NoosphericZapRule
 
 - type: entity

@@ -24,9 +24,6 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Utility;
 using Content.Shared.Power;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Configuration;
-using Robust.Shared.Player;
-using Robust.Shared;
 
 namespace Content.Server.Psionics.Glimmer
 {
@@ -47,8 +44,6 @@ namespace Content.Server.Psionics.Glimmer
         [Dependency] private readonly RevenantSystem _revenantSystem = default!;
         [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
         [Dependency] private readonly SharedPointLightSystem _pointLightSystem = default!;
-        [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-        [Dependency] private readonly IConfigurationManager _cfg = default!;
 
         public float Accumulator = 0;
         public const float UpdateFrequency = 15f;
@@ -235,15 +230,15 @@ namespace Content.Server.Psionics.Glimmer
         public void BeamRandomNearProber(EntityUid prober, int targets, float range = 10f)
         {
             List<EntityUid> targetList = new();
-            foreach (var (targetUid, targetComp) in _entityLookupSystem.GetEntitiesInRange<StatusEffectsComponent>(Transform(prober).Coordinates, range))
+            foreach (var target in _entityLookupSystem.GetEntitiesInRange<StatusEffectsComponent>(Transform(prober).Coordinates, range))
             {
-                if (targetComp.AllowedEffects.Contains("Electrocution"))
-                    targetList.Add(targetUid);
+                if (target.Comp.AllowedEffects.Contains("Electrocution"))
+                    targetList.Add(target.Owner);
             }
 
-            foreach (var (reactiveUid, reactiveComp) in _entityLookupSystem.GetEntitiesInRange<SharedGlimmerReactiveComponent>(Transform(prober).Coordinates, range))
+            foreach(var reactive in _entityLookupSystem.GetEntitiesInRange<SharedGlimmerReactiveComponent>(Transform(prober).Coordinates, range))
             {
-                targetList.Add(reactiveUid);
+                targetList.Add(reactive.Owner);
             }
 
             _random.Shuffle(targetList);
@@ -307,7 +302,7 @@ namespace Content.Server.Psionics.Glimmer
 
             if (gridUid != null && TryComp<MapGridComponent>(gridUid, out var grid))
             {
-                var tileIndices = _mapSystem.TileIndicesFor(gridUid.Value, grid, coordinates);
+                var tileIndices = grid.TileIndicesFor(coordinates);
 
                 if (_anchorableSystem.TileFree(grid, tileIndices, physics.CollisionLayer, physics.CollisionMask) &&
                     _transformSystem.AnchorEntity(uid, xform))
@@ -342,18 +337,15 @@ namespace Content.Server.Psionics.Glimmer
             {
                 var currentGlimmerTier = _glimmerSystem.GetGlimmerTier();
 
-                var reactives = EntityQueryEnumerator<SharedGlimmerReactiveComponent>();
+                var reactives = EntityQuery<SharedGlimmerReactiveComponent>();
                 if (currentGlimmerTier != LastGlimmerTier) {
                     var glimmerTierDelta = (int) currentGlimmerTier - (int) LastGlimmerTier;
                     var ev = new GlimmerTierChangedEvent(LastGlimmerTier, currentGlimmerTier, glimmerTierDelta);
 
-                    while (reactives.MoveNext(out var reactiveUid, out var reactiveComp))
+                    foreach (var reactive in reactives)
                     {
-                        if (!HasPlayerInRange(reactiveUid))
-                            continue;
-
-                        UpdateEntityState(reactiveUid, reactiveComp, currentGlimmerTier, glimmerTierDelta);
-                        RaiseLocalEvent(reactiveUid, ev);
+                        UpdateEntityState(reactive.Owner, reactive, currentGlimmerTier, glimmerTierDelta);
+                        RaiseLocalEvent(reactive.Owner, ev);
                     }
 
                     LastGlimmerTier = currentGlimmerTier;
@@ -363,15 +355,11 @@ namespace Content.Server.Psionics.Glimmer
                     _ghostSystem.MakeVisible(true);
                     _revenantSystem.MakeVisible(true);
                     GhostsVisible = true;
-                    while (reactives.MoveNext(out var reactiveUid, out var reactiveComp))
+                    foreach (var reactive in reactives)
                     {
-                        if (!HasPlayerInRange(reactiveUid))
-                            continue;
-
-                        BeamRandomNearProber(reactiveUid, 1, 12);
+                        BeamRandomNearProber(reactive.Owner, 1, 12);
                     }
-                }
-                else if (GhostsVisible == true)
+                } else if (GhostsVisible == true)
                 {
                     _ghostSystem.MakeVisible(false);
                     _revenantSystem.MakeVisible(false);
@@ -379,19 +367,6 @@ namespace Content.Server.Psionics.Glimmer
                 }
                 Accumulator = 0;
             }
-        }
-
-        private bool HasPlayerInRange(EntityUid uid)
-        {
-            var range = _cfg.GetCVar(CVars.NetMaxUpdateRange);
-            var coords = Transform(uid).Coordinates;
-
-            foreach (var _ in _entityLookupSystem.GetEntitiesInRange<ActorComponent>(coords, range))
-            {
-                return true;
-            }
-
-            return false;
         }
     }
 

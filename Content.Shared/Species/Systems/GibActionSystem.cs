@@ -45,17 +45,7 @@ public sealed partial class GibActionSystem : EntitySystem
         }
 
         // If they aren't given the action, remove it.
-        if (comp.ActionEntity == null)
-            return;
-
-        if (_actionsSystem.TryGetActionData(comp.ActionEntity, out var action, logError: false) && action.AttachedEntity == uid)
-        {
-            _actionsSystem.RemoveAction(uid, comp.ActionEntity);
-            return;
-        }
-
-        comp.ActionEntity = null;
-        Dirty(uid, comp);
+        _actionsSystem.RemoveAction(uid, comp.ActionEntity);
     }
     
     private void OnGibAction(EntityUid uid, GibActionComponent comp, GibActionEvent args)

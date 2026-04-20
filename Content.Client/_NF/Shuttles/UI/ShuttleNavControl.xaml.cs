@@ -13,7 +13,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Shuttles.UI
 {
-    public partial class ShuttleNavControl
+    public sealed partial class ShuttleNavControl
     {
         /// <summary>
         /// Whether the shuttle is currently in FTL. This is used to disable the Park button

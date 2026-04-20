@@ -50,10 +50,8 @@ public sealed class DoAfterOverlay : Overlay
         var sprite = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/progress_bar.rsi"), "icon");
         _barTexture = _entManager.EntitySysManager.GetEntitySystem<SpriteSystem>().Frame0(sprite);
 
-        _unshadedShader = protoManager.Index(UnshadedShaderId).Instance();
+        _unshadedShader = protoManager.Index<ShaderPrototype>("unshaded").Instance();
     }
-
-    private static readonly ProtoId<ShaderPrototype> UnshadedShaderId = "unshaded";
 
     protected override void Draw(in OverlayDrawArgs args)
     {

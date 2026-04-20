@@ -22,6 +22,7 @@ entities:
       name: grid
     - type: Transform
       pos: -1.3749695,4.533844
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -724,7 +725,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Sprinter
-    - type: InitRepairSnapshot
 - proto: AirCanister
   entities:
   - uid: 446

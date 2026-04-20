@@ -284,8 +284,6 @@
       - id: ModularReceiver
       - id: WeaponFlareGun
       - id: BarberScissors
-      - id: PlushieMaints
-      - id: PlushieShadekin
       - !type:GroupSelector
         children:
         - id: DrinkSpaceGlue

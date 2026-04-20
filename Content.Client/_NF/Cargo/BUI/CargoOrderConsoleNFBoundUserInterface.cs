@@ -131,8 +131,8 @@ public sealed class CargoOrderConsoleNFBoundUserInterface : BoundUserInterface
 
         if (!disposing) return;
 
-        _menu?.Close();
-        _orderMenu?.Close();
+        _menu?.Dispose();
+        _orderMenu?.Dispose();
     }
 
     private bool AddOrder()

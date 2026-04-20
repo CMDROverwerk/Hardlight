@@ -41,7 +41,7 @@
     ports:
     - Toggle
   - type: Gun
-    fireRate: 8
+    fireRate: 12
     projectileSpeed: 160
     minAngle: 0
     maxAngle: 5
@@ -66,7 +66,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1500
+        damage: 7500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -118,7 +118,7 @@
     ports:
     - Toggle
   - type: Gun
-    fireRate: 9
+    fireRate: 80
     projectileSpeed: 180
     minAngle: 0
     maxAngle: 8
@@ -143,7 +143,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 2000
+        damage: 10000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -214,7 +214,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1800
+        damage: 9000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -288,7 +288,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 2500
+        damage: 12500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -378,7 +378,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -464,7 +464,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 8000
+        damage: 40000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -521,7 +521,7 @@
     projectileSpeed: 290
     minAngle: 0
     maxAngle: 3
-    fireRate: 5
+    fireRate: 11
     burstCooldown: 8
     burstFireRate: 11
     shotsPerBurst: 10
@@ -550,7 +550,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -626,7 +626,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 5000
+        damage: 25000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -708,7 +708,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 5000
+        damage: 25000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -790,7 +790,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -842,7 +842,7 @@
     ports:
     - Toggle
   - type: Gun
-    fireRate: 0.5
+    fireRate: 5
     projectileSpeed: 200
     minAngle: 0
     maxAngle: 5
@@ -867,7 +867,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1500
+        damage: 7500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -936,7 +936,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 2500
+        damage: 12500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -1023,7 +1023,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]

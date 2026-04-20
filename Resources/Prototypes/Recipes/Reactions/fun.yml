@@ -85,7 +85,7 @@
 - type: reaction
   id: Licoxide
   reactants:
-    Lithium:
+    Lead:
       amount: 1
     Zinc:
       amount: 1

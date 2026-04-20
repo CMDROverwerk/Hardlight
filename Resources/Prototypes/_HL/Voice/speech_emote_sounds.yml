@@ -80,8 +80,6 @@
       collection: FelionoidGrowls
     Trill:
       collection: FelionoidTrills
-    Wurble:
-      collection: ResomiWurble
     Scree:
       collection: ResomiScrees
     Call:
@@ -98,7 +96,7 @@
     Scream:
       path: /Audio/_Starlight/Effects/avali_scream.ogg
     Laugh:
-      path: /Audio/_Starlight/Voice/Avali/avali_laugh.ogg
+      collection: ResomiLaugh
     Bark: # HardLight - JuiceThatMakesYouBark
       collection: VulpkaninBarks
     Hiss:
@@ -149,7 +147,7 @@
     DefaultDeathgasp:
       collection: MaleDeathGasp
     Crying:
-      path: /Audio/_Starlight/Voice/Avali/avali_cry.ogg
+      collection: MaleCry
 
 - type: emoteSounds
   parent: UnisexAvali
@@ -178,7 +176,7 @@
     DefaultDeathgasp:
       collection: FemaleDeathGasp
     Crying:
-      path: /Audio/_Starlight/Voice/Avali/avali_cry.ogg
+      collection: FemaleCry
 
 - type: emoteSounds
   id: UnisexShadekin
@@ -201,8 +199,8 @@
       collection: Hew
     Bark: # HardLight - JuiceThatMakesYouBark
       collection: VulpkaninBarks
-    Marr:
-      path: /Audio/_Starlight/Voice/Shadekin/marr.ogg
+    Mar:
+      path: /Audio/_Starlight/Voice/Shadekin/mar.ogg
     Wurble:
       path: /Audio/_Starlight/Voice/Shadekin/wurble.ogg
     Hiss:

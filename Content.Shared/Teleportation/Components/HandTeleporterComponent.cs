@@ -14,10 +14,10 @@ namespace Content.Shared.Teleportation.Components;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class HandTeleporterComponent : Component
 {
-    [ViewVariables]
+    [ViewVariables, DataField("firstPortal")]
     public EntityUid? FirstPortal = null;
 
-    [ViewVariables]
+    [ViewVariables, DataField("secondPortal")]
     public EntityUid? SecondPortal = null;
 
     /// <summary>

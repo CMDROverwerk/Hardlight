@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Runtime.InteropServices.Marshalling;
 using Robust.Shared.Configuration;
 
 namespace Content.Shared.HL.CCVar;
@@ -14,7 +12,7 @@ public sealed class HLCCVars
     /// Enable round persistence system to maintain ship functionality across round restarts
     /// </summary>
     public static readonly CVarDef<bool> RoundPersistenceEnabled =
-        CVarDef.Create("hardlight.round_persistence.enabled", false, CVar.SERVERONLY);
+        CVarDef.Create("hardlight.round_persistence.enabled", true, CVar.SERVERONLY);
 
     /// <summary>
     /// Enable expedition data persistence
@@ -50,7 +48,7 @@ public sealed class HLCCVars
     /// Maximum number of rounds to keep persistence data for
     /// </summary>
     public static readonly CVarDef<int> RoundPersistenceMaxRounds =
-        CVarDef.Create("hardlight.round_persistence.max_rounds", 500, CVar.SERVERONLY);
+        CVarDef.Create("hardlight.round_persistence.max_rounds", 10, CVar.SERVERONLY);
 
     /// <summary>
     /// Enable verbose logging for the persistence system
@@ -79,13 +77,13 @@ public sealed class HLCCVars
 
     // Ship load performance controls
     public static readonly CVarDef<bool> ShipLoadAsync =
-        CVarDef.Create("hardlight.shipload.async", true, CVar.SERVERONLY, desc: "Load ships asynchronously over multiple ticks.");
+        CVarDef.Create("hardlight.shipload.async", false, CVar.SERVERONLY, desc: "Load ships asynchronously over multiple ticks.");
 
     public static readonly CVarDef<int> ShipLoadBatchNonContained =
-        CVarDef.Create("hardlight.shipload.batch_noncontained", 128, CVar.SERVERONLY, desc: "Max non-contained entities to spawn per tick during ship load.");
+        CVarDef.Create("hardlight.shipload.batch_noncontained", 64, CVar.SERVERONLY, desc: "Max non-contained entities to spawn per tick during ship load.");
 
     public static readonly CVarDef<int> ShipLoadBatchContained =
-        CVarDef.Create("hardlight.shipload.batch_contained", 128, CVar.SERVERONLY, desc: "Max contained entities to spawn/insert per tick during ship load.");
+        CVarDef.Create("hardlight.shipload.batch_contained", 96, CVar.SERVERONLY, desc: "Max contained entities to spawn/insert per tick during ship load.");
 
     public static readonly CVarDef<int> ShipLoadTimeBudgetMs =
         CVarDef.Create("hardlight.shipload.time_budget_ms", 8, CVar.SERVERONLY, desc: "Soft time budget per tick for ship load processing (ms).");
@@ -95,16 +93,4 @@ public sealed class HLCCVars
 
     public static readonly CVarDef<bool> ShipLoadLogProgress =
         CVarDef.Create("hardlight.shipload.log_progress", false, CVar.SERVERONLY, desc: "Log ship load progress each tick.");
-
-    /// <summary>
-    ///     Goobstation: Whether or not to allow mech weaponry to be used out of mechs.
-    /// </summary>
-    public static readonly CVarDef<bool> MechGunOutsideMech =
-        CVarDef.Create("mech.gun_outside_mech", false, CVar.SERVERONLY, desc: "If true, allows mech weapons to be used outside of mechs.");
-	
-    /// <summary>
-    /// Starlight: Sends afk players to cryo.
-    /// </summary>
-    public static readonly CVarDef<bool> CryoTeleportation =
-        CVarDef.Create("game.cryo_teleportation", true, CVar.SERVERONLY);
 }

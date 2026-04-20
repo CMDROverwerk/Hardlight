@@ -365,8 +365,3 @@
 
 - type: Tag
   id: MagazineDMR
-# AI
-
-# makes shuttle AI not target this grid
-- type: Tag
-  id: ShuttleAIIgnore

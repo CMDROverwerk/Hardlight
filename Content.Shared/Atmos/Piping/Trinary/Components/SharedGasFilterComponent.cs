@@ -1,13 +1,4 @@
-// SPDX-FileCopyrightText: 2021 ike709
-// SPDX-FileCopyrightText: 2022 Vordenburg
-// SPDX-FileCopyrightText: 2022 mirrorcult
-// SPDX-FileCopyrightText: 2022 wrexbe
-// SPDX-FileCopyrightText: 2025 Steve
-// SPDX-FileCopyrightText: 2025 bitcrushing
-//
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
-using Robust.Shared.Serialization;
+﻿using Robust.Shared.Serialization;
 
 namespace Content.Shared.Atmos.Piping.Trinary.Components
 {
@@ -23,29 +14,14 @@ namespace Content.Shared.Atmos.Piping.Trinary.Components
         public string FilterLabel { get; }
         public float TransferRate { get; }
         public bool Enabled { get; }
-        public HashSet<Gas>? FilterGases { get; } // Funky Station
+        public Gas? FilteredGas { get; }
 
-        public bool HighFlow { get; }
-        public float MaxTransferRate { get; }
-
-        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, HashSet<Gas>? filterGases)
+        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, Gas? filteredGas)
         {
             FilterLabel = filterLabel;
             TransferRate = transferRate;
             Enabled = enabled;
-            FilterGases = filterGases; // Funky Station
-            HighFlow = false;
-            MaxTransferRate = transferRate;
-        }
-
-        public GasFilterBoundUserInterfaceState(string filterLabel, float transferRate, bool enabled, HashSet<Gas>? filterGases, bool highFlow, float maxTransferRate)
-        {
-            FilterLabel = filterLabel;
-            TransferRate = transferRate;
-            Enabled = enabled;
-            FilterGases = filterGases; // Funky Station
-            HighFlow = highFlow;
-            MaxTransferRate = maxTransferRate;
+            FilteredGas = filteredGas;
         }
     }
 
@@ -70,16 +46,15 @@ namespace Content.Shared.Atmos.Piping.Trinary.Components
             Rate = rate;
         }
     }
-    // Funky Station Start - Changed to hashset, function and variable names changed
-    [Serializable, NetSerializable]
-    public sealed class GasFilterChangeGasesMessage : BoundUserInterfaceMessage
-    {
-        public HashSet<Gas> Gases { get; }
 
-        public GasFilterChangeGasesMessage(HashSet<Gas> gases)
+    [Serializable, NetSerializable]
+    public sealed class GasFilterSelectGasMessage : BoundUserInterfaceMessage
+    {
+        public int? ID { get; }
+
+        public GasFilterSelectGasMessage(int? id)
         {
-            Gases = gases;
+            ID = id;
         }
     }
-    // Funky Station End - Changed to hashset, function and variable names changed
 }

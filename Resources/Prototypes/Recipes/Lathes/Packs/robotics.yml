@@ -21,9 +21,7 @@
   - BorgModuleInvestigation
   - BorgModuleSurgery # Shitmed Change
   # Hardlight change start
-  - BorgModuleGrapplingGun
   - BorgModuleCleaning
-  - BorgModuleLightReplacer
   - BorgModuleTreatment
   - BorgModuleBureaucracy
   - BorgModuleJetpack
@@ -31,8 +29,6 @@
   - BorgModuleDefibrillator
   - BorgModuleDiagnosis
   - BorgModuleNFService
-  - BorgModuleClowning
-  - BorgModuleMusique
   - BorgModuleRCDShipyard
   - BorgModuleMining
 
@@ -40,10 +36,14 @@
   id: BorgModulesDynamic
   recipes:
   - BorgModuleAdvancedSurgery
-  # Hardlight change start
+  #Hardlight change start
+  - BorgModuleClowning
+  - BorgModuleMusique
   - BorgModuleTreatment
   - BorgModuleadvancedmeasures
   - BorgModuleAdvancedTreatment
+  - BorgModuleGrapplingGun
+  - BorgModuleLightReplacer
   - BorgModuleAdvancedParamedic
 
 - type: latheRecipePack
@@ -56,12 +56,6 @@
   - BasicCyberneticEyes
   - SecurityCyberneticEyes
   - MedicalCyberneticEyes
-
-- type: latheRecipePack # HardLight: Just the cybernetic eyes from Starlight for now.
-  id: SLCybernetics
-  recipes:
-  - EyeImplantNightVision
-  - EyeImplantThermalVision
 
 - type: latheRecipePack
   id: CombatCybernetics
@@ -85,6 +79,8 @@
   - RightLegBorg
   - LightHeadBorg
   - TorsoBorg
+  - LeftArmBorgEngineer
+  - RightArmBorgEngineer
   - LeftLegBorgEngineer
   - RightLegBorgEngineer
   - HeadBorgEngineer
@@ -93,27 +89,25 @@
   - RightLegBorgJanitor
   - HeadBorgJanitor
   - TorsoBorgJanitor
+  - LeftArmBorgMedical
+  - RightArmBorgMedical
   - LeftLegBorgMedical
   - RightLegBorgMedical
   - HeadBorgMedical
   - TorsoBorgMedical
+  - LeftArmBorgMining
+  - RightArmBorgMining
   - LeftLegBorgMining
   - RightLegBorgMining
   - HeadBorgMining
   - TorsoBorgMining
+  - LeftArmBorgService
+  - RightArmBorgService
   - LeftLegBorgService
   - RightLegBorgService
   - HeadBorgService
   - TorsoBorgService
 
-- type: latheRecipePack # HardLight: Added a recipe pack for security quadborg limbs
-  id: SecBorgLimbsStatic
-  recipes:
-  - LeftLegBorgSecurity
-  - RightLegBorgSecurity
-  - HeadBorgSecurity
-  - TorsoBorgSecurity
-  - Quadborgendoskeleton
 
 ## Dynamic
 
@@ -138,7 +132,6 @@
   - BorgModuleAdvancedMining # Frontier
   - BorgModuleChef # Frontier
   - BorgModuleRCD # Frontier
-  - BorgModuleStorage # HardLight
 
 - type: latheRecipePack
   id: MechParts

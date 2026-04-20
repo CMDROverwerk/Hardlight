@@ -3,7 +3,7 @@
   id: Holopad
   name: holopad
   description: "A floor-mounted device for projecting holographic images."
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Transform
     anchored: true
@@ -102,17 +102,13 @@
         node: machineFrame
       - !type:DoActsBehavior
         acts: ["Destruction"]
-  # Mono
-  - type: ShipRepairable
-    repairTime: 3
-    repairCost: 6
 
 - type: entity
   name: long-range holopad
   description: "A floor-mounted device for projecting holographic images to similar devices that are far away."
   parent: Holopad
   id: HolopadLongRange
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Telephone
     transmissionRange: Map
@@ -126,7 +122,7 @@
   description: "An floor-mounted device for projecting holographic images to similar devices at extreme distances."
   parent: Holopad
   id: HolopadUnlimitedRange
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Telephone
     transmissionRange: Unlimited
@@ -141,7 +137,7 @@
   parent: Holopad
   id: HolopadBluespace
   suffix: Unrestricted range
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Telephone
     unlistedNumber: true
@@ -186,7 +182,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralTools
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Tools
   components:
   - type: Label
@@ -195,7 +191,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralCryosleep
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cryosleep
   components:
   - type: Label
@@ -204,7 +200,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralTheater
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Theater
   components:
   - type: Label
@@ -213,7 +209,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralDisposals
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Disposals
   components:
   - type: Label
@@ -222,7 +218,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralEVAStorage
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: EVA Storage
   components:
   - type: Label
@@ -231,7 +227,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralLounge
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Lounge
   components:
   - type: Label
@@ -240,7 +236,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralArcade
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Arcade
   components:
   - type: Label
@@ -249,7 +245,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralEvac
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Evac
   components:
   - type: Label
@@ -258,7 +254,7 @@
 - type: entity
   parent: Holopad
   id: HolopadGeneralArrivals
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Arrivals
   components:
   - type: Label
@@ -268,7 +264,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandBridge
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Bridge
   components:
   - type: Label
@@ -277,7 +273,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandVault
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Vault
   components:
   - type: Label
@@ -286,7 +282,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandBridgeHallway
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Bridge Hallway
   components:
   - type: Label
@@ -295,7 +291,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandMeetingRoom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Command Meeting
   components:
   - type: Label
@@ -304,7 +300,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandLounge
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Command Lounge
   components:
   - type: Label
@@ -313,7 +309,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandCaptain
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Captain
   components:
   - type: Label
@@ -322,7 +318,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandHop
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: HoP
   components:
   - type: Label
@@ -331,7 +327,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandCmo
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: CMO
   components:
   - type: Label
@@ -340,7 +336,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandQm
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: QM
   components:
   - type: Label
@@ -349,7 +345,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandCe
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: CE
   components:
   - type: Label
@@ -358,7 +354,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandRd
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: RD
   components:
   - type: Label
@@ -367,7 +363,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCommandHos
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: HoS
   components:
   - type: Label
@@ -377,7 +373,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceAnomaly
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Anomaly
   components:
   - type: Label
@@ -386,7 +382,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceArtifact
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Artifact
   components:
   - type: Label
@@ -395,7 +391,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceArtifactNorth
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Artifact North
   components:
   - type: Label
@@ -404,7 +400,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceArtifactSouth
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Artifact South
   components:
   - type: Label
@@ -413,7 +409,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceRobotics
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Robotics
   components:
   - type: Label
@@ -422,7 +418,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceRnd
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: R&D
   components:
   - type: Label
@@ -431,7 +427,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceFront
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sci Front
   components:
   - type: Label
@@ -440,7 +436,7 @@
 - type: entity
   parent: Holopad
   id: HolopadScienceBreakroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sci Breakroom
   components:
   - type: Label
@@ -450,7 +446,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalMedbay
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Medbay
   components:
   - type: Label
@@ -459,7 +455,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalChemistry
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Chemistry
   components:
   - type: Label
@@ -468,7 +464,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalCryopods
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cryopods
   components:
   - type: Label
@@ -477,7 +473,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalMorgue
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Morgue
   components:
   - type: Label
@@ -486,7 +482,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalSurgery
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Surgery
   components:
   - type: Label
@@ -495,7 +491,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalParamed
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Paramedic
   components:
   - type: Label
@@ -504,7 +500,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalVirology
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Virology
   components:
   - type: Label
@@ -513,7 +509,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalFront
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Med Front
   components:
   - type: Label
@@ -522,7 +518,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalBreakroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Med Breakroom
   components:
   - type: Label
@@ -531,7 +527,7 @@
 - type: entity
   parent: Holopad
   id: HolopadMedicalClinic
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Med Clinic
   components:
   - type: Label
@@ -541,7 +537,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCargoFront
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cargo Front
   components:
   - type: Label
@@ -550,7 +546,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCargoBay
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cargo Bay
   components:
   - type: Label
@@ -559,7 +555,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCargoSalvageBay
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Salvage Bay
   components:
   - type: Label
@@ -568,7 +564,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCargoBreakroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cargo Breakroom
   components:
   - type: Label
@@ -577,7 +573,7 @@
 - type: entity
   parent: Holopad
   id: HolopadCargoMailroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cargo Mailroom
   components:
   - type: Label
@@ -587,7 +583,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringAtmosFront
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Atmos Front
   components:
   - type: Label
@@ -596,7 +592,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringAtmosMain
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Atmos Main
   components:
   - type: Label
@@ -605,7 +601,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringAtmosTeg
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: TEG
   components:
   - type: Label
@@ -614,7 +610,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringStorage
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Engi Storage
   components:
   - type: Label
@@ -623,7 +619,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringBreakroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Engi Breakroom
   components:
   - type: Label
@@ -632,7 +628,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringFront
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Engi Front
   components:
   - type: Label
@@ -641,7 +637,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringTelecoms
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Telecoms
   components:
   - type: Label
@@ -650,7 +646,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringTechVault
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Tech Vault
   components:
   - type: Label
@@ -659,7 +655,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringAME
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AME
   components:
   - type: Label
@@ -668,7 +664,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringPower
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Power
   components:
   - type: Label
@@ -677,7 +673,7 @@
 - type: entity
   parent: Holopad
   id: HolopadEngineeringMain
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Engi Main
   components:
   - type: Label
@@ -687,7 +683,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityFront
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sec Front
   components:
   - type: Label
@@ -696,7 +692,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityBrig
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Brig
   components:
   - type: Label
@@ -705,7 +701,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityWarden
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Warden
   components:
   - type: Label
@@ -714,7 +710,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityInterrogation
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Interrogation
   components:
   - type: Label
@@ -723,7 +719,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityBreakroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sec Breakroom
   components:
   - type: Label
@@ -732,7 +728,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityDetective
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Detective
   components:
   - type: Label
@@ -741,7 +737,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityPerma
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Perma
   components:
   - type: Label
@@ -750,7 +746,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityCourtroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Courtroom
   components:
   - type: Label
@@ -759,7 +755,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityLawyer
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Lawyer
   components:
   - type: Label
@@ -768,7 +764,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityArmory
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Armory
   components:
   - type: Label
@@ -777,7 +773,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityLockerRoom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sec Locker Room
   components:
   - type: Label
@@ -786,7 +782,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityBrigMed
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Brig Med
   components:
   - type: Label
@@ -795,7 +791,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityEvacCheckpoint
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sec Evac Checkpoint
   components:
   - type: Label
@@ -804,7 +800,7 @@
 - type: entity
   parent: Holopad
   id: HolopadSecurityArrivalsCheckpoint
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Sec Arrivals Checkpoint
   components:
   - type: Label
@@ -814,7 +810,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceJanitor
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Janitor
   components:
   - type: Label
@@ -823,7 +819,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceBar
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Bar
   components:
   - type: Label
@@ -832,7 +828,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceKitchen
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Kitchen
   components:
   - type: Label
@@ -841,7 +837,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceBotany
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Botany
   components:
   - type: Label
@@ -850,7 +846,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceChapel
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Chapel
   components:
   - type: Label
@@ -859,7 +855,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceLibrary
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Library
   components:
   - type: Label
@@ -868,7 +864,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceGameRoom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Game Room
   components:
   - type: Label
@@ -877,7 +873,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceNewsroom
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Newsroom
   components:
   - type: Label
@@ -886,7 +882,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceZookeeper
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Zookeeper
   components:
   - type: Label
@@ -895,7 +891,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceBoxer
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Boxer
   components:
   - type: Label
@@ -904,7 +900,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceClown
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Clown
   components:
   - type: Label
@@ -913,7 +909,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceMusician
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Musician
   components:
   - type: Label
@@ -922,7 +918,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceMime
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Mime
   components:
   - type: Label
@@ -932,7 +928,7 @@
 - type: entity
   parent: Holopad
   id: HolopadAiCore
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AI Core
   components:
   - type: Label
@@ -941,7 +937,7 @@
 - type: entity
   parent: Holopad
   id: HolopadAiMain
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AI Main
   components:
   - type: Label
@@ -950,7 +946,7 @@
 - type: entity
   parent: Holopad
   id: HolopadAiUpload
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AI Upload
   components:
   - type: Label
@@ -959,7 +955,7 @@
 - type: entity
   parent: Holopad
   id: HolopadAiBackupPower
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AI Backup Power
   components:
   - type: Label
@@ -968,7 +964,7 @@
 - type: entity
   parent: Holopad
   id: HolopadAiEntrance
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AI Entrance
   components:
   - type: Label
@@ -977,7 +973,7 @@
 - type: entity
   parent: Holopad
   id: HolopadAiChute
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: AI Chute
   components:
   - type: Label
@@ -987,7 +983,7 @@
 - type: entity
   parent: HolopadLongRange
   id: HolopadCargoAts
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: ATS
   components:
   - type: Label
@@ -996,7 +992,7 @@
 - type: entity
   parent: HolopadLongRange
   id: HolopadCommandBridgeLongRange
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Station Bridge
   components:
   - type: Label
@@ -1005,7 +1001,7 @@
 - type: entity
   parent: HolopadLongRange
   id: HolopadCargoBayLongRange
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Station Cargo Bay
   components:
   - type: Label
@@ -1014,7 +1010,7 @@
 - type: entity
   parent: HolopadLongRange
   id: HolopadCargoShuttle
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Cargo Shuttle
   components:
   - type: Label
@@ -1023,7 +1019,7 @@
 - type: entity
   parent: HolopadLongRange
   id: HolopadColCommEvacShuttle
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Evac Shuttle
   components:
   - type: Label
@@ -1035,7 +1031,7 @@
 - type: entity
   parent: Holopad
   id: HolopadServiceClownMime
-  categories: [ ] # Frontier
+  categories: [ HideSpawnMenu ] # Frontier
   suffix: Clown/Mime
   components:
   - type: Label

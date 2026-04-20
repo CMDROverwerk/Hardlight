@@ -20,7 +20,6 @@
         Glass: 230
       chemicalComposition:
         Silicon: 20
-    - type: Circuitboard
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -34,12 +33,6 @@
       prototype: ComputerAlert
     - type: ComputerTabletopBoard # Frontier
       prototype: ComputerTabletopAlert # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: alert
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -62,12 +55,6 @@
       state: cpu_engineering
     - type: ComputerBoard
       prototype: ComputerAtmosMonitoring
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: tank
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -81,12 +68,6 @@
       prototype: ComputerPowerMonitoring
     - type: ComputerTabletopBoard # Frontier
       prototype: ComputerTabletopPowerMonitoring # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: power
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -113,12 +94,6 @@
       prototype: ComputerCriminalRecords
     - type: ComputerTabletopBoard # Frontier
       prototype: ComputerTabletopCriminalRecords # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: crime
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -134,12 +109,6 @@
       prototype: ComputerTabletopStationRecords # Frontier
     - type: ComputerWallmountBoard # Frontier
       prototype: ComputerWallmountStationRecords # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: stationRecords
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -158,12 +127,6 @@
       - DroneUsable
     - type: ComputerTabletopBoard # Frontier
       prototype: ComputerTabletopCargoOrders # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: cargoRequest
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -177,12 +140,6 @@
     prototype: ComputerCargoOrdersEngineering
   - type: StaticPrice
     price: 750
-  #Starlight start
-  - type: Construction
-    deconstructionTarget: null
-    graph: ComputerCircuitBoard
-    node: engineeringRequest
-  #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -196,12 +153,6 @@
     prototype: ComputerCargoOrdersMedical
   - type: StaticPrice
     price: 750
-  #Starlight start
-  - type: Construction
-    deconstructionTarget: null
-    graph: ComputerCircuitBoard
-    node: medicalRequest
-  #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -215,12 +166,6 @@
     prototype: ComputerCargoOrdersScience
   - type: StaticPrice
     price: 750
-  #Starlight start
-  - type: Construction
-    deconstructionTarget: null
-    graph: ComputerCircuitBoard
-    node: scienceRequest
-  #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -234,12 +179,6 @@
     prototype: ComputerCargoOrdersSecurity
   - type: StaticPrice
     price: 750
-  #Starlight start
-  - type: Construction
-    deconstructionTarget: null
-    graph: ComputerCircuitBoard
-    node: securityRequest
-  #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -253,12 +192,6 @@
     prototype: ComputerCargoOrdersService
   - type: StaticPrice
     price: 750
-  #Starlight start
-  - type: Construction
-    deconstructionTarget: null
-    graph: ComputerCircuitBoard
-    node: serviceRequest
-  #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -300,12 +233,6 @@
     - DroneUsable
   - type: ComputerTabletopBoard # Frontier
     prototype: ComputerTabletopCargoBounty # Frontier
-  #Starlight start
-  - type: Construction
-    deconstructionTarget: null
-    graph: ComputerCircuitBoard
-    node: cargoBounty
-  #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -364,13 +291,6 @@
         - SurveillanceCameraMonitorCircuitboard
     - type: ComputerTabletopBoard # Frontier
       prototype: ComputerTabletopSurveillanceCameraMonitor # Frontier
-  #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: camera
-  #Starlight end
-
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -384,17 +304,6 @@
     prototype: ComputerSurveillanceWirelessCameraMonitor
   - type: ComputerTabletopBoard # Frontier
     prototype: ComputerTabletopSurveillanceWirelessCameraMonitor # Frontier
-  
-- type: entity
-  parent: BaseComputerCircuitboard
-  id: XenoborgCameraMonitorCircuitboard
-  name: xenoborg camera monitor board
-  description: A computer printed circuit board for a xenoborg camera monitor.
-  components:
-  - type: Sprite
-    state: cpu_science
-  - type: ComputerBoard
-    prototype: ComputerSurveillanceWirelessXenoborgCameraMonitor
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -441,7 +350,7 @@
   parent: BaseComputerCircuitboard
   id: TechDiskComputerCircuitboard
   name: tech disk terminal board
-  # categories: [ HideSpawnMenu ] # HL: renable techdisk printer spawning
+  categories: [ HideSpawnMenu ] # Frontier: no tech disks
   description: A computer printed circuit board for a technology disk terminal.
   components:
   - type: Sprite
@@ -465,12 +374,6 @@
       prototype: ComputerTabletopCrewMonitoring # Frontier
     - type: ComputerWallmountBoard # Frontier
       prototype: ComputerWallmountCrewMonitoring # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: crew
-    #Starlight end
 
 - type: entity
   parent: [BaseComputerCircuitboard, BaseC2ContrabandUnredeemable] # Frontier: BaseGrandTheftContraband<BaseC2ContrabandUnredeemable
@@ -706,12 +609,6 @@
       prototype: ComputerMassMedia
     - type: ComputerTabletopBoard # Frontier
       prototype: ComputerTabletopMassMedia # Frontier
-    #Starlight start
-    - type: Construction
-      deconstructionTarget: null
-      graph: ComputerCircuitBoard
-      node: news
-    #Starlight end
 
 - type: entity
   parent: BaseComputerCircuitboard
@@ -734,17 +631,6 @@
       state: cpu_science
     - type: ComputerBoard
       prototype: ComputerRoboticsControl
-
-- type: entity
-  parent: BaseComputerCircuitboard
-  id: ComputerXenoborgsControlCircuitboard
-  name: xenoborg control console board
-  description: A computer printed circuit board for a xenoborg control console.
-  components:
-    - type: Sprite
-      state: cpu_science
-    - type: ComputerBoard
-      prototype: ComputerXenoborgsControl
 
 - type: entity
   parent: BaseComputerCircuitboard

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/07/2025 23:37:35
-  entityCount: 1111
+  entityCount: 1112
 maps: []
 grids:
 - 1
@@ -37,6 +37,7 @@ entities:
       name: Aesculapian
     - type: Transform
       pos: -0.46875,-0.40625
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -665,7 +666,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Aesculapian
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -5841,6 +5841,14 @@ entities:
     - type: Transform
       pos: -1.5,1.5
       parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 786
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 1.5,3.5
+      parent: 1
 - proto: StasisBed
   entities:
   - uid: 787
@@ -5888,6 +5896,33 @@ entities:
     components:
     - type: Transform
       pos: -3.5,5.5
+      parent: 1
+- proto: SuitStorageInterdyne
+  entities:
+  - uid: 790
+    components:
+    - type: Transform
+      pos: -4.5,17.5
+      parent: 1
+  - uid: 791
+    components:
+    - type: Transform
+      pos: 7.5,15.5
+      parent: 1
+  - uid: 792
+    components:
+    - type: Transform
+      pos: -3.5,17.5
+      parent: 1
+  - uid: 793
+    components:
+    - type: Transform
+      pos: -3.5,19.5
+      parent: 1
+  - uid: 794
+    components:
+    - type: Transform
+      pos: -3.5,20.5
       parent: 1
 - proto: SurveillanceCameraArmouredMedical
   entities:

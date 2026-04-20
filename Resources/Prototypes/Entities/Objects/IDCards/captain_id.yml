@@ -1,6 +1,6 @@
 - type: entity
   id: StationCaptainIDCard
-  parent: CaptainIDCard
+  parent: IDCardStandard
   name: station captain ID card
   components:
   - type: Sprite
@@ -8,5 +8,3 @@
     layers:
     - state: gold
     - state: idcaptain
-  - type: PresetIdCard
-    job: StationCaptain

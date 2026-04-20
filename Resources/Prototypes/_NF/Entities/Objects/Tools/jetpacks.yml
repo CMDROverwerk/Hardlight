@@ -2,7 +2,7 @@
 - type: entity
   id: JetpackNfsd
   parent: JetpackSecurity
-  name: ColSec jetpack
+  name: TSFMC jetpack
   suffix: Empty
   components:
   - type: Item
@@ -16,7 +16,7 @@
 - type: entity
   id: JetpackNfsdFilled
   parent: JetpackSecurityFilled
-  name: ColSec jetpack
+  name: TSFMC jetpack
   suffix: Filled
   components:
   - type: Item

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:22:41
-  entityCount: 195
+  entityCount: 196
 maps: []
 grids:
 - 1
@@ -31,6 +31,7 @@ entities:
       name: PTS
     - type: Transform
       pos: -0.47916666,-0.5364844
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -296,7 +297,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: PTS
-    - type: InitRepairSnapshot
 - proto: AirlockCommandGlass
   entities:
   - uid: 2
@@ -1337,6 +1337,13 @@ entities:
     components:
     - type: Transform
       pos: -0.5,3.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 156
+    components:
+    - type: Transform
+      pos: 0.5,1.5
       parent: 1
 - proto: SubstationWallBasic
   entities:

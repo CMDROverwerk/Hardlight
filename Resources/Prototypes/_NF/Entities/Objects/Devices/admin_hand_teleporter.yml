@@ -7,9 +7,6 @@
   parent: HandTeleporterAdmeme
   suffix: Admeme, Frontier
   components:
-  - type: Tag
-    tags:
-    - Admin
   - type: HandTeleporter
     firstPortalPrototype: "PortalAdmin"
     secondPortalPrototype: "PortalAdmin"

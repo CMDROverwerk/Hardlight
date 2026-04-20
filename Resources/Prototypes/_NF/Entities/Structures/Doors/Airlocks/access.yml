@@ -83,7 +83,7 @@
 - type: entity
   parent: AirlockNfsdGlass
   id: AirlockNfsdGlassLocked
-  suffix: ColSec, Locked
+  suffix: TSFMC, Locked
   components:
   - type: ContainerFill
     containers:
@@ -92,7 +92,7 @@
 - type: entity
   parent: AirlockNfsd
   id: AirlockNfsdLocked
-  suffix: ColSec, Locked
+  suffix: TSFMC, Locked
   components:
   - type: ContainerFill
     containers:
@@ -101,7 +101,7 @@
 - type: entity
   parent: AirlockNfsd
   id: AirlockNfsdBrigLocked
-  suffix: ColSec Brig, Locked
+  suffix: TSFMC Brig, Locked
   components:
   - type: ContainerFill
     containers:
@@ -110,7 +110,7 @@
 - type: entity
   parent: AirlockNfsdGlass
   id: AirlockNfsdBrigGlassLocked
-  suffix: ColSec Brig, Locked
+  suffix: TSFMC Brig, Locked
   components:
   - type: ContainerFill
     containers:
@@ -119,7 +119,7 @@
 - type: entity
   parent: AirlockNfsd
   id: AirlockNfsdDetectiveLocked
-  suffix: ColSec Detective, Locked
+  suffix: TSFMC Detective, Locked
   components:
   - type: ContainerFill
     containers:
@@ -128,7 +128,7 @@
 - type: entity
   parent: AirlockNfsdGlass
   id: AirlockNfsdDetectiveGlassLocked
-  suffix: ColSec Detective, Locked
+  suffix: TSFMC Detective, Locked
   components:
   - type: ContainerFill
     containers:
@@ -137,7 +137,7 @@
 - type: entity
   parent: AirlockNfsd
   id: AirlockNfsdLawyerLocked
-  suffix: ColSec Lawyer, Locked
+  suffix: TSFMC Lawyer, Locked
   components:
   - type: ContainerFill
     containers:
@@ -146,7 +146,7 @@
 - type: entity
   parent: AirlockNfsdGlass
   id: AirlockNfsdLawyerGlassLocked
-  suffix: ColSec Lawyer, Locked
+  suffix: TSFMC Lawyer, Locked
   components:
   - type: ContainerFill
     containers:
@@ -155,7 +155,7 @@
 - type: entity
   parent: AirlockNfsd
   id: AirlockNfsdArmoryLocked
-  suffix: ColSec Armory, Locked
+  suffix: TSFMC Armory, Locked
   components:
   - type: ContainerFill
     containers:
@@ -164,7 +164,7 @@
 - type: entity
   parent: AirlockNfsdGlass
   id: AirlockNfsdArmoryGlassLocked
-  suffix: ColSec Armory, Locked
+  suffix: TSFMC Armory, Locked
   components:
   - type: ContainerFill
     containers:
@@ -255,7 +255,7 @@
 - type: entity
   parent: AirlockExternalGlassNfsd
   id: AirlockExternalGlassNfsdLocked
-  suffix: ColSec, Glass, Locked
+  suffix: TSFMC, Glass, Locked
   components:
   - type: ContainerFill
     containers:
@@ -264,7 +264,7 @@
 - type: entity
   parent: AirlockShuttleNfsd
   id: AirlockShuttleNfsdLocked
-  suffix: ColSec, Docking, Locked
+  suffix: TSFMC, Docking, Locked
   components:
   - type: ContainerFill
     containers:
@@ -273,7 +273,7 @@
 - type: entity
   parent: AirlockGlassShuttleNfsd
   id: AirlockGlassShuttleNfsdLocked
-  suffix: ColSec, Glass, Docking, Locked
+  suffix: TSFMC, Glass, Docking, Locked
   components:
   - type: ContainerFill
     containers:

@@ -1,4 +1,22 @@
 - type: emote
+  id: Growl
+  name: chat-emote-name-growl
+  category: Vocal
+  icon: { sprite: _RMC14/Actions/xeno_emotes.rsi, state: growl }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["chat-emote-msg-growl"]
+  chatTriggers:
+  - growl
+  - growls
+  - growling
+  - growled
+
+- type: emote
   id: Yip
   name: chat-emote-name-yip
   category: Vocal
@@ -153,8 +171,8 @@
     - trilling?
 
 - type: emote
-  id: Marr
-  name: chat-emote-name-marr
+  id: Mar
+  name: chat-emote-name-mar
   category: Vocal
   available: false
   whitelist:
@@ -163,16 +181,16 @@
   blacklist:
     components:
     - BorgChassis
-  chatMessages: ["chat-emote-msg-marr"]
+  chatMessages: ["chat-emote-msg-mar"]
   chatTriggers:
-    - marr
-    - marr.
-    - marr!
-    - marr?
-    - marrs
-    - marrs.
-    - marrs!
-    - marrs?
+    - mar
+    - mar.
+    - mar!
+    - mar?
+    - mars
+    - mars.
+    - mars!
+    - mars?
 
 - type: emote
   id: Wurble
@@ -276,21 +294,3 @@
   - squawks.
   - squawks!
   - squawks?
-
-- type: emote
-  id: Pout
-  name: chat-emote-name-pout
-  category: Vocal
-  available: false
-  whitelist:
-    components:
-    - Vocal
-  blacklist:
-    tags:
-    - SiliconEmotes
-  chatMessages: ["chat-emote-msg-pout"]
-  chatTriggers:
-  - pout
-  - pouts
-  - pouted
-  - pouting

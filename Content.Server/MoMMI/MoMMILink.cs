@@ -26,27 +26,15 @@ namespace Content.Server.MoMMI
             _statusHost.AddHandler(HandleChatPost);
         }
 
-        public void SendOOCMessage(string sender, string message)
+        public async void SendOOCMessage(string sender, string message)
         {
-            _ = SendOOCMessageAsync(sender, message);
-        }
-
-        private async Task SendOOCMessageAsync(string sender, string message)
-        {
-            try
+            var sentMessage = new MoMMIMessageOOC
             {
-                var sentMessage = new MoMMIMessageOOC
-                {
-                    Sender = sender,
-                    Contents = message
-                };
+                Sender = sender,
+                Contents = message
+            };
 
-                await SendMessageInternal("ooc", sentMessage);
-            }
-            catch (Exception e)
-            {
-                Logger.GetSawmill("mommi").Warning($"Failed to relay OOC to MoMMI: {e}");
-            }
+            await SendMessageInternal("ooc", sentMessage);
         }
 
         private async Task SendMessageInternal(string type, object messageObject)

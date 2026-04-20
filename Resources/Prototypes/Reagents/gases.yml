@@ -36,9 +36,6 @@
         - !type:OrganType
           type: Vox
           shouldHave: false
-        - !type:OrganType # Funkystation - Genetics
-          type: PlasmaBreather
-          shouldHave: false
         ratios:
           CarbonDioxide: 1.0
           Oxygen: -1.0
@@ -46,8 +43,6 @@
         conditions:
         - !type:OrganType
           type: Vox
-        - !type:OrganType # Funkystation - Genetics
-          type: PlasmaBreather
         scaleByQuantity: true
         ignoreResistances: true
         damage:
@@ -61,8 +56,6 @@
             min: 0.5
           - !type:OrganType
             type: Vox
-          - !type:OrganType # Funkystation - Genetics
-            type: PlasmaBreather
         clear: true
         time: 5
     Gas:
@@ -99,31 +92,9 @@
         - !type:OrganType #imp, thaven lungs don't do chemical reactions
           type: Thaven
           shouldHave: false
-        - !type:OrganType # Funkystation - Genetics
-          type: PlasmaBreather
-          shouldHave: false
         ratios:
           CarbonDioxide: 1.0
           Oxygen: -1.0
-      - !type:HealthChange
-        conditions:
-        - !type:OrganType # Funkystation - Genetics
-          type: PlasmaBreather
-        scaleByQuantity: true
-        ignoreResistances: true
-        damage:
-          types:
-            Poison:
-              7
-      - !type:AdjustAlert
-        alertType: Toxins
-        conditions:
-          - !type:ReagentThreshold
-            min: 0.5
-          - !type:OrganType # Funkystation - Genetics
-            type: PlasmaBreather
-        clear: true
-        time: 5
       - !type:HealthChange
         conditions:
         - !type:OrganType
@@ -194,9 +165,6 @@
         - !type:OrganType #imp, thaven can breathe all gases safely
           type: Thaven
           shouldHave: false
-        - !type:OrganType # Funkystation - Genetics Plasma breather lungs
-          type: PlasmaBreather
-          shouldHave: false
       - !type:Oxygenate #imp, thaven can breathe all gases safely
         conditions:
         - !type:OrganType
@@ -212,10 +180,6 @@
             shouldHave: false
         clear: True
         time: 5
-      - !type:Oxygenate # Funkystation - Genetics Plasma breather lungs
-        conditions:
-        - !type:OrganType
-          type: PlasmaBreather
   reactiveEffects:
     Flammable:
       methods: [ Touch ]
@@ -241,16 +205,6 @@
   metabolisms:
     Poison:
       effects:
-      - !type:HealthChange
-        conditions:
-        - !type:OrganType
-          type: Dreadtalon
-        damage:
-          groups:
-            Burn: -3
-            Toxin: -3
-            Airloss: -3
-            Brute: -3
       - !type:HealthChange
         damage:
           types:

@@ -490,7 +490,6 @@
     rarePrototypes:
     # - VendingMachineChemicalsSyndicate # A bit less Syndicate loot
     - VendingMachineArcadia
-    - VendingMachineRMCDrobe
     # - VendingMachineSyndieDrobe # A bit less Syndicate loot
     - VendingMachineSyndieContraband
     rareChance: 0.03 # actually rare vs. entry frequencies
@@ -534,9 +533,8 @@
     chance: 1
     offset: 0.0
     rarePrototypes:
-    # - VendingMachineMagivend # Hardlight: Removed. No Real Wizards allowed.
+    - VendingMachineMagivend
     - VendingMachineArcadia
-    - VendingMachineRMCDrobe
     - VendingMachineBountyVendPunk
     # - VendingMachineSyndieDrobe # A bit less Syndicate loot
     - VendingMachineSyndieContraband
@@ -574,7 +572,6 @@
     - VendingMachineSyndieContraband
     - VendingMachineSec
     - VendingMachineArcadia
-    - VendingMachineRMCDrobe
     - SpawnDungeonMachineFrame
     rareChance: 0.03
 

@@ -14,8 +14,9 @@
       - state: server_o
         map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: ResearchServer
-  - type: DisableToolUse
-    anchoring: True
+  - type: Anchorable
+    flags:
+    - Unanchorable 
   - type: TechnologyDatabase
     supportedDisciplines:
     - Industrial

@@ -1,6 +1,6 @@
 - type: entity
   name: stun baton
-  parent: [BaseItem, BaseC1Contraband] # Hardlight: Fixed to be a C1 contraband item. As Intended origionally.
+  parent: [BaseItem, BaseC2Contraband] # Frontier: BaseSecurityContraband<BaseC1Contraband
   id: Stunbaton
   description: A stun baton for incapacitating people with. Actively harming with this is considered bad tone.
   components:
@@ -240,19 +240,12 @@
         path: /Audio/Effects/Lightning/lightningbolt.ogg
     - type: SpawnOnTrigger 
       proto: EffectFlashBluespace
-    - type: BluespacePulseOnTrigger
-      radius: 10
-      stunSeconds: 4
     - type: TriggerOnProximity
       enabled: true
       cooldown: 5
       shape:
         !type:PhysShapeCircle
           radius: 10
-      triggerSpeed: 0.1
-      whitelist:
-        components:
-        - NullSpace
     - type: Sprite
       sprite: _HL/Objects/Weapons/bflash.rsi
       layers:

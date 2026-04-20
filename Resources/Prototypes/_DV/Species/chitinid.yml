@@ -11,8 +11,6 @@
 - type: speciesBaseSprites
   id: MobChitinidSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobChitinidHead
     Hair: MobHumanoidAnyMarking
     Snout: MobHumanoidAnyMarking
@@ -65,7 +63,7 @@
       points: 1
       required: false
     Head:
-      points: 2
+      points: 1
       required: false
     Chest:
       points: 3

@@ -24,7 +24,6 @@
     range: 500
   - type: Gun
     fireRate: 0.1
-    recoil: 0 # 100x
     minAngle: 0
     maxAngle: 0
     burstCooldown: 20
@@ -63,7 +62,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 15000
+        damage: 75000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -73,15 +72,11 @@
   - type: RadarBlip
     radarColor: "#D90000"
     scale: 4
-    shape: square
     visibleFromOtherGrids: true
   - type: ShipGunType
     shipType: Ballistic
   - type: ShipGunClass
     shipClass: Superheavy
-  - type: ShipRepairable
-    repairTime: 60
-    repairCost: 300
 
 
 # If someone wants to make a ship version go nuts, but be SURE it uses ammo

@@ -58,7 +58,7 @@
 - type: entity
   parent: [ ClothingOuterStorageBase, BaseC3ContrabandUnredeemable ]
   id: ClothingOuterCoatNfsdBomber
-  name: ColSec bomber
+  name: TSFMC bomber
   description: Lookin' slick Tom.
   components:
   - type: Sprite
@@ -69,7 +69,7 @@
 - type: entity
   parent: [ ClothingOuterStorageBase, BaseC3ContrabandUnredeemable ]
   id: ClothingOuterCoatNfsdBomberBrigmed
-  name: ColSec brigmedic bomber
+  name: TSFMC brigmedic bomber
   description: Blood may stain.
   components:
   - type: Sprite
@@ -80,7 +80,7 @@
 - type: entity
   parent: [ ClothingOuterStorageBase, BaseC3ContrabandUnredeemable ]
   id: ClothingOuterCoatNfsdFormal
-  name: ColSec formal coat
+  name: TSFMC formal coat
   description: Snazzy.
   components:
   - type: Sprite
@@ -91,7 +91,7 @@
 - type: entity
   parent: [ ClothingOuterStorageBase, BaseC3ContrabandUnredeemable ]
   id: ClothingOuterCoatNfsdFormalSheriff
-  name: ColSec colonel's formal coat
+  name: TSFMC colonel's formal coat
   description: Very snazzy.
   components:
   - type: Sprite
@@ -102,7 +102,7 @@
 - type: entity
   parent: [ ClothingOuterStorageBase, BaseC3ContrabandUnredeemable ]
   id: ClothingOuterCoatNfsdLongCoat
-  name: ColSec long coat
+  name: TSFMC long coat
   description: Big iron on his hip...
   components:
   - type: Sprite
@@ -113,8 +113,8 @@
 - type: entity
   parent: [ ClothingOuterStorageBase, BaseC3ContrabandUnredeemable ]
   id: ClothingOuterJacketSr
-  name: Harbor Master's jacket
-  description: The upper part of the Harbor Master's uniform.
+  name: station representative's jacket
+  description: The upper part of the station representative's uniform.
   components:
   - type: Sprite
     sprite: _NF/Clothing/OuterClothing/Misc/sr_jacket.rsi

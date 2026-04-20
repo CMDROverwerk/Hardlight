@@ -61,13 +61,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 3000
+        damage: 15000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2500
+        damage: 12500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -88,74 +88,6 @@
       machine_parts: !type:Container
   - type: Machine
     board: Type35WeaponBoard #HL end
-
-- type: entity
-  id: WeaponTurretCerberus
-  name: TPC Cerberus Plasma scattercannon
-  parent: BallisticArtillery
-  description: Borrowing from the design of the Marauder, the Cerberus fires very similar shots, but in a tight spread of 3 blasts
-  components:
-  - type: StaticPrice
-    price: 2000
-  - type: Sprite
-    sprite: _Mono/Objects/ShuttleWeapons/cerberus.rsi
-    layers:
-    - state: space_artillery
-  - type: Appearance
-  - type: AmmoCounter
-  - type: Battery
-    maxCharge: 40000
-    startingCharge: 40000
-  - type: ExaminableBattery
-  - type: WirelessNetworkConnection
-    range: 500
-  - type: Gun
-    fireRate: 0.75
-    #recoil: 8
-    minAngle: 0
-    maxAngle: 0
-    projectileSpeed: 175
-    #shootThermalSignature: 4000000 # ~2.8km with continuous fire
-    soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon2.ogg
-    soundEmpty:
-      path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 350
-  - type: SpaceArtillery
-    powerChargeRate: 350
-    powerUsePassive: 500
-    powerUseActive: 0
-  - type: FireControlRotate
-  - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: CerberusSpread
-    fireCost: 500
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 1600
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 1000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: RadarBlip
-    radarColor: "#C92BCC"
-    scale: 2.5
-  - type: ShipGunType
-    shipType: Energy
-  - type: ShipGunClass
-    shipClass: Heavy
 
 # Type 54 autopulser
 
@@ -181,7 +113,7 @@
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
-    fireRate: 7
+    fireRate: 20
     minAngle: 0
     maxAngle: 5
     projectileSpeed: 185
@@ -205,13 +137,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 3000
+        damage: 15000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2300
+        damage: 11500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -261,7 +193,7 @@
         density: 1500
   - type: Gun
     projectileSpeed: 70
-    fireRate: 5
+    fireRate: 13
     minAngle: 0
     maxAngle: 0
     burstCooldown: 60
@@ -290,7 +222,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 14000
+        damage: 70000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -331,7 +263,7 @@
   - type: FireControlRotate
   - type: Gun
     fireRate: 4.0
-    projectileSpeed: 55
+    projectileSpeed: 40
     minAngle: 0
     maxAngle: 5
     soundGunshot:
@@ -353,13 +285,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1600
+        damage: 8000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 1200
+        damage: 6000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -369,7 +301,6 @@
   - type: RadarBlip
     radarColor: "#5bc65d"
     scale: 1
-    shape: square
     visibleFromOtherGrids: true
   - type: ShipGunType
     shipType: Energy
@@ -421,7 +352,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 2400
+        damage: 12000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -443,79 +374,6 @@
   - type: Machine
     board: M220WeaponBoard #HL end
 
-- type: entity
-  id: WeaponTurretScylla
-  name: TPC Scylla plasma impulse driver
-  parent: BallisticArtilleryUnanchorable
-  suffix: TSF ONLY
-  description: A more specialized energy weapon, the Scylla fires a massive burst of plasma projectiles down range, in a huge spew to erase large and small targets alike.
-  components:
-  - type: StaticPrice
-    price: 50000
-  - type: Sprite
-    sprite: _Mono/Objects/ShuttleWeapons/scylla.rsi
-    layers:
-    - state: space_artillery
-  - type: Appearance
-  - type: AmmoCounter
-  - type: Battery
-    maxCharge: 200000
-    startingCharge: 200000
-  - type: ExaminableBattery
-  - type: WirelessNetworkConnection
-    range: 500
-  - type: Gun
-    projectileSpeed: 185
-    minAngle: 0
-    maxAngle: 8
-    fireRate: 1
-    #recoil: 10 # 2/5x
-    burstCooldown: 5
-    burstFireRate: 10
-    shotsPerBurst: 25
-    selectedMode: Burst
-    availableModes: Burst
-    #shootThermalSignature: 500000 # ~5.6km with continuous fire
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/autopulse_laser_fire_01.ogg
-    soundEmpty:
-      path: /Audio/Weapons/click.ogg
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 300
-  - type: SpaceArtillery
-    powerChargeRate: 700
-    powerUsePassive: 100
-    powerUseActive: 0
-  - type: FireControlRotate
-  - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: ShipPlasmaProjectileScylla
-    fireCost: 200
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 1200
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 600
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: RadarBlip
-    radarColor: "#C92BCC"
-    scale: 2
-  - type: ShipGunType
-    shipType: Energy
-  - type: ShipGunClass
-    shipClass: Heavy
 # DYMERE
 
 - type: entity
@@ -572,7 +430,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 5000
+        damage: 25000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -582,7 +440,6 @@
   - type: RadarBlip
     radarColor: "#DDFF00"
     scale: 3
-    shape: square
     visibleFromOtherGrids: true
   - type: ShipGunType
     shipType: Energy
@@ -617,7 +474,7 @@
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
-    fireRate: 10
+    fireRate: 20
     minAngle: 0
     maxAngle: 3
     soundGunshot:
@@ -637,13 +494,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 2500
+        damage: 12500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2000
+        damage: 10000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -665,67 +522,6 @@
   - type: Machine
     board: L1PhalanxWeaponBoard #HL end
 
-- type: entity
-  id: WeaponLaserTurretPrometheus
-  name: TPC Prometheus Laser Cannon
-  parent: BallisticArtillery
-  description: A heavier laser cannon mount, after the relative failure of the Apollo and its subsequent conversion into a mining laser, the Prometheus comes to the field as the new heavy laser cannon, perfect for melting through hostile hulls.
-  components:
-  - type: StaticPrice
-    price: 17500
-  - type: Sprite
-    sprite:  _Mono/Objects/ShuttleWeapons/prometheus.rsi
-    layers:
-    - state: space_artillery
-  - type: Appearance
-  - type: AmmoCounter
-  - type: Battery
-    maxCharge: 50000
-    startingCharge: 50000
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 500
-  - type: ExaminableBattery
-  - type: WirelessNetworkConnection
-    range: 500
-  - type: Gun
-    fireRate: .2
-    #recoil: 5
-    minAngle: 0
-    maxAngle: 0
-    #shootThermalSignature: 2000000
-    soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
-    soundEmpty:
-      path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
-  - type: SpaceArtillery
-    powerChargeRate: 200
-    powerUsePassive: 300
-    powerUseActive: 0
-  - type: FireControlRotate
-  - type: Actions
-  - type: HitscanBatteryAmmoProvider
-    proto: PrometheusLaser
-    fireCost: 5000
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 1800
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 1000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: ShipGunType
-    shipType: Energy
 # Apollo
 
 - type: entity
@@ -735,13 +531,88 @@
   description: One of the Pantheon Collective's top weapons, the Apollo is aptly named for its beams heating surfaces to beyond the temperature of nearby stars.
   components:
   - type: StaticPrice
+    price: 15000
+  - type: Sprite
+    sprite:  _Mono/Objects/ShuttleWeapons/apollo.rsi
+    layers:
+    - state: space_artillery
+  - type: Gun
+    fireRate: 0.3
+    minAngle: 0
+    maxAngle: 0
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
+    soundEmpty:
+      path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+  - type: ShipGunClass
+    shipClass: Heavy
+  - type: HitscanBatteryAmmoProvider
+    proto: ApolloLaser
+    fireCost: 500
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 275000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+  - type: RadarBlip
+    radarColor: "#DDFF00"
+    scale: 3
+    visibleFromOtherGrids: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.75,-0.75,0.75,0.75"
+        density: 1500
+  - type: ShipGunType
+    shipType: Energy
+  - type: ContainerContainer #HL start
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: Machine
+    board: ApolloWeaponBoard #HL end
+
+# PRE- FRACTURE
+# Tachyon Lance "Reaper"
+
+- type: entity
+  id: WeaponTurretReaper
+  name: Curio-1089 tachyon lance "Reaper"
+  parent: [ BallisticArtilleryUnanchorable, BaseC3ExpeditionContraband ]
+  suffix: ADS ONLY
+  description: A terrifying weapon to have aimed at you, the Reaper is an ancient piece of pre-fracture tech capable of shattering the strongest of hulls within one or two blasts.
+  components:
+  - type: StaticPrice
     price: 1500000
   - type: Sprite
     sprite: _Mono/Objects/ShuttleWeapons/reaper.rsi
     layers:
     - state: space_artillery
+  - type: Appearance
+  - type: FireControlRotate
+  - type: AmmoCounter
+  - type: Battery
+    maxCharge: 40000
+    startingCharge: 40000
+  - type: ExaminableBattery
+  - type: WirelessNetworkConnection
+    range: 500
   - type: Gun
-    fireRate: 0.3
+    fireRate: 0.04 # 25s
     minAngle: 0
     maxAngle: 0
     soundGunshot:
@@ -757,19 +628,24 @@
     powerUseActive: 7500
   - type: Actions
   - type: HitscanBatteryAmmoProvider
-    proto: ApolloLaser
+    proto: TachyonLaser
     fireCost: 500
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1500
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 6000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 5500
+        damage: 70000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -778,106 +654,18 @@
           collection: MetalBreak
   - type: RadarBlip
     radarColor: "#DDFF00"
-    scale: 3
-    visibleFromOtherGrids: true
-  - type: ShipGunType
-    shipType: Energy
-  - type: ContainerContainer #HL start
-    containers:
-      machine_board: !type:Container
-      machine_parts: !type:Container
-  - type: Machine
-    board: ApolloWeaponBoard #HL end
-
-# PRE- FRACTURE
-
-# Curio-8640 plasma lance "Malice"
-
-- type: entity
-  id: WeaponTurretType241Malice
-  name: Curio-8640 plasma lance "Malice"
-  parent: BallisticArtilleryUnanchorable
-  suffix: ADS ONLY
-  description: A devastating weapon, known for glassing whole fleets when used en masse
-  components:
-  - type: StaticPrice
-    price: 50000
-  - type: Sprite
-    sprite: _Mono/Objects/ShuttleWeapons/t241.rsi
-    layers:
-    - state: space_artillery
-    scale: 1.5, 1.5
-  - type: Appearance
-  - type: AmmoCounter
-  - type: FireControlRotate
-  - type: Battery
-    maxCharge: 40800
-    startingCharge: 40800
-  - type: ExaminableBattery
-  - type: WirelessNetworkConnection
-    range: 500
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.75,-0.75,0.75,0.75"
-        density: 1500
-  - type: Gun
-    projectileSpeed: 70
-    fireRate: 13
-    #recoil: 0
-    minAngle: 0
-    maxAngle: 0
-    burstCooldown: 60
-    burstFireRate: 13
-    shotsPerBurst: 136
-    selectedMode: Burst
-    availableModes: Burst
-    #shootThermalSignature: 2000000 # ~10km while firing
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/glassing.ogg
-    soundEmpty:
-      path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
-  - type: BatterySelfRecharger
-    autoRechargePause: true
-    autoRechargePauseTime: 60
-    autoRecharge: true
-    autoRechargeRate: 81600
-  - type: SpaceArtillery
-    powerChargeRate: 81600
-    powerUsePassive: 25000
-    powerUseActive: 0
-  - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: ShipGlassingBeamPlasmaProjectile
-    fireCost: 300
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 2000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: RadarBlip
-    radarColor: "#C92BCC"
-    scale: 3
-    shape: square
+    scale: 4
     visibleFromOtherGrids: true
   - type: ShipGunType
     shipType: Energy
   - type: ShipGunClass
     shipClass: Superheavy
 
-# Tachyon Lance "Reaper"
+# Ion Cannnon "Harbringer"
 
 - type: entity
-  id: WeaponTurretReaper
-  name: Curio-1089 tachyon lance "Reaper"
+  id: WeaponTurretHarbringer
+  name: Curio-129 ion cannon "Harbringer"
   parent: [ BallisticArtilleryUnanchorable, BaseC3ExpeditionContraband ]
   suffix: ADS ONLY
   description: One of the most powerful EMP weapons in sector, its a sign of doom for its targets.
@@ -898,9 +686,10 @@
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
-    fireRate: 0.04 # 25s
+    fireRate: 0.025 # 40s
     minAngle: 0
     maxAngle: 0
+    projectileSpeed: 750
     soundGunshot:
       path: /Audio/_Mono/Weapons/Guns/Gunshots/leviathan_fire.ogg
     soundEmpty:
@@ -931,72 +720,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 14000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: RadarBlip
-    radarColor: "#DDFF00"
-    scale: 4
-    shape: square
-    visibleFromOtherGrids: true
-  - type: ShipGunType
-    shipType: Energy
-  - type: ShipGunClass
-    shipClass: Superheavy
-
-# Anti-Matter Particle Cannon "Tartarus"
-
-- type: entity
-  id: WeaponTurretHarbringer
-  name: Curio-129 ion cannon "Harbringer"
-  parent: [ BallisticArtilleryUnanchorable, BaseC3ExpeditionContraband ]
-  suffix: ADS ONLY
-  description: One of the most powerful EMP weapons in sector, its a sign of doom for its targets.
-  components:
-  - type: StaticPrice
-    price: 175000
-  - type: Sprite
-    sprite: _Mono/Objects/ShuttleWeapons/tartarus.rsi
-    layers:
-    - state: space_artillery
-  - type: Appearance
-  - type: AmmoCounter
-  - type: Battery
-    maxCharge: 50000
-    startingCharge: 50000
-  - type: ExaminableBattery
-  - type: WirelessNetworkConnection
-    range: 500
-  - type: Gun
-    fireRate: 0.025 # 40s
-    minAngle: 0
-    maxAngle: 0
-    projectileSpeed: 750
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/leviathan_fire.ogg
-    soundEmpty:
-      path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 500
-  - type: SpaceArtillery
-    powerChargeRate: 350
-    powerUsePassive: 500
-    powerUseActive: 0
-  - type: FireControlRotate
-  - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: ShipAntiMatterProjectile
-    fireCost: 5000
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 14000
+        damage: 70000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -1012,73 +736,6 @@
   - type: ShipGunClass
     shipClass: Superheavy
 
-- type: entity
-  id: WeaponTurretTartarus
-  name: Curio-1810 antimatter particle cannon "Tartarus"
-  parent: BallisticArtilleryUnanchorable
-  suffix: ADS ONLY
-  description: A rarer, powerful cannon mounted on larger ADS units. Firing a singular particle of antimatter wrapped in energy. Annihalating sections of shuttles at a time.
-  components:
-  - type: StaticPrice
-    price: 175000
-  - type: Sprite
-    sprite: _Mono/Objects/ShuttleWeapons/tartarus.rsi
-    layers:
-    - state: space_artillery
-  - type: Appearance
-  - type: AmmoCounter
-  - type: Battery
-    maxCharge: 50000
-    startingCharge: 50000
-  - type: ExaminableBattery
-  - type: WirelessNetworkConnection
-    range: 500
-  - type: Gun
-    fireRate: 0.4
-    minAngle: 0
-    maxAngle: 4
-    projectileSpeed: 200
-    #shootThermalSignature: 18000000 # ~8.5km with continuous fire
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/leviathan_fire.ogg
-    soundEmpty:
-      path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 500
-  - type: SpaceArtillery
-    powerChargeRate: 350
-    powerUsePassive: 500
-    powerUseActive: 0
-  - type: FireControlRotate
-  - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: ShipAntiMatterProjectile
-    fireCost: 5000
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 10000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 8000
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-  - type: RadarBlip
-    radarColor: "#ab0707"
-    scale: 2.5
-  - type: ShipGunType
-    shipType: Energy
-  - type: ShipGunClass
-    shipClass: Heavy
 # Proton Cannon "Sunder"
 
 - type: entity
@@ -1126,13 +783,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 5000
+        damage: 25000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -1173,7 +830,7 @@
     range: 500
   - type: Gun
     fireRate: 1
-    projectileSpeed: 185
+    projectileSpeed: 200
     minAngle: 0
     maxAngle: 6
     soundGunshot:
@@ -1196,13 +853,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 3000
+        damage: 15000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 2300
+        damage: 11500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -1245,7 +902,7 @@
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
-    fireRate: 8
+    fireRate: 25
     minAngle: 0
     maxAngle: 4
     soundGunshot:
@@ -1269,13 +926,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 5000
+        damage: 25000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 4000
+        damage: 20000
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]

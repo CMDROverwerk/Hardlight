@@ -16,13 +16,12 @@ public sealed partial class UltraVisionOverlay : Overlay
 
     public override bool RequestScreenTexture => true;
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
-    private static readonly ProtoId<ShaderPrototype> UltraVisionShaderId = "UltraVision";
     private readonly ShaderInstance _ultraVisionShader;
 
     public UltraVisionOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _ultraVisionShader = _prototypeManager.Index(UltraVisionShaderId).Instance().Duplicate();
+        _ultraVisionShader = _prototypeManager.Index<ShaderPrototype>("UltraVision").Instance().Duplicate();
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)

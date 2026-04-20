@@ -35,7 +35,6 @@
   # - ElectricGrillMachineCircuitboard # Frontier: dynamic
   # - BoozeDispenserMachineCircuitboard # Frontier: dynamic
   # - SodaDispenserMachineCircuitboard # Frontier: dynamic
-  - PersonalCircuitboardDesktop #Starlight
 
 ## Dynamic
 
@@ -51,12 +50,6 @@
   id: Instruments
   recipes:
   - SynthesizerInstrument
-
-- type: latheRecipePack
-  id: Hydroponics
-  recipes:
-  - SyntheticSwab
-  - SwabApplicator
 
 - type: latheRecipePack
   id: ServiceBoards

@@ -78,7 +78,7 @@
     manufacturer: weapon-details-manufacturer-nanotrasen-munitions
 
 - type: entity
-  name: ColSec grenade launcher
+  name: TSFMC grenade launcher
   parent: [BaseC2ContrabandUnredeemable, WeaponLauncherChinaLake]
   id: WeaponLauncherNfsdLake
   description: Able to lob both grenades and darts!

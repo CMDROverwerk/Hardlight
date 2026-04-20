@@ -4,7 +4,6 @@
   priority: 4
   requiresHands: false
   requiresCanInteract: false
-  requiresUnblocked: false
   contactInteraction: false
   allowSelfInteract: true
   icon: /Textures/Interface/Actions/eyeopen.png

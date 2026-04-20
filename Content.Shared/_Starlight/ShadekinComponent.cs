@@ -3,19 +3,15 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Starlight;
 
-[RegisterComponent, AutoGenerateComponentPause]
+[RegisterComponent]
 public sealed partial class ShadekinComponent : Component
 {
     [DataField]
     public ProtoId<AlertPrototype> ShadekinAlert = "Shadekin";
 
-    [ViewVariables(VVAccess.ReadOnly), AutoPausedField]
-    public TimeSpan NextUpdate = TimeSpan.Zero;
+    public float Accumulator;
 
     [DataField]
-        public TimeSpan UpdateCooldown = TimeSpan.FromSeconds(1f);
-
-    [ViewVariables(VVAccess.ReadOnly)]
     public float LightExposure = 0;
 }
 

@@ -234,10 +234,7 @@ namespace Content.Shared.SubFloor
     [Serializable, NetSerializable]
     public enum SubfloorLayers : byte
     {
-        FirstLayer,
-        // HL - Add another layer, because... reasons (Pucklight commit)
-        // Caaaarl you duplicated the subfloor layer
-        //SecondLayer
+        FirstLayer
     }
 }
 // Re-enable warnings if they were disabled elsewhere

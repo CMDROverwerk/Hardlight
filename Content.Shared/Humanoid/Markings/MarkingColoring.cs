@@ -31,8 +31,7 @@ public static class MarkingColoring
         MarkingPrototype prototype,
         Color? skinColor,
         Color? eyeColor,
-        MarkingSet markingSet,
-        List<string>? ignores = null
+        MarkingSet markingSet
     )
     {
         var colors = new List<Color>();

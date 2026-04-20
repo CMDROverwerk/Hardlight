@@ -13,10 +13,10 @@
     torso:
       part: TorsoResomi
       organs:
-        heart: OrganResomiHeart
+        heart: OrganHumanHeart
         lungs: OrganHumanLungs
         stomach: OrganResomiStomach # Goobstation - classic furries can eat everything except chocolate :)
-        liver: OrganResomiLiver
+        liver: OrganHumanLiver
         kidneys: OrganHumanKidneys
       connections:
       - right arm

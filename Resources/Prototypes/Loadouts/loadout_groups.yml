@@ -52,7 +52,6 @@
   - TowelColorSilver
   - TowelColorWhite
   - TowelColorYellow
-  - AACTablet # DeltaV
 
 - type: loadoutGroup
   id: Glasses
@@ -1075,8 +1074,6 @@
   - RoboticistJumpskirt
   - SeniorResearcherJumpsuit
   - SeniorResearcherJumpskirt
-  - RoboticistJumpsuitInterfacing
-  - RoboticistJumpskirtInterfacing
   subgroups:
   - ScienceJumpsuit # HL - Add departmental NF-style loadouts
   - ContractorJumpsuit # HL - Add departmental NF-style loadouts
@@ -1123,7 +1120,6 @@
   - LatexGloves
   - PurpleGloves
   - RobohandsGloves
-  - RobohandsGlovesInterfacing
   subgroups:
   - ScienceGloves # HL - Add departmental NF-style loadouts
   - ContractorGloves # HL - Add departmental NF-style loadouts

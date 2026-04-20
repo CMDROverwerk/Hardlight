@@ -27,17 +27,6 @@
   id: StorageImplanterDisposable
   parent: [ BaseDisposableImplanter, StorageImplanter ]
 
-- type: entity
-  id: LightImplanterDisposable
-  parent: [ BaseDisposableImplanter, LightImplanter ]
-
-- type: entity
-  id: MimePowersImplanterDisposable
-  parent: [ BaseDisposableImplanter, MimePowersImplanter ]
-
-- type: entity
-  id: BibleUserImplanterDisposable
-  parent: [ BaseDisposableImplanter, BibleUserImplanter ]
 
 # other items!
 - type: entity
@@ -99,13 +88,6 @@
   description: A disposable tin of blue spray paint.
   suffix: Disposable, Admin
 
-- type: entity
-  id: SprayPaintDeepGreyDisposable
-  parent: [ SprayPaintDisposableBase, SprayPaintGreyDeep, PaintBase ]
-  name: disposable spray paint
-  description: A disposable tin of deep grey spray paint.
-  suffix: Disposable, Admin
-
 # useful code for when a custom color is needed
 # - type: entity
   # id: SprayPaintf6a44bDisposable
@@ -145,9 +127,6 @@
   suffix: Disposable, Admin
   abstract: true
   components:
-  - type: Tag
-    tags:
-    - Admin
   - type: Paint
     consumptionUnit: 1
     delay: 0
@@ -162,7 +141,7 @@
           Quantity: 99999
 
 
-# Disposable Kit
+# Disposable Kit 
 - type: entity
   id: BoxDisposableKit
   parent: [ BaseDisposableAdminItem, BoxCardboard ]
@@ -171,9 +150,6 @@
   suffix: Admin
   abstract: true
   components:
-  - type: Tag
-    tags:
-    - Admin
   - type: Sprite
     layers:
     - state: box_hug
@@ -224,7 +200,6 @@
       # path: /Audio/_Shitmed/Medical/Surgery/saw.ogg   # silence the tool
   - type: Tag
     tags:
-    - Admin
     - SurgeryTool
 
 
@@ -236,9 +211,6 @@
   suffix: Disposable, Admin
   abstract: true
   components:
-  - type: Tag
-    tags:
-    - Admin
   - type: Item
     size: Tiny
     shape:
@@ -271,9 +243,6 @@
   suffix: Disposable, Admin
   abstract: true
   components:
-  - type: Tag
-    tags:
-    - Admin
   - type: DeleteOnTrigger
   - type: TriggerOnUse
   - type: Item

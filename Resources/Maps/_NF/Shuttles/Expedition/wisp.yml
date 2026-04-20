@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:53:18
-  entityCount: 447
+  entityCount: 448
 maps: []
 grids:
 - 1
@@ -30,6 +30,7 @@ entities:
       name: grid
     - type: Transform
       pos: 2.6335537,-1.0847871
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -335,6 +336,8 @@ entities:
       pos: 2.5,-8.5
       parent: 1
     - type: DeviceNetwork
+      configurators:
+      - invalid
       deviceLists:
       - 226
   - uid: 22
@@ -1324,7 +1327,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -0.5,-4.5
       parent: 1
-- proto: ComputerBroken
+- proto: ComputerSalvageExpedition
   entities:
   - uid: 206
     components:
@@ -2475,6 +2478,13 @@ entities:
     components:
     - type: Transform
       pos: 1.5,-4.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 360
+    components:
+    - type: Transform
+      pos: -0.5,-1.5
       parent: 1
 - proto: SubstationBasic
   entities:

@@ -29,9 +29,9 @@ entities:
     components:
     - type: MetaData
     - type: Transform
+      parent: invalid
     - type: BecomesStation
       id: Cheetah
-    - type: InitRepairSnapshot
     - type: MapGrid
       chunks:
         -1,-1:

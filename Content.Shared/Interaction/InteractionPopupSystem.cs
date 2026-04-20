@@ -131,17 +131,10 @@ public sealed class InteractionPopupSystem : EntitySystem
         {
             _popupSystem.PopupEntity(msg, uid, user);
 
-            try
-            {
-                if (component.SoundPerceivedByOthers)
-                    _audio.PlayPvs(sfx, target);
-                else
-                    _audio.PlayEntity(sfx, Filter.Entities(user, target), target, false);
-            }
-            catch (ArgumentException)
-            {
-            }
-
+            if (component.SoundPerceivedByOthers)
+                _audio.PlayPvs(sfx, target);
+            else
+                _audio.PlayEntity(sfx, Filter.Entities(user, target), target, false);
             return;
         }
 
@@ -152,60 +145,18 @@ public sealed class InteractionPopupSystem : EntitySystem
 
         if (component.SoundPerceivedByOthers)
         {
-            try
-            {
-                _audio.PlayPredicted(sfx, target, user);
-            }
-            catch (ArgumentException)
-            {
-            }
+            _audio.PlayPredicted(sfx, target, user);
             return;
         }
 
         if (_netMan.IsClient)
         {
             if (_gameTiming.IsFirstTimePredicted)
-            {
-                try
-                {
-                    _audio.PlayEntity(sfx, Filter.Local(), target, true);
-                }
-                catch (ArgumentException)
-                {
-                }
-            }
+                _audio.PlayEntity(sfx, Filter.Local(), target, true);
         }
         else
         {
-            try
-            {
-                _audio.PlayEntity(sfx, Filter.Empty().FromEntities(target), target, false);
-            }
-            catch (ArgumentException)
-            {
-            }
+            _audio.PlayEntity(sfx, Filter.Empty().FromEntities(target), target, false);
         }
-    }
-
-    /// <summary>
-    /// Sets <see cref="InteractionPopupComponent.InteractSuccessString"/>.
-    /// </summary>
-    /// <para>
-    /// This field is not networked automatically, so this method must be called on both sides of the network.
-    /// </para>
-    public void SetInteractSuccessString(Entity<InteractionPopupComponent> ent, string str)
-    {
-        ent.Comp.InteractSuccessString = str;
-    }
-
-    /// <summary>
-    /// Sets <see cref="InteractionPopupComponent.InteractFailureString"/>.
-    /// </summary>
-    /// <para>
-    /// This field is not networked automatically, so this method must be called on both sides of the network.
-    /// </para>
-    public void SetInteractFailureString(Entity<InteractionPopupComponent> ent, string str)
-    {
-        ent.Comp.InteractFailureString = str;
     }
 }

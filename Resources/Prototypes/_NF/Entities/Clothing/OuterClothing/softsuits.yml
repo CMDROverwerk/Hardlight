@@ -375,8 +375,8 @@
 - type: entity
   parent: NFClothingOuterEVASuitBase
   id: ClothingOuterEVASuitSr
-  name: Harbor Master EVA suit
-  description: An EVA suit with a built-in helmet commonly issued to Harbor Masters.
+  name: colonial liaison EVA suit
+  description: An EVA suit with a built-in helmet commonly issued to colonial liaisons.
   components:
   - type: Sprite
     sprite: _NF/Clothing/OuterClothing/Suits/eva_color.rsi
@@ -1454,8 +1454,8 @@
 - type: entity
   parent: NFClothingOuterEVASuitBase
   id: ClothingOuterEVASuitNfsd
-  name: ColSec EVA suit
-  description: An EVA suit with a built-in helmet commonly issued to ColSec personnel.
+  name: TSFMC EVA suit
+  description: An EVA suit with a built-in helmet commonly issued to TSFMC personnel.
   components:
   - type: Sprite
     sprite: _NF/Clothing/OuterClothing/Suits/eva_color.rsi

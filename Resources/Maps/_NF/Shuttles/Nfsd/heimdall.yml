@@ -34,6 +34,7 @@ entities:
       name: grid
     - type: Transform
       pos: -0.453125,-0.453125
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -415,7 +416,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Heimdall
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2

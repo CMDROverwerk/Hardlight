@@ -98,8 +98,8 @@ public abstract partial class SharedBorgSystem : EntitySystem
 
     private void OnUIOpenAttempt(EntityUid uid, BorgChassisComponent component, ActivatableUIOpenAttemptEvent args)
     {
-        // borgs generaly can't view their own ui
-        if (args.User == uid && !component.CanOpenSelfUi)
+        // borgs can't view their own ui
+        if (args.User == uid)
             args.Cancel();
     }
 
@@ -123,14 +123,5 @@ public abstract partial class SharedBorgSystem : EntitySystem
 
         var sprintDif = movement.BaseWalkSpeed / movement.BaseSprintSpeed;
         args.ModifySpeed(1f, sprintDif);
-    }
-
-    /// <summary>
-    /// Sets <see cref="BorgModuleComponent.DefaultModule"/>.
-    /// </summary>
-    public void SetBorgModuleDefault(Entity<BorgModuleComponent> ent, bool newDefault)
-    {
-        ent.Comp.DefaultModule = newDefault;
-        Dirty(ent);
     }
 }

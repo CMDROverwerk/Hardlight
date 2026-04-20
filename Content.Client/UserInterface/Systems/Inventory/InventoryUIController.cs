@@ -79,7 +79,7 @@ public sealed class InventoryUIController : UIController, IOnStateEntered<Gamepl
     {
         if (_strippingWindow != null)
         {
-            _strippingWindow.Close();
+            _strippingWindow.Dispose();
             _strippingWindow = null;
         }
 

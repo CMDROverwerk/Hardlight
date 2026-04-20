@@ -47,8 +47,8 @@
   - type: StaticPrice
     price: 20 # Frontier 40<20
   - type: LimitedCharges
-    maxCharges: 50
-    lastCharges: 50
+    maxCharges: 15
+    lastCharges: 15
   - type: PhysicalComposition
     materialComposition:
       Steel: 100
@@ -84,7 +84,7 @@
     heldPrefix: ammo
   - type: PhysicalComposition
     materialComposition:
-      Steel: 30
-      Plastic: 30
+      Steel: 10
+      Plastic: 10
   - type: StaticPrice
     price: 30

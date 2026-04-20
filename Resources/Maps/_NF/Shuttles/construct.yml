@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/02/2025 23:28:43
-  entityCount: 94
+  entityCount: 95
 maps: []
 grids:
 - 1
@@ -25,6 +25,7 @@ entities:
       name: Construct
     - type: Transform
       pos: -0.47499943,-0.47500038
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -117,7 +118,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Construct
-    - type: InitRepairSnapshot
 - proto: AirlockExternalGlass
   entities:
   - uid: 45
@@ -573,6 +573,13 @@ entities:
     components:
     - type: Transform
       pos: 2.5,1.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 75
+    components:
+    - type: Transform
+      pos: 1.5,1.5
       parent: 1
 - proto: SubstationBasic
   entities:

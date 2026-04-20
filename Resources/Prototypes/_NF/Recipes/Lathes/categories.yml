@@ -46,7 +46,3 @@
 - type: latheCategory
   id: NFInflatables
   name: lathe-category-inflatables-nf
-  
-- type: latheCategory
-  id: Modules
-  name: lathe-category-modules

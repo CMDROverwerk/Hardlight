@@ -15,6 +15,7 @@ public sealed class SalvageMobRestrictionsSystem : EntitySystem
 {
     [Dependency] private readonly BodySystem _body = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
     [Dependency] private readonly PopupSystem _popupSystem = default!;
 
     public override void Initialize()
@@ -56,16 +57,10 @@ public sealed class SalvageMobRestrictionsSystem : EntitySystem
 
     private void OnRemoveGrid(EntityUid uid, SalvageMobRestrictionsGridComponent component, ComponentRemove args)
     {
-        if (!uid.IsValid() || !EntityManager.EntityExists(uid))
-            return;
-
-        foreach (var target in component.MobsToKill.ToArray())
+        foreach (EntityUid target in component.MobsToKill)
         {
-            if (!target.IsValid() || !EntityManager.EntityExists(target))
-                continue;
-
             // Don't destroy yourself, don't destroy things being destroyed.
-            if (uid == target || Terminating(target))
+            if (uid == target || MetaData(target).EntityLifeStage >= EntityLifeStage.Terminating)
                 continue;
 
             if (TryComp(target, out BodyComponent? body))
@@ -73,13 +68,13 @@ public sealed class SalvageMobRestrictionsSystem : EntitySystem
                 // Creates a pool of blood on death, but remove the organs.
                 var gibs = _body.GibBody(target, body: body, gibOrgans: true);
                 foreach (var gib in gibs)
-                    QueueDel(gib);
+                    Del(gib);
             }
             else
             {
                 // No body, probably a robot - explode it and delete the body
                 _explosion.QueueExplosion(target, ExplosionSystem.DefaultExplosionPrototypeId, 5, 10, 5);
-                QueueDel(target);
+                Del(target);
             }
         }
     }
@@ -146,11 +141,13 @@ public sealed class SalvageMobRestrictionsSystem : EntitySystem
 
     // Returns true if the given entity is invalid or terminating
     private bool Terminating(EntityUid uid)
+{
+    if (!TryComp(uid, out MetaDataComponent? meta))
     {
-        if (!TryComp(uid, out MetaDataComponent? meta))
-            return true;
-
-        return meta.EntityLifeStage >= EntityLifeStage.Terminating;
+        // Handle the case where MetaDataComponent does not exist
+        return true; // or false, depending on your desired behavior
     }
+    return meta.EntityLifeStage >= EntityLifeStage.Terminating;
+}
 }
 

@@ -656,19 +656,6 @@
       - state: inhand-right
       - state: inhand-right-unlit
         shader: unshaded
-  - type: ChameleonClothing
-    slot: [back]
-    default: ClothingBackpackMessengerHolding
-  - type: UserInterface
-    interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
-      enum.ChameleonUiKey.Key:
-        type: ChameleonBoundUserInterface
-  - type: Tag
-    tags:
-    - ScurretWearable
-    - WhitelistChameleon
 
 ## Antagonists / Contraband
 - type: entity
@@ -810,7 +797,7 @@
 - type: entity
   parent: ClothingBackpackMessengerContractor
   id: ClothingBackpackMessengerNfsdBrown
-  name: ColSec messenger bag
+  name: TSFMC messenger bag
   components:
   - type: Sprite
     sprite: _NF/Clothing/Back/Messenger/color.rsi
@@ -855,7 +842,7 @@
 - type: entity
   parent: ClothingBackpackMessengerContractor
   id: ClothingBackpackMessengerNfsdCream
-  name: ColSec messenger bag
+  name: TSFMC messenger bag
   components:
   - type: Sprite
     sprite: _NF/Clothing/Back/Messenger/color.rsi

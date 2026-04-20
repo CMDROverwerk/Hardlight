@@ -20,12 +20,11 @@ public sealed class DeliveryVisualizerSystem : VisualizerSystem<DeliveryComponen
         _appearance.TryGetData(uid, DeliveryVisuals.JobIcon, out string job, args.Component);
 
         if (string.IsNullOrEmpty(job))
-            job = UnknownIcon.ToString();
+            job = UnknownIcon;
 
         if (!_prototype.TryIndex<JobIconPrototype>(job, out var icon))
         {
-            var fallback = _prototype.Index<JobIconPrototype>(UnknownIcon).Icon;
-            SpriteSystem.LayerSetTexture((uid, args.Sprite), DeliveryVisualLayers.JobStamp, SpriteSystem.Frame0(fallback));
+            SpriteSystem.LayerSetTexture((uid, args.Sprite), DeliveryVisualLayers.JobStamp, SpriteSystem.Frame0(_prototype.Index("JobIconUnknown")));
             return;
         }
 

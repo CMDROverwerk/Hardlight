@@ -155,16 +155,6 @@
     overrides:
     - weed_dir0
     - weed_dir15
-  - type: Damageable
-    damageModifierSet: Wood
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 10
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
   - type: RandomSprite
     available:
     - 0:
@@ -344,9 +334,6 @@
     base: weedwall
     mode: Corners
   - type: XenoNestSurface
-  - type: Construction
-    graph: ResinStructures
-    node: XenoWeedsWall
 
 - type: edgeSpreader
   id: XenoWeeds

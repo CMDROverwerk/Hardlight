@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:19:01
-  entityCount: 364
+  entityCount: 365
 maps: []
 grids:
 - 1
@@ -34,6 +34,7 @@ entities:
     - type: MetaData
       name: PieCrust
     - type: Transform
+      parent: invalid
     - type: MapGrid
       chunks:
         -1,-1:
@@ -391,7 +392,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Piecrust
-    - type: InitRepairSnapshot
     - type: SpreaderGrid
     - type: NavMap
 - proto: AirAlarm
@@ -2337,6 +2337,13 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.5,2.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 277
+    components:
+    - type: Transform
+      pos: 5.5,1.5
       parent: 1
 - proto: StoolBar
   entities:

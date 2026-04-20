@@ -50,8 +50,6 @@ public sealed partial class MindTests
         - !type:GibBehavior { }
 ";
 
-    private static readonly ProtoId<DamageTypePrototype> BluntProtoId = "Blunt";
-
     [Test]
     public async Task TestCreateAndTransferMindToNewEntity()
     {
@@ -146,8 +144,7 @@ public sealed partial class MindTests
         await server.WaitAssertion(() =>
         {
             var damageable = entMan.GetComponent<DamageableComponent>(entity);
-
-            if (!protoMan.TryIndex<DamageTypePrototype>(BluntProtoId, out var prototype))
+            if (!protoMan.TryIndex<DamageTypePrototype>("Blunt", out var prototype))
             {
                 return;
             }

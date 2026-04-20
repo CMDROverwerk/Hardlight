@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:07:49
-  entityCount: 650
+  entityCount: 651
 maps: []
 grids:
 - 1
@@ -31,6 +31,7 @@ entities:
       name: Kilderkin
     - type: Transform
       pos: -0.5,-0.53125
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -563,7 +564,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Kilderkin
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -4078,6 +4078,13 @@ entities:
     components:
     - type: Transform
       pos: 1.5,3.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 511
+    components:
+    - type: Transform
+      pos: -2.5,6.5
       parent: 1
 - proto: StairStageDark
   entities:

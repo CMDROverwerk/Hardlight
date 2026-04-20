@@ -558,23 +558,8 @@ public sealed class GhostRoleSystem : EntitySystem
     /// </summary>
     public int GetGhostRoleCount()
     {
-        var staleRoles = new ValueList<uint>();
-        var count = 0;
-
-        foreach (var (id, (uid, _)) in _ghostRoles)
-        {
-            if (!TryComp<MetaDataComponent>(uid, out var meta) || meta.EntityLifeStage >= EntityLifeStage.Terminating)
-            {
-                staleRoles.Add(id);
-                continue;
-            }
-
-            if (!meta.EntityPaused)
-                count++;
-        }
-
-        PruneStaleGhostRoles(staleRoles);
-        return count;
+        var metaQuery = GetEntityQuery<MetaDataComponent>();
+        return _ghostRoles.Count(pair => metaQuery.GetComponent(pair.Value.Owner).EntityPaused == false);
     }
 
     /// <summary>
@@ -586,17 +571,11 @@ public sealed class GhostRoleSystem : EntitySystem
     public GhostRoleInfo[] GetGhostRolesInfo(ICommonSession? player)
     {
         var roles = new List<GhostRoleInfo>();
-        var staleRoles = new ValueList<uint>();
+        var metaQuery = GetEntityQuery<MetaDataComponent>();
 
         foreach (var (id, (uid, role)) in _ghostRoles)
         {
-            if (!TryComp<MetaDataComponent>(uid, out var meta) || meta.EntityLifeStage >= EntityLifeStage.Terminating)
-            {
-                staleRoles.Add(id);
-                continue;
-            }
-
-            if (meta.EntityPaused)
+            if (metaQuery.GetComponent(uid).EntityPaused)
                 continue;
 
 
@@ -636,22 +615,7 @@ public sealed class GhostRoleSystem : EntitySystem
             });
         }
 
-        PruneStaleGhostRoles(staleRoles);
         return roles.ToArray();
-    }
-
-    private void PruneStaleGhostRoles(ValueList<uint> staleRoles)
-    {
-        if (staleRoles.Count == 0)
-            return;
-
-        foreach (var id in staleRoles.Span)
-        {
-            if (_ghostRoles.Remove(id))
-                _ghostRoleRaffles.Remove(id);
-        }
-
-        UpdateAllEui();
     }
 
     private void OnPlayerAttached(PlayerAttachedEvent message)

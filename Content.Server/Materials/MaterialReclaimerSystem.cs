@@ -27,6 +27,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using System.Linq;
 using Content.Shared.Humanoid;
+using Content.Shared.Stacks; // Frontier
 
 namespace Content.Server.Materials;
 
@@ -234,13 +235,9 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
         if (!Resolve(item, ref composition, false))
             return;
 
-        var stackCount = 1;
-        if (TryComp<StackComponent>(item, out var materialStackComp))
-            stackCount = materialStackComp.Count;
-
         foreach (var (material, amount) in composition.MaterialComposition)
         {
-            var outputAmount = (int) (amount * efficiency * stackCount);
+            var outputAmount = (int) (amount * efficiency);
             _materialStorage.TryChangeMaterialAmount(reclaimer, material, outputAmount, storage);
         }
 
@@ -252,9 +249,9 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
                 out var materialOverflow);
             var amountConsumed = storedAmount - materialOverflow;
             _materialStorage.TryChangeMaterialAmount(reclaimer, storedMaterial, -amountConsumed, storage);
-            foreach (var stackEnt in stacks)
+            foreach (var stack in stacks)
             {
-                _stack.TryMergeToContacts(stackEnt);
+                _stack.TryMergeToContacts(stack);
             }
         }
     }
@@ -272,10 +269,6 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
 
         efficiency *= reclaimerComponent.Efficiency;
 
-        var stackCount = 1;
-        if (TryComp<StackComponent>(item, out var materialStackComp))
-            stackCount = materialStackComp.Count;
-
         var totalChemicals = new Solution();
 
         if (Resolve(item, ref composition, false))
@@ -283,7 +276,7 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
             foreach (var (key, value) in composition.ChemicalComposition)
             {
                 // TODO use ReagentQuantity
-                totalChemicals.AddReagent(key, value * efficiency * stackCount, false);
+                totalChemicals.AddReagent(key, value * efficiency, false);
             }
         }
 
@@ -293,7 +286,9 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
         if (reclaimerComponent.UseOldSolutionLogic &&
             TryComp<SolutionContainerManagerComponent>(item, out var solutionContainer))
         {
-            var solutionScale = efficiency * stackCount;
+            var solutionScale = efficiency;
+            if (TryComp<StackComponent>(item, out var stack))
+                solutionScale *= stack.Count;
             foreach (var (_, soln) in _solutionContainer.EnumerateSolutions((item, solutionContainer)))
             {
                 var solution = soln.Comp.Solution;
@@ -308,7 +303,9 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
             if (_solutionContainer.TryGetDrainableSolution(item, out _, out var drainableSolution))
             {
                 // Frontier: respect stacks and efficiency
-                var solutionScale = efficiency * stackCount;
+                var solutionScale = efficiency;
+                if (TryComp<StackComponent>(item, out var stack))
+                    solutionScale *= stack.Count;
                 drainableSolution.ScaleSolution(solutionScale); // Scale in situ, entity will be destroyed.
                 // End Frontier
                 totalChemicals.AddSolution(drainableSolution, _prototype);
@@ -320,7 +317,9 @@ public sealed class MaterialReclaimerSystem : SharedMaterialReclaimerSystem
             if (_solutionContainer.TryGetExtractableSolution(item, out _, out var extractableSolution))
             {
                 // Frontier: respect stacks and efficiency
-                var solutionScale = efficiency * stackCount;
+                var solutionScale = efficiency;
+                if (TryComp<StackComponent>(item, out var stack))
+                    solutionScale *= stack.Count;
                 extractableSolution.ScaleSolution(solutionScale); // Scale in situ, entity will be destroyed.
                 // End Frontier
                 totalChemicals.AddSolution(extractableSolution, _prototype);

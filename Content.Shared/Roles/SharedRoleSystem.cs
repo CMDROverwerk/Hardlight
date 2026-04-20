@@ -6,7 +6,6 @@ using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Roles.Jobs;
-using Content.Shared.Whitelist; // Starlight
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -20,14 +19,13 @@ namespace Content.Shared.Roles;
 
 public abstract class SharedRoleSystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!; // Starlight
-    [Dependency] private readonly SharedAudioSystem _audio = default!; // Starlight
-    [Dependency] private readonly IConfigurationManager _cfg = default!; // Starlight
+    [Dependency] private   readonly IConfigurationManager _cfg = default!;
+    [Dependency] private   readonly IEntityManager _entityManager = default!;
+    [Dependency] private   readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private   readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] protected readonly ISharedPlayerManager Player = default!;
-    [Dependency] private readonly IEntityManager _entityManager = default!; // Starlight
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!; // Starlight
-    [Dependency] private readonly SharedMindSystem _minds = default!; // Starlight
-    [Dependency] private readonly IPrototypeManager _prototypes = default!; // Starlight
+    [Dependency] private   readonly SharedAudioSystem _audio = default!;
+    [Dependency] private   readonly SharedMindSystem _minds = default!;
 
     private JobRequirementOverridePrototype? _requirementOverride;
 
@@ -363,20 +361,6 @@ public abstract class SharedRoleSystem : EntitySystem
     }
 
     /// <summary>
-    /// Starlight: Returns true if a mind has a role that matches a whitelist.
-    /// </summary>
-    public bool MindHasRole(Entity<MindComponent> mind, EntityWhitelist whitelist)
-    {
-        foreach (var roleEnt in mind.Comp.MindRoles)
-        {
-            if (_whitelist.IsWhitelistPass(whitelist, roleEnt))
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Finds the first mind role of a specific T type on a mind entity.
     /// Outputs entity components for the mind role's MindRoleComponent and for T
     /// </summary>
@@ -388,16 +372,8 @@ public abstract class SharedRoleSystem : EntitySystem
         [NotNullWhen(true)] out Entity<MindRoleComponent, T>? role) where T : IComponent
     {
         role = null;
-        if (mind.Comp is null)
-        {
-            if (!TryComp(mind.Owner, out MindComponent? mindComp))
-                return false;
-
-            mind.Comp = mindComp;
-        }
-// HardLight: Apparently single-handedly caused the unknown job bug.
-// I'm commenting it out instead of just deleting it for future historians.
-//            return false;
+        if (!Resolve(mind.Owner, ref mind.Comp))
+            return false;
 
         foreach (var roleEnt in mind.Comp.MindRoles)
         {

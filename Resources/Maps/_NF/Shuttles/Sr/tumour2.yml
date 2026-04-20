@@ -22,7 +22,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/06/2025 06:46:35
-  entityCount: 549
+  entityCount: 550
 maps: []
 grids:
 - 1
@@ -50,6 +50,7 @@ entities:
       name: Tumour
     - type: Transform
       pos: 0.5,0.5
+      parent: invalid
     - type: MapGrid
       chunks:
         -1,-1:
@@ -83,7 +84,6 @@ entities:
       fixtures: {}
     - type: BecomesStation
       id: Tumour
-    - type: InitRepairSnapshot
     - type: OccluderTree
     - type: Shuttle
     - type: GridPathfinding
@@ -1837,6 +1837,8 @@ entities:
     - type: Transform
       pos: -4.5,12.5
       parent: 1
+    - type: ShuttleConsoleLock
+      locked: False
     - type: ApcPowerReceiver
       powerLoad: 5
     - type: Battery
@@ -2926,6 +2928,13 @@ entities:
     components:
     - type: Transform
       pos: -4.5,0.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 361
+    components:
+    - type: Transform
+      pos: -4.5,7.5
       parent: 1
 - proto: StructureGunRackNfsd
   entities:

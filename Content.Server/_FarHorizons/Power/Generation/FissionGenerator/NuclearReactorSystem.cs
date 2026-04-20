@@ -16,7 +16,6 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared.Atmos;
-using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Radiation.Components;
@@ -28,6 +27,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using System.Linq;
+using Content.Shared.Atmos.Piping.Components;
 using Content.Shared._FarHorizons.Materials.Systems;
 using Content.Server.NodeContainer.Nodes;
 using Content.Shared.DeviceLinking.Events;
@@ -39,11 +39,7 @@ using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
-using Content.Shared.Rejuvenate;
 using Content.Shared.Throwing;
-using Content.Shared.Damage.Systems;
-using System.Diagnostics.CodeAnalysis;
-using Robust.Shared.Timing;
 
 namespace Content.Server._FarHorizons.Power.Generation.FissionGenerator;
 
@@ -75,31 +71,17 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly ThrowingSystem _throwingSystem = default!;
     [Dependency] private readonly TransformSystem _transformSystem = default!;
-    [Dependency] private readonly SharedPointLightSystem _lightSystem = default!;
-    [Dependency] private readonly AmbientSoundSystem _ambientSoundSystem = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-
-    private sealed class LogData
-    {
-        public TimeSpan CreationTime;
-        public float? SetControlRodInsertion;
-    }
-
-    private readonly Dictionary<KeyValuePair<EntityUid, EntityUid>, LogData> _logQueue = [];
-
     public override void Initialize()
     {
         base.Initialize();
 
         // Component events
-        SubscribeLocalEvent<NuclearReactorComponent, MapInitEvent>(OnInit);
+        SubscribeLocalEvent<NuclearReactorComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<NuclearReactorComponent, ComponentShutdown>(OnShutdown);
-
-        SubscribeLocalEvent<NuclearReactorComponent, DamageChangedEvent>(OnDamaged);
-        SubscribeLocalEvent<NuclearReactorComponent, RejuvenateEvent>(OnRejuvenate);
 
         // Atmos events
         SubscribeLocalEvent<NuclearReactorComponent, AtmosDeviceUpdateEvent>(OnUpdate);
+        SubscribeLocalEvent<NuclearReactorComponent, AtmosDeviceEnabledEvent>(OnEnable);
         SubscribeLocalEvent<NuclearReactorComponent, GasAnalyzerScanEvent>(OnAnalyze);
 
         // Item events
@@ -112,14 +94,14 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
 
         // Signal events
         SubscribeLocalEvent<NuclearReactorComponent, SignalReceivedEvent>(OnSignalReceived);
-        SubscribeLocalEvent<NuclearReactorComponent, PortDisconnectedEvent>(OnPortDisconnected);
 
-        // Anchor events
         SubscribeLocalEvent<NuclearReactorComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<NuclearReactorComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
     }
 
-    private void OnInit(EntityUid uid, NuclearReactorComponent comp, ref MapInitEvent args)
+    
+
+    private void OnInit(EntityUid uid, NuclearReactorComponent comp, ref ComponentInit args)
     {
         _signal.EnsureSinkPorts(uid, comp.ControlRodInsertPort, comp.ControlRodRetractPort);
 
@@ -132,23 +114,17 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         comp.NeutronGrid = new int[gridWidth, gridHeight];
 
         ApplyPrefab(uid, comp);
-
-        // I hate everything about this, but it ensures the audio doesn't just stop if you don't look at it
-        comp.AlarmAudioHighThermal = SpawnAttachedTo("ReactorAlarmEntity", new(uid, 0, 0));
-        comp.AlarmAudioHighTemp = SpawnAttachedTo("ReactorAlarmEntity", new(uid, 0, 0));
-        _ambientSoundSystem.SetSound(comp.AlarmAudioHighTemp.Value, new SoundPathSpecifier("/Audio/_FarHorizons/Machines/reactor_alarm_2.ogg"));
-        comp.AlarmAudioHighRads = SpawnAttachedTo("ReactorAlarmEntity", new(uid, 0, 0));
-        _ambientSoundSystem.SetSound(comp.AlarmAudioHighRads.Value, new SoundPathSpecifier("/Audio/_FarHorizons/Machines/reactor_alarm_3.ogg"));
     }
 
     #region Prefab
     private void ApplyPrefab(EntityUid uid, NuclearReactorComponent comp)
     {
-        var prefab = comp.Prefab == "random" ? GenerateRandomPrefab(comp) : GetPrefabFromProto(comp);
+        var prefab = comp.Prefab == "random" ? GenerateRandomPrefab(comp) : SelectPrefab(comp.Prefab);
         for (var x = 0; x < comp.ReactorGridWidth; x++)
             for (var y = 0; y < comp.ReactorGridHeight; y++)
             {
-                comp.ComponentGrid[x, y] = prefab.TryGetValue(new Vector2i(x, y), out var part) ? new ReactorPartComponent(part) : null;
+                if (x < prefab.GetLength(0) && y < prefab.GetLength(1))
+                    comp.ComponentGrid[x, y] = prefab[x, y] != null ? new ReactorPartComponent(prefab[x, y]!) : null;
                 comp.FluxGrid[x, y] = [];
             }
 
@@ -156,14 +132,25 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         UpdateGridVisual((uid, comp));
     }
 
-    private Dictionary<Vector2i, ReactorPartComponent> GenerateRandomPrefab(NuclearReactorComponent comp)
+    private static ReactorPartComponent?[,] SelectPrefab(string select) => select switch
     {
-        var exportDict = new Dictionary<Vector2i, ReactorPartComponent>();
+        "normal" => NuclearReactorPrefabs.Normal,
+        "normal5x5" => NuclearReactorPrefabs.Normal5x5,
+        "debug" => NuclearReactorPrefabs.Debug,
+        "meltdown" => NuclearReactorPrefabs.Meltdown,
+        "alignment" => NuclearReactorPrefabs.Alignment,
+        "arachne" => NuclearReactorPrefabs.Arachne,
+        "lens" => NuclearReactorPrefabs.Lens,
+        _ => NuclearReactorPrefabs.Empty,
+    };
+
+    private ReactorPartComponent?[,] GenerateRandomPrefab(NuclearReactorComponent comp)
+    {
+        var grid = new ReactorPartComponent?[comp.ReactorGridWidth, comp.ReactorGridHeight];
         for (var x = 0; x < comp.ReactorGridWidth; x++)
             for (var y = 0; y < comp.ReactorGridHeight; y++)
-                if (_random.Prob(comp.RandomPrefabFill))
-                    exportDict.Add(new Vector2i(x, y), RandomComponent());
-        return exportDict;
+                grid[x, y] = _random.Prob(0.3f) ? RandomComponent() : null;
+        return grid;
     }
 
     private ReactorPartComponent RandomComponent()
@@ -177,29 +164,12 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         comp.ProtoId = protoID;
         return comp;
     }
-
-    private Dictionary<Vector2i, ReactorPartComponent> GetPrefabFromProto(NuclearReactorComponent comp)
-    {
-        var exportDict = new Dictionary<Vector2i, ReactorPartComponent>();
-
-        if (!_prototypes.TryIndex<NuclearReactorPrefabPrototype>(comp.Prefab, out var proto) || proto.ReactorComponents == null)
-            return exportDict;
-
-        var compName = Factory.GetComponentName<ReactorPartComponent>();
-
-        foreach (var pair in proto.ReactorComponents)
-        {
-            if (!_prototypes.TryIndex(pair.Value, out var entProto)
-                || !entProto.TryGetComponent<ReactorPartComponent>(compName, out var reactorPart))
-                continue;
-
-            reactorPart.ProtoId = pair.Value;
-            exportDict.Add(pair.Key, reactorPart);
-        }
-
-        return exportDict;
-    }
     #endregion
+
+    private void OnEnable(Entity<NuclearReactorComponent> ent, ref AtmosDeviceEnabledEvent args)
+    {
+        //UpdateGridVisual(ent);
+    }
 
     private void OnAnalyze(EntityUid uid, NuclearReactorComponent comp, ref GasAnalyzerScanEvent args)
     {
@@ -225,7 +195,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         }
     }
 
-    private void OnPartChanged(EntityUid uid, NuclearReactorComponent component, ContainerModifiedMessage args)
+    private void OnPartChanged(EntityUid uid, NuclearReactorComponent component, ContainerModifiedMessage args) 
     {
         ReactorTryGetSlot(uid, "part_slot", out component.PartSlot!);
         UpdateUI(uid, component);
@@ -246,7 +216,17 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         if (comp.Melted)
             return;
 
-        if(!GetPipes(uid, comp, out var inlet, out var outlet))
+        // I wish I could do a lot of this stuff on init, but it gets mad if I try
+        if (!comp.InletEnt.HasValue || EntityManager.Deleted(comp.InletEnt.Value))
+            comp.InletEnt = SpawnAttachedTo("ReactorGasPipe", new(uid, comp.InletPos), rotation: Angle.FromDegrees(comp.InletRot));
+        if (!comp.OutletEnt.HasValue || EntityManager.Deleted(comp.OutletEnt.Value))
+            comp.OutletEnt = SpawnAttachedTo("ReactorGasPipe", new(uid, comp.OutletPos), rotation: Angle.FromDegrees(comp.OutletRot));
+
+        CheckAnchoredPipes(uid, comp);
+
+        if (!_nodeContainer.TryGetNode(comp.InletEnt.Value, comp.PipeName, out PipeNode? inlet))
+            return;
+        if (!_nodeContainer.TryGetNode(comp.OutletEnt.Value, comp.PipeName, out PipeNode? outlet))
             return;
 
         var gridWidth = comp.ReactorGridWidth;
@@ -298,49 +278,43 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         {
             for (var y = 0; y < gridHeight; y++)
             {
-                var ReactorComp = comp.ComponentGrid[x, y];
-
-                if (ReactorComp == null)
+                if (comp.ComponentGrid![x, y] != null)
                 {
+                    var ReactorComp = comp.ComponentGrid[x, y]!;
+
+                    if (ReactorComp.Properties == null)
+                        _partSystem.SetProperties(ReactorComp, out ReactorComp.Properties);
+
+                    var gas = _partSystem.ProcessGas(ReactorComp, ent, GasInput);
+                    GasInput.Volume -= ReactorComp.GasVolume;
+
+                    if (gas != null)
+                        _atmosphereSystem.Merge(outlet.Air, gas);
+
+                    _partSystem.ProcessHeat(ReactorComp, ent, GetGridNeighbors(comp, x, y), this);
+                    comp.TemperatureGrid[x, y] = ReactorComp.Temperature;
+
+                    if (ReactorComp.RodType == ReactorPartComponent.RodTypes.ControlRod && ReactorComp.IsControlRod)
+                    {
+                        AvgControlRodInsertion += ReactorComp.NeutronCrossSection;
+                        ReactorComp.ConfiguredInsertionLevel = comp.ControlRodInsertion;
+                        ControlRods++;
+                    }
+
+                    if (ReactorComp.Melted)
+                        MeltedComps++;
+
+                    comp.FluxGrid[x, y] = _partSystem.ProcessNeutrons(ReactorComp, comp.FluxGrid[x, y], uid, out var deltaT);
+                    TempChange += deltaT;
+
+                    TotalNRads += ReactorComp.Properties.NeutronRadioactivity;
+                    TotalRads += ReactorComp.Properties.Radioactivity;
+                    TotalSpent += ReactorComp.Properties.FissileIsotopes;
+                }
+                else
                     comp.TemperatureGrid[x, y] = 0;
-                    continue;
-                }
-
-                var gas = _partSystem.ProcessGas(ReactorComp, ent, GasInput);
-                GasInput.Volume -= ReactorComp.GasVolume;
-
-                if (gas != null)
-                    _atmosphereSystem.Merge(outlet.Air, gas);
-
-                _partSystem.ProcessHeat(ReactorComp, ent, GetGridNeighbors(comp, x, y), this);
-                comp.TemperatureGrid[x, y] = ReactorComp.Temperature;
-
-                if (ReactorComp.HasRodType(ReactorPartComponent.RodTypes.ControlRod) && ReactorComp.IsControlRod)
-                {
-                    ReactorComp.ConfiguredInsertionLevel = comp.ControlRodInsertion;
-                    ControlRods++;
-                }
-
-                if (ReactorComp.Melted)
-                    MeltedComps++;
-
-                comp.FluxGrid[x, y] = _partSystem.ProcessNeutrons(ReactorComp, comp.FluxGrid[x, y], out var deltaT);
-                TempChange += deltaT;
-
-                // Second check so that AvgControlRodInsertion represents the present instead of 1 tick in the past
-                if (ReactorComp.HasRodType(ReactorPartComponent.RodTypes.ControlRod) && ReactorComp.IsControlRod)
-                    AvgControlRodInsertion += ReactorComp.NeutronCrossSection;
-
-                TotalNRads += ReactorComp.Properties.NeutronRadioactivity;
-                TotalRads += ReactorComp.Properties.Radioactivity;
-                TotalSpent += ReactorComp.Properties.FissileIsotopes;
             }
         }
-        AvgControlRodInsertion /= ControlRods;
-
-        // Sound for the control rods moving, basically an audio cue that the reactor's doing something important
-        if (ControlRods > 0 && !MathHelper.CloseTo(comp.AvgInsertion, AvgControlRodInsertion))
-            _audio.PlayPvs(new SoundPathSpecifier("/Audio/_FarHorizons/Machines/relay_click.ogg"), uid);
 
         // Snapshot of the flux grid that won't get messed up by the neutron calculations
         var flux = new List<ReactorNeutron>[gridWidth, gridHeight];
@@ -382,19 +356,19 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
             }
         }
 
-        var CasingGas = ProcessCasingGas(comp, GasInput);
+        var CasingGas = ProcessCasingGas(comp, args, GasInput);
         if (CasingGas != null)
             _atmosphereSystem.Merge(outlet.Air, CasingGas);
 
         // If there's still input gas left over
         _atmosphereSystem.Merge(outlet.Air, GasInput);
 
-        comp.RadiationLevel = Math.Max(comp.RadiationLevel + TempRads, 0);
+        comp.RadiationLevel = Math.Clamp(comp.RadiationLevel + TempRads, 0, comp.MaximumRadiation);
 
         comp.NeutronCount = NeutronCount;
         comp.MeltedParts = MeltedComps;
         comp.DetectedControlRods = ControlRods;
-        comp.AvgInsertion = AvgControlRodInsertion;
+        comp.AvgInsertion = AvgControlRodInsertion / ControlRods;
         comp.TotalNRads = TotalNRads;
         comp.TotalRads = TotalRads;
         comp.TotalSpent = TotalSpent;
@@ -421,8 +395,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         var reactor = ent.Comp;
         var comp = EnsureComp<RadiationSourceComponent>(ent.Owner);
 
-        // Linear scaling up to maximum, logarithmic beyond that
-        comp.Intensity = (float)Math.Max(reactor.RadiationLevel <= reactor.MaximumRadiation ? reactor.RadiationLevel : reactor.MaximumRadiation + Math.Log(reactor.RadiationLevel - reactor.MaximumRadiation + 1), reactor.Melted ? reactor.MeltdownRadiation : 0);
+        comp.Intensity = Math.Max(reactor.RadiationLevel, reactor.Melted ? reactor.MeltdownRadiation : 0);
         reactor.RadiationLevel /= Math.Max(reactor.RadiationStability, 1);
     }
 
@@ -450,10 +423,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
 
     private void UpdateGasVolume(NuclearReactorComponent reactor)
     {
-        if (reactor.InletEnt == null || reactor.OutletEnt == null)
-            return;
-
-        if (!_nodeContainer.TryGetNode(reactor.InletEnt.Value, reactor.PipeName, out PipeNode? inlet) || !_nodeContainer.TryGetNode(reactor.OutletEnt.Value, reactor.PipeName, out PipeNode? outlet))
+        if (reactor.InletEnt == null || !_nodeContainer.TryGetNode(reactor.InletEnt.Value, reactor.PipeName, out PipeNode? inlet))
             return;
 
         var totalGasVolume = reactor.ReactorVesselGasVolume;
@@ -461,12 +431,13 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         for (var x = 0; x < reactor.ReactorGridWidth; x++)
             for (var y = 0; y < reactor.ReactorGridHeight; y++)
                 if (reactor.ComponentGrid![x, y] != null)
+                {
                     totalGasVolume += reactor.ComponentGrid[x, y]!.GasVolume;
+                }
         inlet.Volume = totalGasVolume;
-        outlet.Volume = totalGasVolume;
     }
 
-    private GasMixture? ProcessCasingGas(NuclearReactorComponent reactor, GasMixture inGas)
+    private GasMixture? ProcessCasingGas(NuclearReactorComponent reactor, AtmosDeviceUpdateEvent args, GasMixture inGas)
     {
         GasMixture? ProcessedGas = null;
         if (reactor.AirContents != null)
@@ -500,7 +471,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
 
         if (inGas != null && _atmosphereSystem.GetThermalEnergy(inGas) > 0)
         {
-            reactor.AirContents = inGas.RemoveVolume(reactor.ReactorVesselGasVolume);
+            reactor.AirContents = inGas.RemoveVolume(Math.Min(reactor.ReactorVesselGasVolume * _atmosphereSystem.PumpSpeedup() * args.dt, inGas.Volume));
 
             if (reactor.AirContents != null && reactor.AirContents.TotalMoles < 1)
             {
@@ -557,17 +528,9 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
                     var RC = comp.ComponentGrid[x, y];
                     if (RC == null)
                         return;
-                    MeltdownBadness += ((RC.Properties.Radioactivity * 2) + (RC.Properties.NeutronRadioactivity * 5) + (RC.Properties.FissileIsotopes * 10)) * (RC.Melted ? 2 : 1);
-                    if (RC.HasRodType(ReactorPartComponent.RodTypes.GasChannel))
-                    {
+                    MeltdownBadness += ((RC.Properties!.Radioactivity * 2) + (RC.Properties.NeutronRadioactivity * 5) + (RC.Properties.FissileIsotopes * 10)) * (RC.Melted ? 2 : 1);
+                    if (RC.RodType == ReactorPartComponent.RodTypes.GasChannel)
                         _atmosphereSystem.Merge(comp.AirContents, RC.AirContents ?? new());
-                        (RC.AirContents ?? new()).Clear();
-                    }
-
-                    comp.ComponentGrid[x, y] = null;
-                    comp.NeutronGrid[x, y] = 0;
-                    comp.FluxGrid[x, y] = [];
-                    QueueDel(comp.GridEntities[new(x, y)]);
                 }
             }
         }
@@ -588,19 +551,12 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/metal_break5.ogg"), uid);
         _explosionSystem.QueueExplosion(ent.Owner, "Radioactive", Math.Max(100, MeltdownBadness * 5), 1, 5, 0, canCreateVacuum: false);
 
-        var lightcomp = _lightSystem.EnsureLight(uid);
-        _lightSystem.SetEnergy(uid, 0.1f, lightcomp);
-        _lightSystem.SetFalloff(uid, 2, lightcomp);
-        _lightSystem.SetRadius(uid, (comp.ReactorGridWidth + comp.ReactorGridHeight) / 4, lightcomp);
-        _lightSystem.SetColor(uid, Color.FromHex("#FFAAAAFF"), lightcomp);
-
         // Reset grids
-        comp.ComponentGrid = new ReactorPartComponent[comp.ReactorGridWidth, comp.ReactorGridHeight]; // Not Array.Clear due to ammonia
+        Array.Clear(comp.ComponentGrid);
         Array.Clear(comp.NeutronGrid);
         Array.Clear(comp.TemperatureGrid);
         Array.Clear(comp.FluxGrid);
 
-        // This will Dirty() the reactor, so no need to declare it explicitly
         UpdateGridVisual(ent);
     }
 
@@ -613,14 +569,12 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         {
             _appearance.SetData(uid, ReactorVisuals.Lights, ReactorWarningLights.LightsOff);
             _appearance.SetData(uid, ReactorVisuals.Status, ReactorStatusLights.Off);
-            _appearance.SetData(uid, ReactorVisuals.Input, false);
-            _appearance.SetData(uid, ReactorVisuals.Output, false);
             return;
         }
 
         // Temperature & radiation warning
-        if (comp.Temperature >= comp.ReactorOverheatTemp || comp.RadiationLevel > comp.MaximumRadiation * 0.5)
-            if (comp.Temperature >= comp.ReactorFireTemp || comp.RadiationLevel > comp.MaximumRadiation)
+        if (comp.Temperature >= comp.ReactorOverheatTemp || comp.RadiationLevel > 15)
+            if (comp.Temperature >= comp.ReactorFireTemp || comp.RadiationLevel > 30)
                 _appearance.SetData(uid, ReactorVisuals.Lights, ReactorWarningLights.LightsMeltdown);
             else
                 _appearance.SetData(uid, ReactorVisuals.Lights, ReactorWarningLights.LightsWarning);
@@ -651,13 +605,46 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
     private void UpdateAudio(Entity<NuclearReactorComponent> ent)
     {
         var comp = ent.Comp;
+        var uid = ent.Owner;
 
-        if(Exists(comp.AlarmAudioHighThermal))
-            _ambientSoundSystem.SetAmbience(comp.AlarmAudioHighThermal.Value, !comp.Melted && comp.ThermalPower > comp.MaximumThermalPower);
-        if(Exists(comp.AlarmAudioHighTemp))
-            _ambientSoundSystem.SetAmbience(comp.AlarmAudioHighTemp.Value, !comp.Melted && comp.Temperature > comp.ReactorOverheatTemp);
-        if(Exists(comp.AlarmAudioHighRads))
-            _ambientSoundSystem.SetAmbience(comp.AlarmAudioHighRads.Value, !comp.Melted && comp.RadiationLevel > comp.MaximumRadiation * 0.5);
+        // Stop Alarms after meltdown
+        if(comp.Melted)
+        {
+            if (_audio.IsPlaying(comp.AlarmAudioHighThermal))
+                comp.AlarmAudioHighThermal = _audio.Stop(comp.AlarmAudioHighThermal);
+            if (_audio.IsPlaying(comp.AlarmAudioHighTemp))
+                comp.AlarmAudioHighTemp = _audio.Stop(comp.AlarmAudioHighTemp);
+            if (_audio.IsPlaying(comp.AlarmAudioHighRads))
+                comp.AlarmAudioHighRads = _audio.Stop(comp.AlarmAudioHighRads);
+            return;
+        }
+
+        if (comp.ThermalPower > comp.MaximumThermalPower)
+        {
+            if (!_audio.IsPlaying(comp.AlarmAudioHighThermal))
+                comp.AlarmAudioHighThermal = _audio.PlayPvs(new SoundPathSpecifier("/Audio/_FarHorizons/Machines/reactor_alarm_1.ogg"), uid, AudioParams.Default.WithLoop(true).WithVolume(-3))?.Entity;
+        }
+        else
+            if (_audio.IsPlaying(comp.AlarmAudioHighThermal))
+            comp.AlarmAudioHighThermal = _audio.Stop(comp.AlarmAudioHighThermal);
+
+        if (comp.Temperature > comp.ReactorOverheatTemp)
+        {
+            if (!_audio.IsPlaying(comp.AlarmAudioHighTemp))
+                comp.AlarmAudioHighTemp = _audio.PlayPvs(new SoundPathSpecifier("/Audio/_FarHorizons/Machines/reactor_alarm_2.ogg"), uid, AudioParams.Default.WithLoop(true).WithVolume(-3))?.Entity;
+        }
+        else
+            if (_audio.IsPlaying(comp.AlarmAudioHighTemp))
+            comp.AlarmAudioHighTemp = _audio.Stop(comp.AlarmAudioHighTemp);
+
+        if (comp.RadiationLevel > comp.MaximumRadiation * 0.5)
+        {
+            if (!_audio.IsPlaying(comp.AlarmAudioHighRads))
+                comp.AlarmAudioHighRads = _audio.PlayPvs(new SoundPathSpecifier("/Audio/_FarHorizons/Machines/reactor_alarm_3.ogg"), uid, AudioParams.Default.WithLoop(true).WithVolume(-3))?.Entity;
+        }
+        else
+            if (_audio.IsPlaying(comp.AlarmAudioHighRads))
+            comp.AlarmAudioHighRads = _audio.Stop(comp.AlarmAudioHighRads);
     }
 
     private void UpdateRadio(Entity<NuclearReactorComponent> ent)
@@ -746,12 +733,6 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         if (!_uiSystem.IsUiOpen(uid, NuclearReactorUiKey.Key))
             return;
 
-        if(reactor.Melted)
-        {
-            _uiSystem.CloseUi(uid, NuclearReactorUiKey.Key);
-            return;
-        }
-
         var gridWidth = reactor.ReactorGridWidth;
         var gridHeight = reactor.ReactorGridHeight;
 
@@ -768,6 +749,9 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
                         dict.Add(new(x,y), new ReactorSlotBUIData { NeutronCount = reactor.NeutronGrid[x, y] });
                     continue;
                 }
+
+                if (reactorPart.Properties == null)
+                    _partSystem.SetProperties(reactorPart, out reactorPart.Properties);
 
                 dict.Add(new(x, y), new ReactorSlotBUIData
                 {
@@ -792,7 +776,6 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
 
                ReactorTemp = reactor.Temperature,
                ReactorRads = reactor.RadiationLevel,
-               ReactorRadsMax = reactor.MaximumRadiation,
                ReactorTherm = reactor.ThermalPower,
 
                ControlRodActual = reactor.AvgInsertion,
@@ -824,7 +807,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
             _entityManager.RemoveComponent<ReactorPartComponent>(item);
             _entityManager.AddComponent(item, new ReactorPartComponent(part!));
 
-            _adminLog.Add(LogType.Action, $"{ToPrettyString(args.Actor):actor} removed {ToPrettyString(item):item} from position {pos.Y},{pos.X} in {ToPrettyString(ent):target}");
+            _adminLog.Add(LogType.Action, $"{ToPrettyString(args.Actor):actor} removed {ToPrettyString(item):item} from position {args.Position} in {ToPrettyString(ent):target}");
             comp.ComponentGrid[(int)pos.X, (int)pos.Y] = null;
         }
         else
@@ -834,7 +817,7 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
             else
                 return;
 
-            _adminLog.Add(LogType.Action, $"{ToPrettyString(args.Actor):actor} added {ToPrettyString(comp.PartSlot.Item):item} to position {pos.Y},{pos.X} in {ToPrettyString(ent):target}");
+            _adminLog.Add(LogType.Action, $"{ToPrettyString(args.Actor):actor} added {ToPrettyString(comp.PartSlot.Item):item} to position {args.Position} in {ToPrettyString(ent):target}");
             var proto = _entityManager.GetComponent<MetaDataComponent>(comp.PartSlot.Item.Value).EntityPrototype;
             comp.ComponentGrid[(int)pos.X, (int)pos.Y]!.ProtoId = proto != null ? proto.ID : "BaseReactorPart";
             _entityManager.DeleteEntity(comp.PartSlot.Item);
@@ -848,46 +831,8 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
     private void OnControlRodMessage(Entity<NuclearReactorComponent> ent, ref ReactorControlRodModifyMessage args)
     {
         if(AdjustControlRods(ent.Comp, args.Change))
-            // Data is sent to a log queue to avoid spamming the admin log when adjusting values rapidly
-            if(!_logQueue.TryGetValue(new(args.Actor, ent.Owner), out var value))
-                _logQueue.Add(new(args.Actor, ent.Owner), new LogData {
-                    CreationTime = _gameTiming.RealTime,
-                    SetControlRodInsertion = ent.Comp.ControlRodInsertion
-                });
-            else
-                value.SetControlRodInsertion = ent.Comp.ControlRodInsertion;
-
+            _adminLog.Add(LogType.Action, $"{ToPrettyString(args.Actor):actor} set control rod insertion of {ToPrettyString(ent):target} to {ent.Comp.ControlRodInsertion}");
         UpdateUI(ent.Owner, ent.Comp);
-    }
-
-    private float _accumulator = 0f;
-    private readonly float _threshold = 0.5f;
-
-    public override void Update(float frameTime)
-    {
-        _accumulator += frameTime;
-        if (_accumulator > _threshold)
-        {
-            UpdateLogs();
-            _accumulator = 0;
-        }
-
-        return;
-
-        void UpdateLogs()
-        {
-            var toRemove = new List<KeyValuePair<EntityUid, EntityUid>>();
-            foreach (var log in _logQueue.Where(log => !((_gameTiming.RealTime - log.Value.CreationTime).TotalSeconds < 2)))
-            {
-                toRemove.Add(log.Key);
-
-                if (log.Value.SetControlRodInsertion != null)
-                    _adminLog.Add(LogType.Action, $"{ToPrettyString(log.Key.Key):actor} set control rod insertion of {ToPrettyString(log.Key.Value):target} to {log.Value.SetControlRodInsertion}");
-            }
-
-            foreach (var kvp in toRemove)
-                _logQueue.Remove(kvp);
-        }
     }
     #endregion
 
@@ -910,22 +855,11 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         _adminLog.Add(LogType.Action, $"{ToPrettyString(args.Trigger):trigger} set control rod insertion of {ToPrettyString(uid):target} to {logtext}");
     }
 
-    private void OnPortDisconnected(EntityUid uid, NuclearReactorComponent comp, ref PortDisconnectedEvent args)
-    {
-        if (args.Port == comp.ControlRodInsertPort)
-            comp.InsertPortState = SignalState.Low;
-        if (args.Port == comp.ControlRodRetractPort)
-            comp.RetractPortState = SignalState.Low;
-    }
-
     #region Anchoring
     private void OnAnchorChanged(EntityUid uid, NuclearReactorComponent comp, ref AnchorStateChangedEvent args)
     {
         if (!args.Anchored)
-        {
             CleanUp(comp);
-            return;
-        }
     }
 
     private void OnUnanchorAttempt(EntityUid uid, NuclearReactorComponent comp, ref UnanchorAttemptEvent args)
@@ -954,33 +888,17 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
         return true;
     }
 
-    private bool GetPipes(EntityUid uid, NuclearReactorComponent comp, [NotNullWhen(true)] out PipeNode? inlet, [NotNullWhen(true)] out PipeNode? outlet)
+    private void CheckAnchoredPipes(EntityUid uid, NuclearReactorComponent comp)
     {
-        inlet = null;
-        outlet = null;
-
-        if (!comp.InletEnt.HasValue || EntityManager.Deleted(comp.InletEnt.Value))
-            comp.InletEnt = SpawnAttachedTo(comp.PipePrototype, new(uid, comp.InletPos), rotation: Angle.FromDegrees(comp.InletRot));
-        if (!comp.OutletEnt.HasValue || EntityManager.Deleted(comp.OutletEnt.Value))
-            comp.OutletEnt = SpawnAttachedTo(comp.PipePrototype, new(uid, comp.OutletPos), rotation: Angle.FromDegrees(comp.OutletRot));
-
         if (comp.InletEnt == null || comp.OutletEnt == null)
-            return false;
+            return;
 
         if (!Transform(comp.InletEnt.Value).Anchored || !Transform(comp.OutletEnt.Value).Anchored)
         {
-            _popupSystem.PopupEntity(Loc.GetString("reactor-unanchor-warning"), uid, PopupType.MediumCaution);
+            _popupSystem.PopupEntity(Loc.GetString("reactor-anchor-warning"), uid, PopupType.MediumCaution);
             CleanUp(comp);
             _transform.Unanchor(uid);
-            return false;
         }
-
-        if (!_nodeContainer.TryGetNode(comp.InletEnt.Value, comp.PipeName, out inlet))
-            return false;
-        if (!_nodeContainer.TryGetNode(comp.OutletEnt.Value, comp.PipeName, out outlet))
-            return false;
-
-        return true;
     }
     #endregion
 
@@ -988,56 +906,5 @@ public sealed class NuclearReactorSystem : SharedNuclearReactorSystem
     {
         QueueDel(comp.InletEnt);
         QueueDel(comp.OutletEnt);
-    }
-
-    private void OnDamaged(EntityUid uid, NuclearReactorComponent comp, ref DamageChangedEvent args)
-    {
-        if (!args.DamageIncreased || args.DamageDelta == null)
-            return;
-
-        var damage = (float)args.DamageDelta.GetTotal();
-        var destruction = 100;
-
-        var throwProb = Math.Clamp(damage / destruction, 0, 1);
-        var coords = _transformSystem.GetMapCoordinates(uid);
-        for (var x = 0; x < comp.ReactorGridWidth; x++)
-            for (var y = 0; y < comp.ReactorGridHeight; y++)
-                if (comp.ComponentGrid[x, y] != null && _random.Prob(throwProb))
-                {
-                    var reactorPart = comp.ComponentGrid[x, y];
-                    if (reactorPart == null)
-                        continue;
-
-                    EntityUid item;
-                    if (_random.Prob(0.5f) || reactorPart.Melted)
-                        item = Spawn("NuclearDebrisChunk", coords);
-                    else
-                    {
-                        item = Spawn(reactorPart.ProtoId, coords);
-                        _entityManager.RemoveComponent<ReactorPartComponent>(item);
-                        _entityManager.AddComponent(item, new ReactorPartComponent(reactorPart));
-                    }
-
-                    _throwingSystem.TryThrow(item, _random.NextAngle().ToVec().Normalized(), _random.NextFloat(8, 16), uid);
-                    _adminLog.Add(LogType.Action, $"Damage by {ToPrettyString(args.Origin):actor} removed {ToPrettyString(item):item} from position {x},{y} in {ToPrettyString(uid):target}");
-
-                    comp.ComponentGrid[x, y] = null;
-
-                    UpdateGridVisual((uid, comp));
-                    UpdateGasVolume(comp);
-                }
-    }
-
-    private void OnRejuvenate(EntityUid uid, NuclearReactorComponent comp, ref RejuvenateEvent args)
-    {
-        comp.Temperature = Atmospherics.T20C;
-        comp.LastSendTemperature = comp.Temperature;
-        comp.Melted = false;
-        comp.IsBurning = false;
-        comp.IsSmoking = false;
-        comp.RadiationLevel = 0;
-        comp.ThermalPower = 0;
-        comp.ControlRodInsertion = 2;
-        comp.ApplyPrefab = true;
     }
 }

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/04/2025 04:01:05
-  entityCount: 706
+  entityCount: 707
 maps: []
 grids:
 - 1
@@ -41,6 +41,7 @@ entities:
       name: grid
     - type: Transform
       pos: -0.484375,-0.5
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -717,7 +718,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Druid
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 108
@@ -4789,6 +4789,13 @@ entities:
     components:
     - type: Transform
       pos: -5.5,-13.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 3
+    components:
+    - type: Transform
+      pos: 0.5,-0.5
       parent: 1
 - proto: StoolBar
   entities:

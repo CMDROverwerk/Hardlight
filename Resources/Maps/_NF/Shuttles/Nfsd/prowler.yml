@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2025 23:59:36
-  entityCount: 723
+  entityCount: 724
 maps: []
 grids:
 - 1
@@ -34,6 +34,7 @@ entities:
       name: Prowler
     - type: Transform
       pos: 0,-10
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -480,7 +481,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Prowler
-    - type: InitRepairSnapshot
 - proto: AirlockExternalGlassNfsdLocked
   entities:
   - uid: 2
@@ -3612,6 +3612,14 @@ entities:
     components:
     - type: Transform
       pos: -7.5,-1.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 448
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 0.5,1.5
       parent: 1
 - proto: SteelBench
   entities:

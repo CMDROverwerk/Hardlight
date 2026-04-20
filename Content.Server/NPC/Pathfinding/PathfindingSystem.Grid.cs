@@ -54,9 +54,7 @@ public sealed partial class PathfindingSystem
         if (ev.Changes.Length == 0)
             return;
 
-        if (!TryComp<MapGridComponent>(ev.Entity, out var grid))
-            return;
-
+        var grid = Comp<MapGridComponent>(ev.Entity);
         foreach (var change in ev.Changes)
         {
             if (change.OldTile.IsEmpty == change.NewTile.IsEmpty)
@@ -307,8 +305,7 @@ public sealed partial class PathfindingSystem
         EnsureComp<GridPathfindingComponent>(ev.EntityUid);
 
         // Pathfinder refactor
-        if (!TryComp<MapGridComponent>(ev.EntityUid, out var mapGrid))
-            return;
+        var mapGrid = Comp<MapGridComponent>(ev.EntityUid);
 
         for (var x = Math.Floor(mapGrid.LocalAABB.Left); x <= Math.Ceiling(mapGrid.LocalAABB.Right + ChunkSize); x += ChunkSize)
         {
@@ -336,7 +333,7 @@ public sealed partial class PathfindingSystem
 
         var currentTime = _timing.CurTime;
 
-        if (comp.NextUpdate < currentTime && TryComp<MetaDataComponent>(gridUid, out var meta) && !meta.EntityPaused)
+        if (comp.NextUpdate < currentTime && !MetaData(gridUid).EntityPaused)
             comp.NextUpdate = currentTime + UpdateCooldown;
 
         var chunks = comp.DirtyChunks;

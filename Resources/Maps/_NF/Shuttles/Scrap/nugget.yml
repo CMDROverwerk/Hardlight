@@ -28,6 +28,7 @@ entities:
       name: Nugget
     - type: Transform
       pos: -0.13859749,-1.0273438
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -519,7 +520,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Nugget
-    - type: InitRepairSnapshot
 - proto: Airlock
   entities:
   - uid: 2
@@ -1885,6 +1885,13 @@ entities:
     components:
     - type: Transform
       pos: 3.5,-7.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 213
+    components:
+    - type: Transform
+      pos: 6.5,-5.5
       parent: 1
 - proto: StoolBar
   entities:

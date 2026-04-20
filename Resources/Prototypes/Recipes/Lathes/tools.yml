@@ -164,8 +164,8 @@
   id: SprayPainterAmmo
   result: SprayPainterAmmo
   materials:
-    Steel: 450
-    Plastic: 150
+    Steel: 150
+    Plastic: 50
 
 - type: latheRecipe
   parent: BaseToolRecipe

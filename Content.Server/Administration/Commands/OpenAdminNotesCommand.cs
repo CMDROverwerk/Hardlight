@@ -3,7 +3,6 @@ using Content.Server.Administration.Notes;
 using Content.Shared.Administration;
 using Robust.Server.Player;
 using Robust.Shared.Console;
-using Robust.Shared.Network;
 
 namespace Content.Server.Administration.Commands;
 
@@ -45,7 +44,7 @@ public sealed class OpenAdminNotesCommand : LocalizedCommands
                 return;
         }
 
-        await IoCManager.Resolve<IAdminNotesManager>().OpenEui(player, new NetUserId(notedPlayer));
+        await IoCManager.Resolve<IAdminNotesManager>().OpenEui(player, notedPlayer);
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)

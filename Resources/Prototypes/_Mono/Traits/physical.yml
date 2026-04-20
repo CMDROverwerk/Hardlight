@@ -3,11 +3,9 @@
   name: trait-prybar-prosthetics-name
   description: trait-prybar-prosthetics-desc
   category: Physical
-  cost: 5
+  cost: 2
   components:
-    - type: Prying
-      speedModifier: 0.2
-      pryPowered: true
+  - type: PrybarProsthetics
 
 - type: trait
   id: Vigor
@@ -104,7 +102,7 @@
   name: trait-thieving-name
   description: trait-thieving-desc
   category: Physical
-  cost: 5
+  cost: 3
   ##speciesBlacklist:
   ##- Felinid
   components:
@@ -118,7 +116,7 @@
   name: trait-bionic-legs-name
   description: trait-bionic-legs-desc
   category: Physical
-  cost: 6 # Hardlight, change from 2 to 4
+  cost: 4 # Hardlight, change from 2 to 4
   components:
   - type: BionicLegs
 
@@ -136,7 +134,8 @@
     components:
     - BorgChassis
   components:
-  - type: OsteogenesisImperfecta # HardLight
+  - type: GlassJaw
+    critDecrease: 50
 
 - type: trait
   id: Hemophilia
@@ -207,7 +206,7 @@
   name: trait-trap-avoider-name
   description: trait-trap-avoider-desc
   category: Physical
-  cost: 5
+  cost: 3
   speciesBlacklist:
     - Felinid
     - Harpy
@@ -223,9 +222,6 @@
   cost: 6
   speciesBlacklist:
     - IPC
-  blacklist: # HardLight
-    components:
-    - BorgChassis
   components:
     - type: PsionicBonusChance
       flatBonus: 1
@@ -250,7 +246,6 @@
   speciesBlacklist:
   - IPC
   - Dwarf
-  - Synth # HardLight
   blacklist:
     components:
     - BorgChassis
@@ -311,8 +306,6 @@
   description: trait-dermal-armor-desc
   category: Physical
   cost: 6
-  mutuallyExclusiveTraits:
-  - PoolToy
   components:
   - type: DamageProtectionBuff
     modifiers:
@@ -340,7 +333,7 @@
   name: trait-temperature-tolerance-name
   description: trait-temperature-tolerance-desc
   category: Physical
-  cost: 2
+  cost: 1
   components:
   - type: TemperatureProtection
     coolingCoefficient: 0.6
@@ -350,7 +343,7 @@
   name: trait-alcohol-tolerance-name
   description: trait-alcohol-tolerance-desc
   category: Physical
-  cost: 2
+  cost: 1
   mutuallyExclusiveTraits:
   - LightweightDrunk
   - LiquorLifeline
@@ -372,17 +365,13 @@
   cost: 10
   mutuallyExclusiveTraits:
   - Hemophilia
-  - UnnaturalRegen
-  - NaturalRegen
   speciesBlacklist:
   - IPC
-  - Avali
-  - Synth # HardLight
   blacklist:
     components:
     - BorgChassis
   components:
   - type: PlateletFactories
     intervalSeconds: 1
-    healPerSecond: .3
+    healPerSecond: .5
     critMultiplier: .25

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:02:36
-  entityCount: 230
+  entityCount: 231
 maps: []
 grids:
 - 1
@@ -28,9 +28,9 @@ entities:
       name: Honker
     - type: Transform
       pos: -0.6250305,0.875
+      parent: invalid
     - type: BecomesStation
       id: Honker
-    - type: InitRepairSnapshot
     - type: MapGrid
       chunks:
         0,0:
@@ -1326,6 +1326,13 @@ entities:
     components:
     - type: Transform
       pos: -0.5,12.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 169
+    components:
+    - type: Transform
+      pos: 2.5,10.5
       parent: 1
 - proto: StatueBananiumClown
   entities:

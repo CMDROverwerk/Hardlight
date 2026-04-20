@@ -61,7 +61,7 @@
 - type: entity
   parent: IDCardStandard
   id: CadetIDCard
-  name: ColSec private ID card
+  name: TSFMC private ID card
   components:
   - type: PresetIdCard
     job: Cadet
@@ -78,7 +78,7 @@
 - type: entity
   parent: CadetIDCard
   id: DeputyIDCard
-  name: ColSec corporal ID card
+  name: TSFMC corporal ID card
   components:
   - type: PresetIdCard
     job: Deputy
@@ -91,7 +91,7 @@
 - type: entity
   parent: CadetIDCard
   id: BrigmedicNFIDCard
-  name: ColSec brigmedic ID card
+  name: TSFMC brigmedic ID card
   components:
   - type: PresetIdCard
     job: Brigmedic
@@ -104,7 +104,7 @@
 - type: entity
   parent: CadetIDCard
   id: SergeantIDCard
-  name: ColSec lieutenant ID card
+  name: TSFMC lieutenant ID card
   components:
   - type: PresetIdCard
     job: SeniorOfficer
@@ -117,7 +117,7 @@
 - type: entity
   parent: CadetIDCard
   id: BailiffIDCard
-  name: ColSec captain ID card
+  name: TSFMC captain ID card
   components:
   - type: PresetIdCard
     job: Bailiff
@@ -130,7 +130,7 @@
 - type: entity
   parent: [CadetIDCard, BaseCommandContraband]
   id: ShriffIDCard
-  name: ColSec colonel ID card
+  name: TSFMC colonel ID card
   components:
   - type: PresetIdCard
     job: Sheriff
@@ -145,7 +145,7 @@
 - type: entity
   parent: CadetIDCard
   id: NFDetectiveIDCard
-  name: ColSec detective ID card
+  name: TSFMC detective ID card
   components:
   - type: PresetIdCard
     job: NFDetective

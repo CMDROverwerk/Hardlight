@@ -30,10 +30,8 @@ public sealed class DrunkOverlay : Overlay
     public DrunkOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _drunkShader = _prototypeManager.Index(DrunkShaderId).InstanceUnique();
+        _drunkShader = _prototypeManager.Index<ShaderPrototype>("Drunk").InstanceUnique();
     }
-
-    private static readonly ProtoId<ShaderPrototype> DrunkShaderId = "Drunk";
 
     protected override void FrameUpdate(FrameEventArgs args)
     {

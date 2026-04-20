@@ -180,7 +180,7 @@
 # Equipment
 - type: latheRecipe
   id: MechEquipmentDrill
-  result: WeaponMechMeleeDrill
+  result: WeaponMechMelleDrill
   completetime: 10
   materials:
     Steel: 1000
@@ -188,7 +188,7 @@
 
 - type: latheRecipe
   id: MechEquipmentDrillDiamond
-  result: WeaponMechMeleeDrillDiamond
+  result: WeaponMechMelleDrillDiamond
   completetime: 10
   materials:
     Steel: 1000

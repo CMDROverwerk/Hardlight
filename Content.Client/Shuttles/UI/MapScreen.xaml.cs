@@ -172,7 +172,7 @@ public sealed partial class MapScreen : BoxContainer
                 break;
         }
 
-        if (IsPingBlocked())
+        if (IsFTLBlocked())
         {
             MapRebuildButton.Disabled = true;
             ClearMapObjects();
@@ -447,27 +447,12 @@ public sealed partial class MapScreen : BoxContainer
         }
     }
 
-    /// <summary>
-    /// Returns true if we shouldn't be able to select the Scan for Objects button.
-    /// </summary>
-    private bool IsPingBlocked()
-    {
-        return _state switch
-        {
-            FTLState.Available or FTLState.Cooldown => false,
-            _ => true,
-        };
-    }
-
     private void OnMapObjectPress(IMapObject mapObject)
     {
-        if (IsPingBlocked())
+        if (IsFTLBlocked())
             return;
 
         var coordinates = _shuttles.GetMapCoordinates(mapObject);
-
-        if (coordinates.MapId == MapId.Nullspace) // HardLight
-            return;
 
         // If it's our map then scroll, otherwise just set position there.
         MapRadar.SetMap(coordinates.MapId, coordinates.Position, recentering: true);
@@ -560,7 +545,7 @@ public sealed partial class MapScreen : BoxContainer
             BumpMapDequeue();
         }
 
-        if (!IsPingBlocked() && _nextPing < curTime)
+        if (!IsFTLBlocked() && _nextPing < curTime)
         {
             MapRebuildButton.Disabled = false;
         }

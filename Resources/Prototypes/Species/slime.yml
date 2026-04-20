@@ -12,10 +12,7 @@
 - type: speciesBaseSprites
   id: MobSlimeSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobSlimeHead
-    HeadSide: MobHumanoidAnyMarking
     Hair: MobSlimeMarkingFollowSkin
     FacialHair: MobSlimeMarkingFollowSkin
     UndergarmentTop: MobHumanoidAnyMarking
@@ -42,9 +39,6 @@
   points:
     Hair:
       points: 1
-      required: false
-    HeadSide:
-      points: 2
       required: false
     FacialHair:
       points: 1

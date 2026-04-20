@@ -37,11 +37,4 @@ public abstract class SharedExplosionSystem : EntitySystem
     public virtual void TriggerExplosive(EntityUid uid, ExplosiveComponent? explosive = null, bool delete = true, float? totalIntensity = null, float? radius = null, EntityUid? user = null)
     {
     }
-
-    /// <summary>
-    /// This forces the explosion system to re-calculate the explosion intensity required to destroy all airtight entities.
-    /// </summary>
-    public virtual void ReloadMap()
-    {
-    }
 }

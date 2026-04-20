@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:49:32
-  entityCount: 961
+  entityCount: 962
 maps: []
 grids:
 - 1
@@ -31,6 +31,7 @@ entities:
       name: Dragonfly
     - type: Transform
       pos: -0.5,-0.453125
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -412,7 +413,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Dragonfly
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -2378,7 +2378,7 @@ entities:
     - type: Transform
       pos: 7.5,9.5
       parent: 1
-- proto: ComputerTabletopBroken
+- proto: ComputerTabletopSalvageExpedition
   entities:
   - uid: 349
     components:
@@ -5278,6 +5278,14 @@ entities:
     components:
     - type: Transform
       pos: 9.5,-8.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 761
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.5,1.5
       parent: 1
 - proto: SubstationBasic
   entities:

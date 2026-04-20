@@ -15,8 +15,6 @@
 - type: speciesBaseSprites
   id: MobReptilianSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobReptilianHead
     Hair: MobHumanoidAnyMarking
     FacialHair: MobHumanoidAnyMarking
@@ -63,7 +61,7 @@
       points: 2
       required: false
     HeadSide:
-      points: 2
+      points: 1
       required: false
     UndergarmentTop:
       points: 1

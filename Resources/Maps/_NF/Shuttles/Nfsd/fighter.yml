@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2025 23:21:48
-  entityCount: 114
+  entityCount: 115
 maps: []
 grids:
 - 1
@@ -26,9 +26,9 @@ entities:
       name: Fighter
     - type: Transform
       pos: -0.15940452,-1.515625
+      parent: invalid
     - type: BecomesStation
       id: Fighter
-    - type: InitRepairSnapshot
     - type: MapGrid
       chunks:
         0,0:
@@ -702,6 +702,14 @@ entities:
     components:
     - type: Transform
       pos: -1.5,-1.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 83
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 0.5,0.5
       parent: 1
 - proto: Stool
   entities:

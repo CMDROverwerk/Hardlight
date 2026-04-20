@@ -68,7 +68,6 @@
         powerGenerationEfficiency: 1
         reactantBreakdownRate: 0.0001
   - type: RadiationReceiver
-  - type: RadCritterSpawnLocation
   - type: RadCollectorSignal # Goobstation
   - type: AutomationSlots # Goobstation
     slots:
@@ -82,7 +81,6 @@
       - RadLow
       - RadFull
   - type: PowerSupplier
-  - type: ThermalSignature # Mono
   - type: Anchorable
   - type: Rotatable
   - type: Pullable
@@ -100,7 +98,6 @@
         whitelist:
           components:
           - GasTank
-  - type: HLPersistOnShipSave # HardLight
   - type: UseDelay
     delay: 1
 

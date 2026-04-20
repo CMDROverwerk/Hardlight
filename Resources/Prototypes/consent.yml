@@ -1,8 +1,7 @@
-- type: consentToggle
-  id: Vore
-
-- type: consentToggle
-  id: Digestion
+# - type: consentToggle No mechanics for this
+ # id: Vore
+  # name: Vore
+  # description: Allow yourself to be devoured by anyone... or anything.
 
 # - type: consentToggle
   # id: Digestion
@@ -48,11 +47,3 @@
   id: NSFWDescriptions
   name: See NSFW Descriptions
   description: Turn this on to see any temporary descriptions that are flagged as NSFW.
-
-- type: consentToggle
-  id: MindControl
-  name: Interact with mind control
-  description: Allow yourself to be mind-controlled/hypnotised/brainwashed.
-
-- type: consentToggle
-  id: NoClone

@@ -1,15 +1,14 @@
 - type: entity
   parent: ClothingHeadsetAlt
   id: ClothingHeadsetAltTsfmc
-  name: ColSec over-ear headset
+  name: TSFMC over-ear headset
   components:
-  # HardLight: Redundancy
-  #- type: ContainerFill
-  #  containers:
-  #    key_slots:
-  #    - EncryptionKeyCommon
-  #    - EncryptionKeyNfsd
-  #    - EncryptionKeyCommand
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommon
+      - EncryptionKeyNfsd
+      - EncryptionKeyCommand
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
   - type: Clothing
@@ -18,13 +17,12 @@
 - type: entity
   parent: ClothingHeadsetAlt
   id: ClothingHeadsetAltTsfmcCommander
-  name: ColSec command over-ear headset
+  name: TSFMC command over-ear headset
   components:
-  # HardLight: Redundancy
-  #- type: ContainerFill
-  #  containers:
-  #    key_slots:
-  #    - EncryptionKeyStationMaster
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyStationMaster
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
   - type: Clothing
@@ -33,44 +31,36 @@
 - type: entity
   parent: ClothingHeadset
   id: ClothingHeadsetTsfmc
-  name: ColSec headset
+  name: TSFMC headset
   components:
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
   - type: Clothing
     sprite: Clothing/Ears/Headsets/security.rsi
-  # HardLight: Redundancy
-  #- type: ContainerFill
-  #  containers:
-  #    key_slots:
-  #    - EncryptionKeyCommon
-  #    - EncryptionKeyNfsd
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommon
+      - EncryptionKeyNfsd
 
 - type: entity
-  parent: [ClothingHeadsetUSSP] # HardLight: Parented to base headset.
+  parent: ClothingHeadsetAlt
   id: ClothingHeadsetUSSPCommand
   name: USSP command headset
   components:
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
-    state: icon_alt # HardLight
   - type: Clothing
     sprite: Clothing/Ears/Headsets/security.rsi
-    equippedState: alt-equipped-EARS # HardLight
   - type: ContainerFill
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - USSPCommand
-    - USSP
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - USSPCommand
-    - USSP
-  # HardLight end
+    containers:
+      key_slots:
+      - EncryptionKeyCommon
+      - EncryptionKeyUssp
+      - EncryptionKeyUsspCommand
 
 - type: entity
-  parent: [ClothingHeadsetAlt, BaseC3Contraband, ContrabandClothing] # HardLight: Added BaseC3Contraband and ContrabandClothing.
+  parent: ClothingHeadsetAlt
   id: ClothingHeadsetUSSP
   name: USSP headset
   components:
@@ -78,11 +68,8 @@
     sprite: Clothing/Ears/Headsets/security.rsi
   - type: Clothing
     sprite: Clothing/Ears/Headsets/security.rsi
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - USSP
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - USSP
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommon
+      - EncryptionKeyUssp

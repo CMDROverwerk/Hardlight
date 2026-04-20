@@ -149,6 +149,7 @@
       Min: 1
       Max: 4
       PotencyDivisor: 25
+  preventSwabbing: true # they're bees
 
 - type: seed
   id: everyspice
@@ -195,5 +196,5 @@
   chemicals:
     Primatine:
       Min: 4
-      Max: 14
+      Max: 16
       PotencyDivisor: 10

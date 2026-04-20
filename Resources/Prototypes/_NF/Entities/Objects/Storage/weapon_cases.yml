@@ -105,8 +105,6 @@
   description: A reinforced casing for storing important documents.
   suffix: Short
   components:
-  - type: ExplosionResistance
-    damageCoefficient: 0
   - type: Sprite
     sprite: _NF/Objects/Storage/Cases/documentcaseshort.rsi
   - type: Item
@@ -114,13 +112,12 @@
   - type: Storage
     maxItemSize: Normal
     grid:
-    - 0,0,3,4 # fits 4 4x1 blueprint
+    - 0,0,3,0 # fits a 4x1 blueprint
     whitelist:
       tags:
       - BlueprintAutolathe
       - Document
       - Paper
-      - CoordinatesDisk
 
 - type: entity
   name: weapon case
@@ -154,30 +151,3 @@
       - Armor
       tags:
       - Cartridge
-
-- type: entity
-  name: weapon case
-  parent: WeaponCaseHeavy
-  id: WeaponCaseFlammable
-  description: A reinforced casing for storing flammable armaments.
-  suffix: Heavy
-  components:
-  - type: MultiHandedItem
-  - type: Sprite
-    sprite: _NF/Objects/Storage/Cases/guncaseheavy.rsi
-  - type: Item
-    sprite: _NF/Objects/Storage/Cases/guncaseheavy.rsi
-    size: Ginormous
-    shape:
-    - 0,0,10,7
-  - type: Storage
-    maxItemSize: Ginormous
-    grid:
-    - 0,0,9,7
-    whitelist:
-      components:
-      - Gun
-      - Armor
-      tags:
-      - Flammable
-      - FireHelmet

@@ -24,7 +24,7 @@ public sealed partial class JukeboxComponent : Component
     public JukeboxPlaybackMode PlaybackMode = JukeboxPlaybackMode.Single;
     // End Frontier: Shuffle & Repeat
 
-    [AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public EntityUid? AudioStream;
 
     /// <summary>

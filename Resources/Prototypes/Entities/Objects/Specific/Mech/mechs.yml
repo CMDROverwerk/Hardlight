@@ -6,7 +6,6 @@
   - type: MobMover
   - type: Mech
     maxEquipmentAmount: 2
-    airtight: true
   - type: MechAir
   - type: AirFilter
     # everything except oxygen and nitrogen
@@ -30,9 +29,7 @@
     - NitrousOxide
     - Frezon
     #- Helium3 TODO: fusion
-  - type: HLAllowStrapMovement # Hardlight
   - type: AirIntake
-  - type: CryoPodAir
   # for intake and filter to work
   - type: AtmosDevice
     requireAnchored: false
@@ -119,15 +116,6 @@
       - !type:DoActsBehavior
         acts: ["Destruction"]
   # Goobstation Change Start
-  - type: UnpoweredFlashlight # Goobstation mech lights for all mechs its unpowered to match hardsuits
-  - type: PointLight
-    enabled: false
-    softness: 5
-    autoRot: true
-    mask: /Textures/Effects/LightMasks/cone.png
-    radius: 7
-    energy: 3
-    netsync: false
   - type: GenericVisualizer
     visuals:
       enum.PaperLabelVisuals.HasLabel:

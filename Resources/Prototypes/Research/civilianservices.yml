@@ -16,8 +16,6 @@
   - SeedExtractorMachineCircuitboard
   - HydroponicsTrayMachineCircuitboard
   - ReagentGrinderIndustrialMachineCircuitboard
-  - SyntheticSwab
-  - SwabApplicator
   - PlantAnalyzer # Frontier
   - NFBlueprintPlantAnalyzerEmpty # Frontier
   - NFBlueprintPlantBagOfHolding # Frontier
@@ -71,22 +69,25 @@
   tier: 1
   cost: 7500
   recipeUnlocks:
-    - ComputerTelevisionCircuitboard
-    - SynthesizerInstrument
-    - DawInstrumentMachineCircuitboard
-    - MassMediaCircuitboard
-    - JukeboxCircuitBoard
+  - ComputerTelevisionCircuitboard
+  - SynthesizerInstrument
+  - BorgModuleMusique
+  - BorgModuleClowning
+  - DawInstrumentMachineCircuitboard
+  - MassMediaCircuitboard
+  - JukeboxCircuitBoard
 
 - type: technology
   id: RoboticCleanliness
   name: research-technology-robotic-cleanliness
   icon:
-    sprite: Mobs/Silicon/Chassis/janitor/default.rsi # Hardlight
-    state: borg
+    sprite: Mobs/Silicon/chassis.rsi
+    state: janitor
   discipline: CivilianServices
   tier: 1
   cost: 5000
   recipeUnlocks:
+  - BorgModuleLightReplacer
   - BorgModuleAdvancedCleaning
   - PortablePumpMachineCircuitBoard # Frontier
 
@@ -178,21 +179,6 @@
   - MedicalCyberneticEyes
 # Shitmed Change End
 
-# Starlight start, # HardLight: Had to do it due to our current research system.
-- type: technology
-  id: SLCyberneticEnhancements
-  name: research-technology-cybernetic-enhancements
-  icon:
-    sprite: _Starlight/Objects/Specific/Medical/implants.rsi
-    state: eyes_night
-  discipline: CivilianServices
-  tier: 3
-  cost: 15000
-  recipeUnlocks:
-  - EyeImplantNightVision
-  - EyeImplantThermalVision
-# Starlight end
-
 - type: technology
   id: AdvancedCleaning
   name: research-technology-advanced-cleaning
@@ -278,7 +264,6 @@
   cost: 10000
   recipeUnlocks:
   - BluespaceBeaker
-  - BluespaceCryobeaker
   - SyringeBluespace
   - JugBluespace # Frontier
   - VialBluespace # Frontier

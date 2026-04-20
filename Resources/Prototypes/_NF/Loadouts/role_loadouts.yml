@@ -146,17 +146,18 @@
 - type: roleLoadout
   id: JobStationTrafficController
   groups:
-  - StationRepNeck
-  - StationRepHead
-  - StationRepGloves
-  - StationRepBackpack
-  - StationRepOuterClothing
-  - StationRepForcedOuterClothing
-  - StationRepJumpsuit
+  - StcHead
+  - ContractorNeck
+  - StcJumpsuit
+  - StcGloves # HL - Add lingerie
+  - ContractorBackpack
+  - ContractorOuterClothing
+  - StcForcedOuterClothing
+  - StcShoes
   - ContractorFace
   - ContractorGlasses
   - ContractorBelt
-  - StationRepEars
+  - StcEars
   - ContractorBoxSurvival
   - ContractorWallet
   - ContractorCartridge
@@ -164,8 +165,6 @@
   - ContractorBackpackItems
   - ContractorHandItems
   - NFSpeciesSpecific
-  - ContractorShoes
-  - StationRepPDA
 
 - type: roleLoadout
   id: JobStationRepresentative

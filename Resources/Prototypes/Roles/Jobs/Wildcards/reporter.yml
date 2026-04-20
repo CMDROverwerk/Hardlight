@@ -10,7 +10,6 @@
   access: # Frontier
   - Service # Frontier
   - Maintenance # Frontier
-  - Journalism # HL
   accessGroups: # Frontier
   - GeneralAccess # Frontier
 
@@ -19,8 +18,7 @@
   equipment:
     shoes: ClothingShoesColorWhite
     id: ReporterPDA
-    ears: ClothingHeadsetAltRadioHost
-  storage:
-    back:
-    - RadioServerFlatpack
-    - RadioRigFlatpack
+    ears: ClothingHeadsetService
+  #storage:
+    #back:
+    #- Stuff

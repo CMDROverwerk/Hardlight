@@ -25,9 +25,9 @@
       completed:
       - !type:SpawnPrototype
         prototype: SheetPlasteel
-        amount: 30
+        amount: 10
       - !type:SpawnPrototype
         prototype: MaterialBluespace
-        amount: 25
+        amount: 5
       - !type:EmptyAllContainers
       - !type:DeleteEntity

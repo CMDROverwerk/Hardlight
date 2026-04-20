@@ -17,8 +17,6 @@
 - type: speciesBaseSprites
   id: MobArachnidSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobArachnidHead
     Snout: MobHumanoidAnyMarking
     Hair: MobHumanoidAnyMarking
@@ -67,7 +65,7 @@
       points: 1
       required: false
     HeadSide:
-      points: 3
+      points: 1
       required: true
       defaultMarkings: [ ArachnidCheliceraeDownwards ]
     Chest:

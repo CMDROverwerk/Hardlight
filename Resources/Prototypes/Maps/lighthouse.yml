@@ -3,13 +3,13 @@
   mapName: Lighthouse
   mapPath: /Maps/lighthouse.yml # Floofstation
   minPlayers: 0
-  maxPlayers: 200
+  maxPlayers: 55
   stations:
     Lighthouse:
       stationProto: StandardNanotrasenStation
       components:
-      #- type: StationEmergencyShuttle
-      #  emergencyShuttlePath: /Maps/Shuttles/emergency.yml
+      - type: StationEmergencyShuttle
+        emergencyShuttlePath: /Maps/Shuttles/emergency.yml
       - type: StationNameSetup
         mapNameTemplate: '{0} Lighthouse {1}'
         nameGenerator:

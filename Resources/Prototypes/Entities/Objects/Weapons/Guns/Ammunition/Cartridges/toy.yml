@@ -9,7 +9,6 @@
       - Cartridge
       - CartridgeCap
   - type: CartridgeAmmo
-    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Casings/capgun_casing.rsi
     layers:

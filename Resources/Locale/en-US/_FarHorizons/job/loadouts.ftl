@@ -1,1 +1,0 @@
-loadout-window-title-loadout = { $job } loadout

@@ -15,8 +15,6 @@
 - type: speciesBaseSprites
   id: MobGoblinSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobGoblinHead
     Hair: MobHumanoidAnyMarking
     FacialHair: MobHumanoidAnyMarking

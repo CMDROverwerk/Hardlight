@@ -36,6 +36,7 @@ entities:
       name: Barnacle
     - type: Transform
       pos: 0.78109145,1.3831177
+      parent: invalid
     - type: MapGrid
       chunks:
         -1,-1:
@@ -485,7 +486,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Barnacle
-    - type: InitRepairSnapshot
     - type: SpreaderGrid
     - type: NavMap
 - proto: AirAlarm

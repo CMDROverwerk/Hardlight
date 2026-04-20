@@ -24,6 +24,7 @@ entities:
       name: grid
     - type: Transform
       pos: -0.546875,-0.5
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -442,7 +443,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Duchess
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 231

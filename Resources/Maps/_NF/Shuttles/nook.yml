@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/04/2025 20:16:57
-  entityCount: 303
+  entityCount: 304
 maps: []
 grids:
 - 1
@@ -38,6 +38,7 @@ entities:
       name: grid
     - type: Transform
       pos: -3.7997794,0.9478884
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -439,7 +440,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Nook
-    - type: InitRepairSnapshot
     - type: IFF
       color: '#FFFFFFFF'
       flags: IsPlayerShuttle
@@ -2064,6 +2064,13 @@ entities:
     components:
     - type: Transform
       pos: -1.5,-4.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 237
+    components:
+    - type: Transform
+      pos: 2.5,-6.5
       parent: 1
 - proto: SteelBench
   entities:

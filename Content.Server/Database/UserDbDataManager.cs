@@ -47,24 +47,14 @@ public sealed class UserDbDataManager : IPostInjectInit
     {
         _users.Remove(session.UserId, out var data);
         if (data == null)
-        {
-            _sawmill.Warning($"Did not have cached data in ClientDisconnect for user {session}.");
-            return;
-        }
+            throw new InvalidOperationException("Did not have cached data in ClientDisconnect!");
 
         data.Cancel.Cancel();
         data.Cancel.Dispose();
 
-        foreach (var onDisconnect in _onPlayerDisconnect.ToArray())
+        foreach (var onDisconnect in _onPlayerDisconnect)
         {
-            try
-            {
-                onDisconnect(session);
-            }
-            catch (Exception e)
-            {
-                _sawmill.Error($"OnPlayerDisconnect callback failed for {session}: {e}");
-            }
+            onDisconnect(session);
         }
     }
 
@@ -76,7 +66,7 @@ public sealed class UserDbDataManager : IPostInjectInit
         try
         {
             var tasks = new List<Task>();
-            foreach (var action in _onLoadPlayer.ToArray())
+            foreach (var action in _onLoadPlayer)
             {
                 tasks.Add(action(session, cancel));
             }
@@ -87,7 +77,7 @@ public sealed class UserDbDataManager : IPostInjectInit
 
             cancel.ThrowIfCancellationRequested();
 
-            foreach (var action in _onFinishLoad.ToArray())
+            foreach (var action in _onFinishLoad)
             {
                 action(session);
             }

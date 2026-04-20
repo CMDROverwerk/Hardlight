@@ -132,10 +132,10 @@
   - type: FlashImmunity
   - type: IntrinsicRadioTransmitter
     channels:
-    - ColSec # HardLight
+    - Nfsd
   - type: ActiveRadio
     channels:
-    - ColSec # HardLight
+    - Nfsd
   - type: MeleeWeapon
     damage:
       types:

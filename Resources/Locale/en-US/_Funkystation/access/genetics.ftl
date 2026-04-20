@@ -1,1 +1,0 @@
-access-level-genetics = Genetics

@@ -1,5 +1,5 @@
 - type: entity
-  name: ColSec energy sword
+  name: TSFMC energy sword
   parent: [BaseC2ContrabandUnredeemable, EnergySword]
   id: EnergySwordNfsd
   description: A very loud & dangerous sword with a beam made of pure, concentrated plasma. Cuts through unarmored targets like butter.
@@ -23,7 +23,7 @@
   - type: ItemToggleMeleeWeapon
     activatedDamage:
         types: # Slightly less total damage than wielded crusher glaive has
-          Heat: 6
+          Heat: 8
           Piercing: 2
           Structural: 40 # +10 damage compared to crusher glaive
     deactivatedSecret: true
@@ -46,13 +46,6 @@
     - Belt
     - back
     - suitStorage
-  - type: MeleeWeapon
-    wideAnimationRotation: -135
-    attackRate: 4
-    damage:
-      types:
-        Blunt: 2
-    autoAttack: true
   - type: ToggleableLightVisuals
     spriteLayer: blade
     inhandVisuals:
@@ -67,9 +60,6 @@
   - type: Tag
     tags:
     - Pickaxe
-  - type: Contraband
-    turnInValues:
-      FrontierUplinkCoin: 0
   - type: StaticPrice
     price: 200
   - type: MiningGatheringSoft

@@ -5601,6 +5601,41 @@ entities:
             2685: -18.60001,-10.259648
             2686: -18.846893,-8.106161
         - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign1
+          decals:
+            954: 31,0
+        - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign2
+          decals:
+            953: 32,0
+        - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign3
+          decals:
+            952: 33,0
+        - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign4
+          decals:
+            951: 34,0
+        - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign5
+          decals:
+            950: 35,0
+        - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign6
+          decals:
+            949: 36,0
+        - node:
+            color: '#FFFFFFFF'
+            id: SpaceStationSign7
+          decals:
+            948: 37,0
+        - node:
             angle: 1.5707963267948966 rad
             color: '#FFFFFFFF'
             id: StandClearGreyscale
@@ -145919,6 +145954,14 @@ entities:
     - type: Transform
       pos: 32.59941,-20.510296
       parent: 2
+- proto: MagazinePistolSubMachineGunTopMounted
+  entities:
+  - uid: 14233
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 42.740047,-41.364567
+      parent: 2
 - proto: MagicDiceBag
   entities:
   - uid: 7963
@@ -194802,6 +194845,14 @@ entities:
     components:
     - type: Transform
       pos: 32.609486,-26.580791
+      parent: 2
+- proto: WeaponSubMachineGunWt550
+  entities:
+  - uid: 4430
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 42.421173,-41.240723
       parent: 2
 - proto: WeaponTurretSyndicateBroken
   entities:

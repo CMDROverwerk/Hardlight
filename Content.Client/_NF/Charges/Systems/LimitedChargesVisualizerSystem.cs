@@ -2,15 +2,12 @@ using Content.Client._NF.Charges.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Rounding;
 using Robust.Client.GameObjects;
-using Robust.Shared.Graphics.RSI;
-using Robust.Client.Graphics;
 
 namespace Content.Client._NF.Charges.Systems;
 
 // Limited charge visualizer - essentially a copy of the magazine visuals.
 public sealed partial class LimitedChargesVisualizerSystem : EntitySystem
 {
-    [Dependency] private readonly SpriteSystem _sprite = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -23,10 +20,10 @@ public sealed partial class LimitedChargesVisualizerSystem : EntitySystem
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite)) return;
 
-        if (_sprite.LayerMapTryGet((uid, sprite), LimitedChargesVisualLayers.Charges, out var chargeLayer, false))
+        if (sprite.LayerMapTryGet(LimitedChargesVisualLayers.Charges, out var chargeLayer))
         {
-            _sprite.LayerSetRsiState((uid, sprite), chargeLayer, new RSI.StateId($"{component.ChargePrefix}-{component.ChargeSteps - 1}"));
-            _sprite.LayerSetVisible((uid, sprite), chargeLayer, false);
+            sprite.LayerSetState(chargeLayer, $"{component.ChargePrefix}-{component.ChargeSteps - 1}");
+            sprite.LayerSetVisible(chargeLayer, false);
         }
     }
 
@@ -47,13 +44,13 @@ public sealed partial class LimitedChargesVisualizerSystem : EntitySystem
         int chargeLayer;
         if (step == 0 && !component.ZeroVisible)
         {
-            if (_sprite.LayerMapTryGet((uid, sprite), LimitedChargesVisualLayers.Charges, out chargeLayer, false))
-                _sprite.LayerSetVisible((uid, sprite), chargeLayer, false);
+            if (sprite.LayerMapTryGet(LimitedChargesVisualLayers.Charges, out chargeLayer))
+                sprite.LayerSetVisible(chargeLayer, false);
         }
-        else if (_sprite.LayerMapTryGet((uid, sprite), LimitedChargesVisualLayers.Charges, out chargeLayer, false))
+        else if (sprite.LayerMapTryGet(LimitedChargesVisualLayers.Charges, out chargeLayer))
         {
-            _sprite.LayerSetVisible((uid, sprite), chargeLayer, true);
-            _sprite.LayerSetRsiState((uid, sprite), chargeLayer, new RSI.StateId($"{component.ChargePrefix}-{step}"));
+            sprite.LayerSetVisible(chargeLayer, true);
+            sprite.LayerSetState(chargeLayer, $"{component.ChargePrefix}-{step}");
         }
     }
 }

@@ -17,7 +17,7 @@ using Content.Server.GameTicking; // Frontier
 using Content.Server._NF.Salvage.Expeditions.Structure; // Frontier
 using Content.Server._NF.Salvage.Expeditions;
 using Content.Shared.Salvage; // Frontier
-using RobustTimer = Robust.Shared.Timing.Timer; // HardLight
+using Robust.Shared.GameObjects; // HARDLIGHT: For SpawnTimer extension method
 
 namespace Content.Server.Salvage;
 
@@ -29,11 +29,6 @@ public sealed partial class SalvageSystem
 
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!; // Frontier
-
-    private const int ExpeditionReturnPositionRetries = 20; // HardLight
-    private const float ExpeditionReturnMinDistance = 200f; // HardLight
-    private const float ExpeditionReturnMinRange = 750f; // HardLight
-    private const float ExpeditionReturnMaxRange = 3500f; // HardLight
 
     private void InitializeRunner()
     {
@@ -78,19 +73,7 @@ public sealed partial class SalvageSystem
     /// </summary>
     private void Announce(EntityUid mapUid, string text)
     {
-        if (!TryComp<MapComponent>(mapUid, out var map))
-        {
-            Log.Warning($"Skipping salvage announcement for {ToPrettyString(mapUid)} because the map component is no longer available.");
-            return;
-        }
-
-        var mapId = map.MapId;
-
-        if (!_mapSystem.TryGetMap(mapId, out var sender) || sender == null || sender == EntityUid.Invalid)
-        {
-            Log.Warning($"Skipping salvage announcement for {ToPrettyString(mapUid)} because map {mapId} is no longer registered.");
-            return;
-        }
+        var mapId = Comp<MapComponent>(mapUid).MapId;
 
         // I love TComms and chat!!!
         _chat.ChatMessageToManyFiltered(
@@ -98,7 +81,7 @@ public sealed partial class SalvageSystem
             ChatChannel.Radio,
             text,
             text,
-            sender.Value, // HardLight: _mapManager.GetMapEntityId(mapId)<sender
+            _mapManager.GetMapEntityId(mapId),
             false,
             true,
             null);
@@ -112,7 +95,7 @@ public sealed partial class SalvageSystem
             return;
         }
 
-        // HardLight: Allow multiple shuttles to FTL into an expedition.
+        // HARDLIGHT: Allow multiple shuttles to FTL into an expedition.
         // Previously the destination was disabled after first arrival, blocking reinforcements and recovery ops.
         // Keep destination enabled so long as expedition exists; consoles will continue to show it as a target.
         if (!dest.Enabled)
@@ -131,7 +114,7 @@ public sealed partial class SalvageSystem
         if (component.Stage != ExpeditionStage.Added)
             return;
 
-        // HardLight: Update the station's expedition data via the console
+        // HARDLIGHT: Update the station's expedition data via the console
         if (component.Console != null && TryComp<SalvageExpeditionConsoleComponent>(component.Console.Value, out var consoleComp))
         {
             var data = GetStationExpeditionData(component.Console.Value);
@@ -197,7 +180,7 @@ public sealed partial class SalvageSystem
         if (!TryComp<SalvageExpeditionComponent>(ev.FromMapUid, out var expedition))
             return;
 
-        // HardLight: Update the station's expedition data via the console
+        // HARDLIGHT: Update the station's expedition data via the console
         if (expedition.Console != null && TryComp<SalvageExpeditionConsoleComponent>(expedition.Console.Value, out var consoleComp))
         {
             var data = GetStationExpeditionData(expedition.Console.Value);
@@ -221,7 +204,7 @@ public sealed partial class SalvageSystem
         // Last shuttle has left so finish the mission.
         if (ev.FromMapUid.HasValue && Exists(ev.FromMapUid.Value))
         {
-            // HardLight: Clean up console state before deleting expedition
+            // HARDLIGHT: Clean up console state before deleting expedition
             CleanupExpeditionConsoleState(ev.FromMapUid.Value);
             QueueDel(ev.FromMapUid.Value);
         }
@@ -275,43 +258,74 @@ public sealed partial class SalvageSystem
                 ftlTime = MathF.Min(ftlTime, _shuttle.DefaultStartupTime);
                 var shuttleQuery = AllEntityQuery<ShuttleComponent, TransformComponent>();
 
-                if (!TryGetExpeditionReturnMap(out var returnMapUid, out var targetSource)) // HardLight
-                {
-                    Log.Error($"Could not resolve expedition return map (DefaultMap or ColComm) for expedition {uid}; shuttles may be stuck.");
-                    continue;
-                }
-
-                var targetMapId = Comp<MapComponent>(returnMapUid).MapId;
-                var existingPositions = GetExistingGridPositions(targetMapId);
-
-                // HardLight: FTL all shuttles on the expedition map, regardless of station component
+                // HARDLIGHT: FTL all shuttles on the expedition map, regardless of station component
                 // This ensures shuttles get sent home even with the new console system
                 while (shuttleQuery.MoveNext(out var shuttleUid, out var shuttle, out var shuttleXform))
                 {
                     if (shuttleXform.MapUid != uid || HasComp<FTLComponent>(shuttleUid))
                         continue;
 
-                    var dropLocation = PickExpeditionReturnDropLocation(existingPositions); // HardLight
+                    // Frontier: try to find a potential destination for ship that doesn't collide with other grids.
+                    var mapId = _gameTicker.DefaultMap;
+                    if (!_mapSystem.TryGetMap(mapId, out var mapUid))
+                    {
+                        Log.Error($"Could not get DefaultMap EntityUID, shuttle {shuttleUid} may be stuck on expedition.");
+                        continue;
+                    }
 
-                    _shuttle.FTLToCoordinates(shuttleUid, shuttle, new EntityCoordinates(returnMapUid, dropLocation), 0f, ftlTime, TravelTime); // mapUid.Value<returnMapUid
-                    Log.Info($"Normal timeout: FTLing shuttle {shuttleUid} home from expedition {uid} via {targetSource}"); // Added via {targetSource}
+                    // Destination generator parameters (move to CVAR?)
+                    int numRetries = 20; // Maximum number of retries
+                    float minDistance = 200f; // Minimum distance from another object, in meters
+                    float minRange = 750f; // Minimum distance from sector centre, in meters
+                    float maxRange = 3500f; // Maximum distance from sector centre, in meters
+
+                    // Get a list of all grid positions on the destination map
+                    List<Vector2> gridCoords = new();
+                    var gridQuery = EntityManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+                    while (gridQuery.MoveNext(out var _, out _, out var xform))
+                    {
+                        if (xform.MapID == mapId)
+                            gridCoords.Add(_transform.GetWorldPosition(xform));
+                    }
+
+                    Vector2 dropLocation = _random.NextVector2(minRange, maxRange);
+                    for (int i = 0; i < numRetries; i++)
+                    {
+                        bool positionIsValid = true;
+                        foreach (var station in gridCoords)
+                        {
+                            if (Vector2.Distance(station, dropLocation) < minDistance)
+                            {
+                                positionIsValid = false;
+                                break;
+                            }
+                        }
+
+                        if (positionIsValid)
+                            break;
+
+                        // No good position yet, pick another random position.
+                        dropLocation = _random.NextVector2(minRange, maxRange);
+                    }
+
+                    _shuttle.FTLToCoordinates(shuttleUid, shuttle, new EntityCoordinates(mapUid.Value, dropLocation), 0f, ftlTime, TravelTime);
+                    Log.Info($"Normal timeout: FTLing shuttle {shuttleUid} home from expedition {uid}");
                     // End Frontier:  try to find a potential destination for ship that doesn't collide with other grids.
                 }
             }
 
             if (remaining < TimeSpan.Zero)
             {
-                if (comp.ReturnTriggered) // HardLight
-                    continue;
+                // HARDLIGHT: Mission ended; FTL all shuttles out immediately before cleanup.
+                FTLAllShuttlesHome(uid, comp, 10f); // 10s travel time on forced end
 
-                comp.ReturnTriggered = true; // HardLight
-
-                // HardLight: Mission ended; FTL all shuttles out immediately before cleanup.
-                FTLAllShuttlesHome(uid, 10f); // 10s travel time on forced end
-
-                // Clean up console state; delete only after no shuttles remain on expedition map. // HardLight: Reworded
+                // Clean up console state; map deletion scheduled after shuttles depart.
                 CleanupExpeditionConsoleState(uid);
-                QueueExpeditionDeletionWhenEmpty(uid); // HardLight
+                uid.SpawnTimer(TimeSpan.FromSeconds(15f), () =>
+                {
+                    if (Exists(uid))
+                        QueueDel(uid);
+                });
             }
         }
 
@@ -379,7 +393,7 @@ public sealed partial class SalvageSystem
         // End Frontier: mission-specific logic
     }
 
-    // HardLight: Clean up console state when expedition ends
+    // HARDLIGHT: Clean up console state when expedition ends
     private void CleanupExpeditionConsoleState(EntityUid expeditionUid)
     {
         if (!TryComp<SalvageExpeditionComponent>(expeditionUid, out var component))
@@ -397,15 +411,15 @@ public sealed partial class SalvageSystem
                 data.ActiveMission = 0;
                 data.CanFinish = false;
                 data.Cooldown = false;
-                // HardLight: Clear missions immediately to prevent UI confusion
+                // HARDLIGHT: Clear missions immediately to prevent UI confusion
                 data.Missions.Clear();
 
                 // Update console to show cleared state
                 UpdateConsole((component.Console.Value, consoleComp));
 
-                // HardLight: Generate new missions after a shorter delay to reduce confusion
+                // HARDLIGHT: Generate new missions after a shorter delay to reduce confusion
                 var consoleUid = component.Console.Value;
-                RobustTimer.Spawn(TimeSpan.FromSeconds(0.5), () => // consoleUid.SpawnTimer<RobustTimer.Spawn
+                consoleUid.SpawnTimer(TimeSpan.FromSeconds(0.5), () =>
                 {
                     if (Exists(consoleUid) && TryComp<SalvageExpeditionConsoleComponent>(consoleUid, out var comp))
                     {
@@ -429,145 +443,60 @@ public sealed partial class SalvageSystem
     }
 
     /// <summary>
-    /// HardLight: Resolve a return destination map for expedition egress.
-    /// Prefers the round's DefaultMap, then falls back to ColComm.
-    /// </summary>
-    private bool TryGetExpeditionReturnMap(out EntityUid targetMapUid, out string targetSource)
-    {
-        targetMapUid = EntityUid.Invalid;
-        targetSource = string.Empty;
-
-        var defaultMapId = _gameTicker.DefaultMap;
-        if (_mapSystem.TryGetMap(defaultMapId, out var defaultMapUid) && defaultMapUid != null && defaultMapUid != EntityUid.Invalid)
-        {
-            targetMapUid = (EntityUid) defaultMapUid;
-            targetSource = "DefaultMap";
-            return true;
-        }
-
-        var colcommQuery = AllEntityQuery<StationColcommComponent>();
-        if (!colcommQuery.MoveNext(out var colcommComp))
-            return false;
-
-        if (colcommComp.MapEntity != null && Exists(colcommComp.MapEntity.Value))
-        {
-            targetMapUid = colcommComp.MapEntity.Value;
-            targetSource = "ColComm.MapEntity";
-            return true;
-        }
-
-        if (colcommComp.Entity != null && Exists(colcommComp.Entity.Value))
-        {
-            var colcommXform = Transform(colcommComp.Entity.Value);
-            if (colcommXform.MapUid != null && Exists(colcommXform.MapUid.Value))
-            {
-                targetMapUid = colcommXform.MapUid.Value;
-                targetSource = "ColComm.GridMap";
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private List<Vector2> GetExistingGridPositions(MapId mapId) // HardLight
-    {
-        var positions = new List<Vector2>();
-        var gridQuery = EntityManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
-
-        while (gridQuery.MoveNext(out var _, out var _, out var xform))
-        {
-            if (xform.MapID == mapId)
-                positions.Add(_transform.GetWorldPosition(xform));
-        }
-
-        return positions;
-    }
-
-    private Vector2 PickExpeditionReturnDropLocation(List<Vector2> existingPositions) // HardLight
-    {
-        var minDistanceSquared = ExpeditionReturnMinDistance * ExpeditionReturnMinDistance;
-        var dropLocation = _random.NextVector2(ExpeditionReturnMinRange, ExpeditionReturnMaxRange);
-
-        for (var i = 0; i < ExpeditionReturnPositionRetries; i++)
-        {
-            var valid = true;
-
-            foreach (var pos in existingPositions)
-            {
-                if ((pos - dropLocation).LengthSquared() < minDistanceSquared)
-                {
-                    valid = false;
-                    break;
-                }
-            }
-
-            if (valid)
-                break;
-
-            dropLocation = _random.NextVector2(ExpeditionReturnMinRange, ExpeditionReturnMaxRange);
-        }
-
-        // Reserve this location so subsequent shuttles in the same batch spread out.
-        existingPositions.Add(dropLocation);
-        return dropLocation;
-    }
-
-    /// <summary>
-    /// HardLight: FTL all shuttles currently on an expedition map back to the home map.
+    /// HARDLIGHT: FTL all shuttles currently on an expedition map back to the default map.
     /// </summary>
     /// <param name="expeditionMapUid">Map entity containing the expedition.</param>
+    /// <param name="expedition">Expedition component (for state / travel time).</param>
     /// <param name="hyperspaceTime">Optional travel time override.</param>
-    private void FTLAllShuttlesHome(EntityUid expeditionMapUid, float? hyperspaceTime = null)
+    private void FTLAllShuttlesHome(EntityUid expeditionMapUid, SalvageExpeditionComponent expedition, float? hyperspaceTime = null)
     {
         var shuttleQuery = AllEntityQuery<ShuttleComponent, TransformComponent>();
-        if (!TryGetExpeditionReturnMap(out var returnMapUid, out var targetSource))
+        var mapId = _gameTicker.DefaultMap;
+        if (!_mapSystem.TryGetMap(mapId, out var targetMapUid))
         {
-            Log.Error($"No valid return map found (DefaultMap or ColComm) for expedition FTL egress from {expeditionMapUid}.");
+            Log.Error("Default map not found for expedition FTL egress.");
             return;
         }
 
-        var targetMapId = Comp<MapComponent>(returnMapUid).MapId;
-        var existingPositions = GetExistingGridPositions(targetMapId);
+        // Precompute existing grid positions to avoid collisions.
+        List<Vector2> existingPositions = new();
+        var gridQuery = EntityManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (gridQuery.MoveNext(out var _, out _, out var xform))
+        {
+            if (xform.MapID == mapId)
+                existingPositions.Add(_transform.GetWorldPosition(xform));
+        }
+
+        // Destination parameters.
+        int numRetries = 20;
+        float minDistance = 200f;
+        float minRange = 750f;
+        float maxRange = 3500f;
 
         while (shuttleQuery.MoveNext(out var shuttleUid, out var shuttle, out var shuttleXform))
         {
             if (shuttleXform.MapUid != expeditionMapUid || HasComp<FTLComponent>(shuttleUid))
                 continue;
 
-            var dropLocation = PickExpeditionReturnDropLocation(existingPositions);
-
-            _shuttle.FTLToCoordinates(shuttleUid, shuttle, new EntityCoordinates(returnMapUid, dropLocation), 0f, startupTime: _shuttle.DefaultStartupTime, hyperspaceTime: hyperspaceTime ?? _shuttle.DefaultTravelTime);
-            Log.Info($"Expedition end: FTLing shuttle {shuttleUid} home from expedition {expeditionMapUid} via {targetSource}");
-        }
-    }
-
-    /// <summary>
-    /// HardLight: Deletes the expedition map once all shuttles have actually left it.
-    /// Uses retries to avoid deleting the map while FTL startup is delayed.
-    /// </summary>
-    private void QueueExpeditionDeletionWhenEmpty(EntityUid expeditionMapUid, int attempt = 0)
-    {
-        if (!Exists(expeditionMapUid) || !TryComp<SalvageExpeditionComponent>(expeditionMapUid, out _))
-            return;
-
-        var shuttleQuery = AllEntityQuery<ShuttleComponent, TransformComponent>();
-        while (shuttleQuery.MoveNext(out _, out _, out var shuttleXform))
-        {
-            if (shuttleXform.MapUid == expeditionMapUid)
+            Vector2 dropLocation = _random.NextVector2(minRange, maxRange);
+            for (int i = 0; i < numRetries; i++)
             {
-                if (attempt >= 24)
+                bool valid = true;
+                foreach (var pos in existingPositions)
                 {
-                    Log.Warning($"Expedition {expeditionMapUid} still has shuttles after cleanup retries; skipping forced map deletion to avoid deleting active players.");
-                    return;
+                    if (Vector2.Distance(pos, dropLocation) < minDistance)
+                    {
+                        valid = false;
+                        break;
+                    }
                 }
-
-                RobustTimer.Spawn(TimeSpan.FromSeconds(5), () => QueueExpeditionDeletionWhenEmpty(expeditionMapUid, attempt + 1));
-                return;
+                if (valid)
+                    break;
+                dropLocation = _random.NextVector2(minRange, maxRange);
             }
-        }
 
-        QueueDel(expeditionMapUid);
-        Log.Info($"Deleted expedition map {expeditionMapUid} after all shuttles left.");
+            _shuttle.FTLToCoordinates(shuttleUid, shuttle, new EntityCoordinates(targetMapUid.Value, dropLocation), 0f, hyperspaceTime ?? _shuttle.DefaultTravelTime, TravelTime);
+            Log.Info($"Expedition end: FTLing shuttle {shuttleUid} home from expedition {expeditionMapUid}");
+        }
     }
 }

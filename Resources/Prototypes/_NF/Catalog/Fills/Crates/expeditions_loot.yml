@@ -50,8 +50,8 @@
   components:
   - type: StorageFill
     contents:
-    - id: ShipRepairDevice
-    - id: ShipRepairDeviceAmmo
+    - id: ShipyardRCD
+    - id: ShipyardRCDAmmo
       amount: 4
 
 - type: entity

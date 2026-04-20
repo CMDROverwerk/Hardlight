@@ -13,16 +13,10 @@
 #      role: JobSecurityGuard
       role: JobSecurityOfficer
       time: 10800 # 3 hrs
-    - !type:RoleTimeRequirement
-      role: JobMercenary
-      time: 72000 #20h
-    - !type:RoleTimeRequirement
-      role: JobQuartermaster
-      time: 36000 #20h
 # HL end
   canBeAntag: false
   icon: "JobIconStc"
-  supervisors: job-supervisors-captain
+  supervisors: job-supervisors-sr
   weight: 160
   displayWeight: 50 # Second from the top
   setPreference: true
@@ -52,18 +46,18 @@
     - Medical
     - Frontier
   special:
-  - !type:AddImplantSpecial
-    implants: [ MindShieldImplant ]
   - !type:GiveItemOnHolidaySpecial
     holiday: FrontierBirthday
     prototype: FrontierBirthdayGift
 
 - type: startingGear
   id: StcGear
+  equipment:
+    id: StcPDA
   storage:
     back:
     - Flash
     - RubberStampStc
+    - EncryptionKeyStationMaster
     - ShipVoucherFrontierStc
     - BoxFolderStc
-    - WeaponRevolverLucky

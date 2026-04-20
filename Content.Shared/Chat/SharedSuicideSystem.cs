@@ -10,8 +10,6 @@ public sealed class SharedSuicideSystem : EntitySystem
 {
     [Dependency] private readonly DamageableSystem _damageableSystem = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    private static readonly ProtoId<DamageTypePrototype> BluntDamageId = "Blunt";
-    private static readonly ProtoId<DamageTypePrototype> StructuralDamageId = "Structural";
 
     /// <summary>
     /// Applies lethal damage spread out across the damage types given.
@@ -57,10 +55,10 @@ public sealed class SharedSuicideSystem : EntitySystem
         var lethalAmountOfDamage = mobThresholds.Thresholds.Keys.Last() - target.Comp.TotalDamage;
 
         // We don't want structural damage for the same reasons listed above
-        if (!_prototypeManager.TryIndex(damageType, out var damagePrototype) || damagePrototype.ID == StructuralDamageId.ToString())
+        if (!_prototypeManager.TryIndex(damageType, out var damagePrototype) || damagePrototype.ID == "Structural")
         {
             Log.Error($"{nameof(SharedSuicideSystem)} could not find the damage type prototype associated with {damageType}. Falling back to Blunt");
-            damagePrototype = _prototypeManager.Index<DamageTypePrototype>(BluntDamageId);
+            damagePrototype = _prototypeManager.Index<DamageTypePrototype>("Blunt");
         }
 
         var damage = new DamageSpecifier(damagePrototype, lethalAmountOfDamage);

@@ -11,7 +11,7 @@
     time: 18000  # 5 hrs
   # canBeAntag: false
   icon: JobIconStationAi
-  supervisors: job-supervisors-ai
+  supervisors: job-supervisors-hire # Frontier: rd<hire
   jobEntity: StationAiBrain
   jobPreviewEntity: PlayerStationAiPreview
   applyTraits: false
@@ -33,5 +33,5 @@
   - CentralCommand
   icon: JobIconBorg
   supervisors: job-supervisors-rd
-  jobEntity: PlayerBorgBattery
+  jobEntity: PlayerBorgGeneric
   applyTraits: false

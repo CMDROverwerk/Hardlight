@@ -19,11 +19,11 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 6
+      Max: 20
       PotencyDivisor: 20
     Flour:
       Min: 5
-      Max: 10
+      Max: 20
       PotencyDivisor: 20
 
 - type: seed
@@ -45,11 +45,11 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 6
+      Max: 20
       PotencyDivisor: 20
     UncookedAnimalProteins:
       Min: 5
-      Max: 10
+      Max: 20
       PotencyDivisor: 20
 
 - type: seed
@@ -71,11 +71,11 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 6
+      Max: 20
       PotencyDivisor: 20
     Oats:
       Min: 5
-      Max: 10
+      Max: 20
       PotencyDivisor: 20
 
 - type: seed
@@ -526,7 +526,6 @@
   mutationPrototypes:
     - blueTomato
     - bloodTomato
-    - bluespaceTomato # Goob-Add
   harvestRepeat: Repeat
   lifespan: 25
   maturation: 8
@@ -732,7 +731,7 @@
       PotencyDivisor: 25
     Allicin:
       Min: 1
-      Max: 5
+      Max: 8
       PotencyDivisor: 25
 
 - type: seed
@@ -816,7 +815,7 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 6
+      Max: 10
       PotencyDivisor: 20
     Cornmeal:
       Min: 5
@@ -834,7 +833,6 @@
     - FoodOnion
   mutationPrototypes:
     - onionred
-    - bloonion
   lifespan: 25
   maturation: 8
   production: 6
@@ -912,7 +910,7 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 5
+      Max: 25
       PotencyDivisor: 25
 
 - type: seed
@@ -988,11 +986,11 @@
   chemicals:
     SpaceDrugs:
       Min: 1
-      Max: 11
+      Max: 15
       PotencyDivisor: 10
     Lipolicide:
       Min: 1
-      Max: 11
+      Max: 15
       PotencyDivisor: 10
     MindbreakerToxin:
       Min: 1
@@ -1008,7 +1006,7 @@
 #     PotencyDivisor: 20
     Psicodine:
       Min: 0
-      Max: 3
+      Max: 5
       PotencyDivisor: 33
 
 - type: seed
@@ -1285,7 +1283,7 @@
   chemicals:
     Pomelustine:
       Min: 5
-      Max: 15
+      Max: 30
       PotencyDivisor: 10
     Nutriment:
       Min: 1
@@ -1433,7 +1431,7 @@
     Amatoxin:
       Min: 1
       Max: 10
-      PotencyDivisor: 11
+      PotencyDivisor: 12
     Nutriment: ## yumby :)
       Min: 1
       Max: 5
@@ -1541,11 +1539,11 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 6
+      Max: 20
       PotencyDivisor: 20
     Rice:
       Min: 5
-      Max: 10
+      Max: 20
       PotencyDivisor: 20
 
 - type: seed
@@ -1592,7 +1590,7 @@
   chemicals:
     Nutriment:
       Min: 1
-      Max: 3
+      Max: 5
       PotencyDivisor: 50
     PolypyryliumOligomers:
       Min: 1
@@ -1763,7 +1761,7 @@
     Vitamin:
       Min: 1
       Max: 4
-      PotencyDivisor: 33
+      PotencyDivisor: 40
 
 - type: seed
   id: bungo
@@ -1966,7 +1964,7 @@
     Phlogiston:
       Min: 4
       Max: 8
-      PotencyDivisor: 25
+      PotencyDivisor: 30
 
 - type: seed
   id: cherry
@@ -2024,38 +2022,3 @@
       Min: 1
       Max: 2
       PotencyDivisor: 40
-
-- type: seed
-  id: bloonion
-  name: seeds-bloonion-name
-  noun: seeds-noun-seeds
-  displayName: seeds-bloonion-display-name
-  plantRsi: Objects/Specific/Hydroponics/bloonion.rsi
-  packetPrototype: BloonionSeeds
-  productPrototypes:
-  - FoodBloonion
-  lifespan: 25
-  maturation: 15
-  production: 3
-  yield: 3
-  potency: 10
-  growthStages: 4
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  chemicals:
-    Potassium:
-      Min: 1
-      Max: 5
-      PotencyDivisor: 20
-    Phosphorus:
-      Min: 1
-      Max: 5
-      PotencyDivisor: 20
-    Sugar:
-      Min: 1
-      Max: 5
-      PotencyDivisor: 20
-    Allicin:
-      Min: 1
-      Max: 10
-      PotencyDivisor: 10

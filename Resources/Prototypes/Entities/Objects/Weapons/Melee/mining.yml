@@ -88,7 +88,6 @@
         Brute: 6
       types:
         Structural: 30
-    resistanceBypass: true
   - type: MiningGatheringHard # Frontier
 
 

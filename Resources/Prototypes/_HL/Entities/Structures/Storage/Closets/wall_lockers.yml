@@ -28,8 +28,6 @@
     grid:
     - 0,0,19,9
     blacklist:
-      tags:
-      - Admin
       components:
       - StorageFill
       - PresetIdCard
@@ -38,7 +36,6 @@
       - Store
       - Cash
       - Headset
-      - DnaSequenceInjector
   - type: Construction
     graph: LockerWallBluespace
     node: done

@@ -84,13 +84,6 @@ namespace Content.Shared.Preferences
         [DataField]
         public ProtoId<SpeciesPrototype> Species { get; set; } = SharedHumanoidAppearanceSystem.DefaultSpecies;
 
-        /// <summary>
-        /// Optional custom species string that will be shown when examined.
-        /// This does not change the actual species/prototype used for appearance or mechanics.
-        /// </summary>
-        [DataField]
-        public string CustomSpecies { get; set; } = string.Empty;
-
         [DataField]
         public int Age { get; set; } = 18;
 
@@ -152,7 +145,6 @@ namespace Content.Shared.Preferences
             string name,
             string flavortext,
             string species,
-            string customSpecies,
             int age,
             Sex sex,
             Gender gender,
@@ -164,13 +156,11 @@ namespace Content.Shared.Preferences
             HashSet<ProtoId<AntagPrototype>> antagPreferences,
             HashSet<ProtoId<TraitPrototype>> traitPreferences,
             Dictionary<string, RoleLoadout> loadouts,
-            string company = "None",
-            RoleLoadout? speciesLoadout = null) // Far Horizons
+            string company = "None")
         {
             Name = name;
             FlavorText = flavortext;
             Species = species;
-            CustomSpecies = customSpecies;
             Age = age;
             Sex = sex;
             Gender = gender;
@@ -183,7 +173,6 @@ namespace Content.Shared.Preferences
             _traitPreferences = traitPreferences;
             _loadouts = loadouts;
             Company = company;
-            SpeciesLoadout = speciesLoadout; // Far Horizons
         }
 
         /// <summary>Copy constructor but with overridable references (to prevent useless copies)</summary>
@@ -193,7 +182,7 @@ namespace Content.Shared.Preferences
             HashSet<ProtoId<AntagPrototype>> antagPreferences,
             HashSet<ProtoId<TraitPrototype>> traitPreferences,
             Dictionary<string, RoleLoadout> loadouts)
-            : this(other.Name, other.FlavorText, other.Species, other.CustomSpecies, other.Age, other.Sex, other.Gender, other.BankBalance, other.Appearance, other.SpawnPriority,
+            : this(other.Name, other.FlavorText, other.Species, other.Age, other.Sex, other.Gender, other.BankBalance, other.Appearance, other.SpawnPriority,
                 jobPriorities, other.PreferenceUnavailable, antagPreferences, traitPreferences, loadouts, other.Company)
         {
         }
@@ -203,7 +192,6 @@ namespace Content.Shared.Preferences
             : this(other.Name,
                 other.FlavorText,
                 other.Species,
-                other.CustomSpecies,
                 other.Age,
                 other.Sex,
                 other.Gender,
@@ -215,8 +203,7 @@ namespace Content.Shared.Preferences
                 new HashSet<ProtoId<AntagPrototype>>(other.AntagPreferences),
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts),
-                other.Company,
-                other.SpeciesLoadout) // Far Horizons
+                other.Company)
         {
         }
 
@@ -238,25 +225,10 @@ namespace Content.Shared.Preferences
         {
             species ??= SharedHumanoidAppearanceSystem.DefaultSpecies;
 
-            // Far Horizons Start - Subspecies
-            var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
-            var speciesProto = prototypeManager.Index<SpeciesPrototype>(species);
-
-            var profile = new HumanoidCharacterProfile()
+            return new()
             {
                 Species = species,
-                Appearance = HumanoidCharacterAppearance.DefaultWithSpecies(species),
             };
-
-            RoleLoadout? loadout = null;
-            if (speciesProto.Loadout != null)
-            {
-                loadout = new(speciesProto.Loadout.Value);
-                loadout.SetDefault(profile, null, prototypeManager);
-            }
-
-            return profile.WithSpeciesLoadout(loadout);
-            // Far Horizons End
         }
 
         // TODO: This should eventually not be a visual change only.
@@ -302,7 +274,7 @@ namespace Content.Shared.Preferences
             }
 
             var name = GetName(species, gender);
-            var profile = new HumanoidCharacterProfile() // Far Horizons
+            return new HumanoidCharacterProfile()
             {
                 Name = name,
                 Sex = sex,
@@ -311,17 +283,6 @@ namespace Content.Shared.Preferences
                 Species = species,
                 Appearance = HumanoidCharacterAppearance.Random(species, sex),
             };
-
-            // Far Horizons Start - Subspecies
-            RoleLoadout? speciesLoadout = null;
-            if (speciesPrototype != null && speciesPrototype.Loadout != null)
-            {
-                speciesLoadout = new(speciesPrototype.Loadout.Value);
-                speciesLoadout.SetDefault(profile, null, prototypeManager);
-            }
-
-            return profile.WithSpeciesLoadout(speciesLoadout);
-            // Far Horizons End
         }
 
         public HumanoidCharacterProfile WithName(string name)
@@ -365,11 +326,6 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithCharacterAppearance(HumanoidCharacterAppearance appearance)
         {
             return new(this) { Appearance = appearance };
-        }
-
-        public HumanoidCharacterProfile WithCustomSpecies(string customSpecies)
-        {
-            return new(this) { CustomSpecies = customSpecies };
         }
 
         public HumanoidCharacterProfile WithSpawnPriorityPreference(SpawnPriorityPreference spawnPriority)
@@ -520,14 +476,12 @@ namespace Content.Shared.Preferences
             if (PreferenceUnavailable != other.PreferenceUnavailable) return false;
             if (SpawnPriority != other.SpawnPriority) return false;
             if (Species != other.Species) return false;
-            if (CustomSpecies != other.CustomSpecies) return false;
             if (Company != other.Company) return false;
             if (!_jobPriorities.SequenceEqual(other._jobPriorities)) return false;
             if (!_antagPreferences.SequenceEqual(other._antagPreferences)) return false;
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
             if (FlavorText != other.FlavorText) return false;
             if (!Appearance.MemberwiseEquals(other.Appearance)) return false;
-            if (!SpeciesLoadoutEquals(SpeciesLoadout, other.SpeciesLoadout)) return false; // Far Horizons
 
             // Compare loadouts
             if (Loadouts.Count != other.Loadouts.Count)
@@ -726,17 +680,6 @@ namespace Content.Shared.Preferences
             {
                 _loadouts.Remove(value);
             }
-
-            // Far Horizons-Start - Species loadout validation
-            if (speciesPrototype.Loadout == null)
-                SpeciesLoadout = null;
-            else
-            {
-                SpeciesLoadout ??= new RoleLoadout(speciesPrototype.Loadout.Value);
-                SpeciesLoadout.Role = speciesPrototype.Loadout.Value;
-                SpeciesLoadout.SetDefault(this, session, prototypeManager);
-            }
-            // Far Horizons-End
         }
 
         /// <summary>
@@ -788,7 +731,6 @@ namespace Content.Shared.Preferences
             hashCode.Add(_loadouts);
             hashCode.Add(Name);
             hashCode.Add(FlavorText);
-            hashCode.Add(CustomSpecies);
             hashCode.Add(Species);
             hashCode.Add(Age);
             hashCode.Add((int)Sex);
@@ -797,7 +739,6 @@ namespace Content.Shared.Preferences
             hashCode.Add(BankBalance); // Frontier
             hashCode.Add((int)SpawnPriority);
             hashCode.Add((int)PreferenceUnavailable);
-            hashCode.Add(SpeciesLoadout); // Far Horizons
             return hashCode.ToHashCode();
         }
 

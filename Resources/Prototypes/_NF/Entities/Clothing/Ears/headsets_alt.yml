@@ -21,22 +21,14 @@
 - type: entity
   parent: [ ClothingHeadsetAlt, BaseC3ContrabandUnredeemable ]
   id: ClothingHeadsetAltNfsdBrown
-  name: ColSec over-ear headset # HardLight
+  name: TSFMC over-ear headset
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Command
-    - ColSec
-    - Security
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Command
-    - ColSec
-    - Security
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommon
+      - EncryptionKeyNfsd
+      - EncryptionKeyCommand
   - type: Sprite
     sprite: _NF/Clothing/Ears/Headsets/nfsd_h_brown.rsi
   - type: Clothing
@@ -63,33 +55,13 @@
 - type: entity
   parent: [ClothingHeadsetAlt, BaseCommandContraband]
   id: ClothingHeadsetAltNfsdBrownCentcom
-  name: sheriff over-ear headset # HardLight
+  name: sheriff's over-ear headset
 #  categories: [ HideSpawnMenu ]
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Command
-    - ColSec
-    - Security
-    - Medical
-    - Engineering
-    - Science
-    - Supply
-    - Service
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Command
-    - ColSec
-    - Security
-    - Medical
-    - Engineering
-    - Science
-    - Supply
-    - Service
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyStationMaster
   - type: Sprite
     sprite: _NF/Clothing/Ears/Headsets/nfsd_h_brown.rsi
   - type: Clothing
@@ -160,16 +132,3 @@
   parent: [ClothingHeadsetCommon, ClothingHeadsetAltColCom]
   id: ClothingHeadsetAltColComCommon
 #  categories: [ HideSpawnMenu ]
-
-# HL/Coyote start
-- type: entity
-  parent: ClothingHeadsetAlt
-  id: ClothingHeadsetAltArcadiaAlt # alt alt...
-  name: alternative arcadia over-ear headset
-  description: A dashing and attractive headset, now in an alternative style.
-  components:
-  - type: Sprite
-    sprite: _NF/Clothing/Ears/Headsets/arcadia.rsi
-  - type: Clothing
-    sprite: _NF/Clothing/Ears/Headsets/arcadia.rsi
-# HL/Coyote end

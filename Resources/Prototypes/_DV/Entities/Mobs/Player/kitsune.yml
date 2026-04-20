@@ -4,7 +4,6 @@
   id: MobKitsune
   name: Urist McKitsune
   components:
-  - type: PotentialPsionic #HL -Irkalla Edit- Makes Kitsunes Psyker-Capable
   - type: HumanoidAppearance
     species: Kitsune
   - type: InteractionPopup

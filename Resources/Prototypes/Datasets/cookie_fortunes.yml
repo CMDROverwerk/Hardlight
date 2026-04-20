@@ -1,5 +1,5 @@
 - type: localizedDataset
   id: DescriptionsCookieFortune
   values:
-    prefix: descriptions-cookie-fortune-dataset-
-    count: 79
+    prefix: cookie-fortune-
+    count: 50

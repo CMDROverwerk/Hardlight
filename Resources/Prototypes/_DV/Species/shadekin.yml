@@ -8,32 +8,23 @@
   markingLimits: MobShadekinMarkingLimits
   dollPrototype: MobShadekinDummy
   skinColoration: Hues
-  eyeColoration: Shadekin
   maleFirstNames: names_shadekin
   femaleFirstNames: names_shadekin
   naming: First
   minAge: 18
   maxAge: 300
-  youngAge: 50
-  oldAge: 250
+  youngAge: 30
 
 - type: speciesBaseSprites
   id: MobShadekinSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobShadekinHead
     Hair: MobHumanoidAnyMarking
     Snout: MobShadekinAnyMarkingFollowSkin
-    UndergarmentTop: MobHumanoidAnyMarking
-    UndergarmentBottom: MobHumanoidAnyMarking
-    Genital: MobHumanoidAnyMarking
-    Penis: MobHumanoidAnyMarking
-    Breasts: MobHumanoidAnyMarking
     Chest: MobShadekinTorso
-    HeadTop: MobShadekinAnyMarking
-    HeadSide: MobHumanoidAnyMarking
-    Tail: MobShadekinAnyMarking
+    HeadTop: MobShadekinAnyMarkingFollowSkin
+    HeadSide: MobShadekinAnyMarkingFollowSkin
+    Tail: MobShadekinAnyMarkingFollowSkin
     Eyes: MobShadekinEyes
     LArm: MobShadekinLArm
     RArm: MobShadekinRArm
@@ -43,7 +34,6 @@
     RLeg: MobShadekinRLeg
     LFoot: MobShadekinLFoot
     RFoot: MobShadekinRFoot
-    RArmExtension: MobHumanoidAnyMarking # Hardlight: enables harpy/bat wings
 
 - type: markingPoints
   id: MobShadekinMarkingLimits
@@ -68,25 +58,19 @@
     UndergarmentBottom:
       points: 1
       required: false
-    Genital:
-      points: 35
-      required: false
     Chest:
-      points: 10
+      points: 2
       required: false
     Legs:
-      points: 10
+      points: 2
       required: false
     Arms:
-      points: 10
+      points: 2
       required: false
 
 - type: humanoidBaseSprite
   id: MobShadekinAnyMarkingFollowSkin
   markingsMatchSkin: true
-
-- type: humanoidBaseSprite
-  id: MobShadekinAnyMarking
 
 - type: humanoidBaseSprite
   id: MobShadekinEyes

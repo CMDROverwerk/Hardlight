@@ -34,24 +34,6 @@ public abstract partial class SharedShuttleSystem : EntitySystem
         _gridQuery = GetEntityQuery<MapGridComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
-
-        SubscribeLocalEvent<FTLDestinationComponent, EntityTerminatingEvent>(OnDestinationTerminating);
-    }
-
-    private void OnDestinationTerminating(Entity<FTLDestinationComponent> ent, ref EntityTerminatingEvent args)
-    {
-        if (!TryGetNetEntity(ent.Owner, out var destination) || destination == null)
-            return;
-
-        var query = EntityQueryEnumerator<ShuttleDestinationCoordinatesComponent>();
-        while (query.MoveNext(out var uid, out var coordinates))
-        {
-            if (coordinates.Destination != destination)
-                continue;
-
-            coordinates.Destination = null;
-            Dirty(uid, coordinates);
-        }
     }
 
     /// <summary>
@@ -59,7 +41,7 @@ public abstract partial class SharedShuttleSystem : EntitySystem
     /// </summary>
     public bool CanFTLTo(EntityUid shuttleUid, MapId targetMap, EntityUid consoleUid)
     {
-        var mapUid = Maps.GetMap(targetMap);
+        var mapUid = _mapManager.GetMapEntityId(targetMap);
         var shuttleMap = _xformQuery.GetComponent(shuttleUid).MapID;
 
         if (shuttleMap == targetMap)
@@ -90,20 +72,7 @@ public abstract partial class SharedShuttleSystem : EntitySystem
 
                 var diskCoords = diskCoordinates.Destination;
 
-                if (diskCoords == null)
-                    return false;
-
-                var diskDestinationUid = GetEntity(diskCoords.Value);
-
-                if (diskDestinationUid == EntityUid.Invalid)
-                {
-                    diskCoordinates.Destination = null;
-                    Dirty(disk, diskCoordinates);
-                    return false;
-                }
-
-                if (!TryComp<FTLDestinationComponent>(diskDestinationUid, out var diskDestination)
-                    || diskDestination != destination)
+                if (diskCoords == null || !TryComp<FTLDestinationComponent>(diskCoords.Value, out var diskDestination) || diskDestination != destination)
                 {
                     return false;
                 }

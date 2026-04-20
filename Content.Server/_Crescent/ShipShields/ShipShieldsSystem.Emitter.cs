@@ -39,12 +39,8 @@ public partial class ShipShieldsSystem
     {
         var parent = Transform(owner.Owner).GridUid;
         if (parent is null)
-        {
-            RemoveEmitterShield(owner.Owner, owner.Comp); // HardLight
             return;
-        }
-
-        RemoveEmitterShield(owner.Owner, owner.Comp, parent.Value); // HardLight
+        UnshieldEntity(parent.Value, null);
     }
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)

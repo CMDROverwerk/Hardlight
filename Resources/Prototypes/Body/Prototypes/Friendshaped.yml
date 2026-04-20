@@ -6,8 +6,7 @@
     torso:
       part: TorsoAnimal
       connections:
-      - right arm
-      - left arm
+      - hands
       - legs
       organs:
         lungs: OrganAnimalLungs
@@ -15,18 +14,8 @@
         liver: OrganAnimalLiver
         heart: OrganAnimalHeart
         kidneys: OrganAnimalKidneys
-    right arm:
-      part: RightArmHuman
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmHuman
-      connections:
-      - left hand
-    right hand:
-      part: RightHandHuman
-    left hand:
-      part: LeftHandHuman
+    hands:
+      part: HandsAnimal
     legs:
       part: LegsAnimal
       connections:

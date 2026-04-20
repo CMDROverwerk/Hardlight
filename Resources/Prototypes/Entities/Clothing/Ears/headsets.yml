@@ -3,7 +3,7 @@
   parent: [Clothing, RecyclableItemClothDevice] # Frontier: added RecyclableItemClothDevice
   id: ClothingHeadset
   name: headset
-  description: An updated, modular intercom that fits over the head. Comes with preset frequencies and takes encryption keys. # HardLight: Reworded
+  description: An updated, modular intercom that fits over the head. Takes encryption keys.
   components:
   - type: ContainerContainer
     containers:
@@ -11,15 +11,10 @@
   - type: Headset
   - type: EncryptionKeyHolder
     keySlots: 10 # Frontier 4<10
-  # HardLight start: Added IntrinsicRadio components
-  - type: IntrinsicRadioReceiver
-  - type: IntrinsicRadioTransmitter
-  - type: ActiveRadio
-  # HardLight end
   - type: Sprite
     state: icon
   - type: Item
-    size: Small
+    size: Ginormous
   - type: Clothing
     slots:
     - ears
@@ -33,14 +28,10 @@
   id: ClothingHeadsetGrey
   name: passenger headset
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/base.rsi
 
@@ -50,16 +41,11 @@
   name: cargo headset
   description: A headset used by supply employees.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Supply
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Supply
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCargo
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/cargo.rsi
   - type: Clothing
@@ -79,54 +65,27 @@
 - type: entity
   parent: [ClothingHeadsetCargo, BaseCommandContraband]
   id: ClothingHeadsetQM
-  name: QM headset # HardLight
+  name: qm headset
   description: A headset used by the quartermaster.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Command
-    - Supply
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Command
-    - Supply
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCargo
+      - EncryptionKeyCommand
+      - EncryptionKeyCommon
 
 - type: entity
-  parent: [ClothingHeadset, BaseCentcommContraband]
+  parent: [ ClothingHeadset, BaseCentcommContraband ]
   id: ClothingHeadsetCentCom
-  name: ColComm headset # HardLight
+  name: CentComm headset
   description: A headset used by the upper echelons of the Trans-Solar Federation.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - ColCom
-    - Command
-    - ColSec
-    - Security
-    - Medical
-    - Engineering
-    - Science
-    - Supply
-    - Service
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - ColCom
-    - Command
-    - ColSec
-    - Security
-    - Medical
-    - Engineering
-    - Science
-    - Supply
-    - Service
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyColCom
+      - EncryptionKeyStationMaster
   - type: Sprite
     sprite: Clothing/Ears/Headsets/centcom.rsi
   - type: Clothing
@@ -138,32 +97,10 @@
   name: command headset
   description: A headset with a commanding channel.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Command
-    - ColSec
-    - Security
-    - Medical
-    - Engineering
-    - Science
-    - Supply
-    - Service
-    - Common
-    - Freelance
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Command
-    - ColSec
-    - Security
-    - Medical
-    - Engineering
-    - Science
-    - Supply
-    - Service
-    - Common
-    - Freelance
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyStationMaster
   - type: Sprite
     sprite: Clothing/Ears/Headsets/command.rsi
   - type: Clothing
@@ -175,16 +112,11 @@
   name: engineering headset
   description: A headset for engineers to chat while the station burns around them.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Engineering
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Engineering
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyEngineering
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/engineering.rsi
   - type: Clothing
@@ -193,21 +125,15 @@
 - type: entity
   parent: [ClothingHeadsetEngineering, BaseCommandContraband]
   id: ClothingHeadsetCE
-  name: CE headset # HardLight
+  name: ce headset
   description: A headset for the chief engineer to ignore all emergency calls on.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Command
-    - Engineering
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Command
-    - Engineering
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyEngineering
+      - EncryptionKeyCommand
+      - EncryptionKeyCommon
 
 - type: entity
   parent: ClothingHeadset
@@ -215,16 +141,11 @@
   name: medical headset
   description: A headset for the trained staff of the medbay.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Medical
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Medical
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyMedical
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/medical.rsi
   - type: Clothing
@@ -233,21 +154,15 @@
 - type: entity
   parent: [ClothingHeadsetMedical, BaseCommandContraband]
   id: ClothingHeadsetCMO
-  name: CMO headset # HardLight
+  name: cmo headset
   description: A headset used by the CMO.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Command
-    - Medical
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Command
-    - Medical
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyMedical
+      - EncryptionKeyCommand
+      - EncryptionKeyCommon
 
 - type: entity
   parent: ClothingHeadset
@@ -255,16 +170,11 @@
   name: science headset
   description: A sciency headset. Like usual.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Science
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Science
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyScience
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/science.rsi
   - type: Clothing
@@ -276,18 +186,11 @@
   name: medical research headset
   description: A headset that is a result of the mating between medical and science.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Medical
-    - Science
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Medical
-    - Science
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyMedicalScience
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/medicalscience.rsi
   - type: Clothing
@@ -299,16 +202,11 @@
   name: robotics headset
   description: Made specifically for the roboticists, who cannot decide between departments.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Science
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Science
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyRobo
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/robotics.rsi
   - type: Clothing
@@ -317,23 +215,15 @@
 - type: entity
   parent: [ClothingHeadsetScience, BaseCommandContraband]
   id: ClothingHeadsetRD
-  name: RD headset # HardLight
+  name: rd headset
   description: Lamarr used to love chewing on this...
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Binary
-    - Command
-    - Science
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Binary
-    - Command
-    - Science
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyScience
+      - EncryptionKeyCommand
+      - EncryptionKeyCommon
 
 - type: entity
   parent: [ClothingHeadset, BaseSecurityLawyerContraband]
@@ -341,16 +231,11 @@
   name: security headset
   description: This is used by your elite security force.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Security
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Security
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeySecurity
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
   - type: Clothing
@@ -362,18 +247,12 @@
   name: brigmedic headset
   description: A headset that helps to hear the death cries.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Security
-    - Medical
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Security
-    - Medical
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyMedical
+      - EncryptionKeySecurity
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/brigmedic.rsi
   - type: Clothing
@@ -385,16 +264,11 @@
   name: service headset
   description: Headset used by the service staff, tasked with keeping the station full, happy and clean.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Service
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Service
-    - Common
-  # HardLight end
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyService
+      - EncryptionKeyCommon
   - type: Sprite
     sprite: Clothing/Ears/Headsets/service.rsi
   - type: Clothing
@@ -403,21 +277,17 @@
 - type: entity
   parent: [ClothingHeadset, BaseC3PirateContraband, ContrabandClothing] # Frontier: add BaseC3Contraband, ContrabandClothing
   id: ClothingHeadsetFreelance
-  name: Pirate headset
-  description: This is used by a roaming group of Pirates.
+  name: freelancer headset
+  description: This is used by a roaming group of freelancers.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Pirate
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Pirate
-  # HardLight end
-  - type: Sprite
-    sprite: Clothing/Ears/Headsets/freelance.rsi
-  - type: Clothing
-    sprite: Clothing/Ears/Headsets/freelance.rsi
+    - type: ContainerFill
+      containers:
+        key_slots:
+        - EncryptionKeyFreelance
+    - type: Sprite
+      sprite: Clothing/Ears/Headsets/freelance.rsi
+    - type: Clothing
+      sprite: Clothing/Ears/Headsets/freelance.rsi
 
 - type: entity
   parent: [ClothingHeadset, BaseC3WizardContraband, ContrabandClothing] # Frontier: BaseMagicalContraband<BaseC3WizardContraband, add ContrabandClothing
@@ -425,16 +295,13 @@
   name: wizard headset
   description: A headset used by the dreaded space wizards.
   components:
-  # HardLight start: Replaced starting encryption keys with intrinsic radio channels.
-  - type: ActiveRadio
-    intrinsicChannels:
-    - Common
-  - type: EncryptionKeyHolder
-    intrinsicChannels:
-    - Common
-  # HardLight end
-  - type: Sprite
-    sprite: Clothing/Ears/Headsets/wizard.rsi
-  - type: Clothing
-    sprite: Clothing/Ears/Headsets/wizard.rsi
+    - type: ContainerFill
+      containers:
+        key_slots:
+        # - EncryptionKeyStationMaster # Frontier
+        - EncryptionKeyCommon # Frontier
+    - type: Sprite
+      sprite: Clothing/Ears/Headsets/wizard.rsi
+    - type: Clothing
+      sprite: Clothing/Ears/Headsets/wizard.rsi
 

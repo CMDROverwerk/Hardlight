@@ -100,16 +100,13 @@ namespace Content.Client.IconSmoothing
         }
 
         // Frontier: set layer function to remove redundancy
-        private void SetCornerLayerState(Entity<SpriteComponent?> sprite, CornerLayers corner, DirectionOffset offset, string state)
+        private void SetCornerLayerState(SpriteComponent sprite, CornerLayers corner, DirectionOffset offset, string state)
         {
-            if (_sprite.LayerMapTryGet(sprite, corner, out var layer, false))
-                _sprite.LayerSetRsiState(sprite, layer, state);
+            if (sprite.LayerMapTryGet(corner, out var layer))
+                sprite.LayerSetState(layer, state);
             else
-            {
-                var idx = _sprite.AddRsiLayer(sprite, state);
-                _sprite.LayerMapSet(sprite, corner, idx);
-            }
-            _sprite.LayerSetDirOffset(sprite, corner, offset);
+                sprite.LayerMapSet(corner, sprite.AddLayerState(state));
+            sprite.LayerSetDirOffset(corner, offset);
         }
         // End Frontier: set layer function to remove redundancy
 

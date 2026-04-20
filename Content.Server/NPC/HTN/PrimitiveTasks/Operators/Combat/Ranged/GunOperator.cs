@@ -37,7 +37,7 @@ public sealed partial class GunOperator : HTNOperator, IHtnConditionalShutdown
     /// If true, only opaque objects will block line of sight.
     /// </summary>
     [DataField("opaqueKey")]
-    public bool UseOpaqueForLOSChecks = true;
+    public bool UseOpaqueForLOSChecks = false;
 
     // Like movement we add a component and pass it off to the dedicated system.
 

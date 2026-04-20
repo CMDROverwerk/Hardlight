@@ -108,7 +108,7 @@ namespace Content.Server.Popups
             if (message == null)
                 return;
 
-            if (TryComp(recipient, out ActorComponent? actor) && actor.PlayerSession != null)
+            if (TryComp(recipient, out ActorComponent? actor))
                 RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), actor.PlayerSession);
         }
 

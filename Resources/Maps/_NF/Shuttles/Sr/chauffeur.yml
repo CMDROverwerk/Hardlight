@@ -20,6 +20,7 @@ entities:
       name: Chauffeur
     - type: Transform
       pos: -0.47916666,-0.5364844
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -300,7 +301,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Chauffeur
-    - type: InitRepairSnapshot
 - proto: AirlockCommandGlass
   entities:
   - uid: 150
@@ -1351,6 +1351,13 @@ entities:
     components:
     - type: Transform
       pos: -0.5,3.5
+      parent: 2
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 165
+    components:
+    - type: Transform
+      pos: 0.5,1.5
       parent: 2
 - proto: SubstationWallBasic
   entities:

@@ -1,2 +1,2 @@
 chat-radio-traffic = Traffic
-chat-radio-colsec = ColSec
+chat-radio-Colsec = Colsec

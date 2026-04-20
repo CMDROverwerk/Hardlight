@@ -29,7 +29,6 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nyanotrasen.Item.PseudoItem;
 using Content.Shared.Storage;
-using Content.Shared._HL.Traits.Physical;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Server.GameObjects;
@@ -64,7 +63,6 @@ namespace Content.Server.Carrying
             SubscribeLocalEvent<CarryingComponent, VirtualItemDeletedEvent>(OnVirtualItemDeleted);
             SubscribeLocalEvent<CarryingComponent, BeforeThrowEvent>(OnThrow);
             SubscribeLocalEvent<CarryingComponent, EntParentChangedMessage>(OnParentChanged);
-            SubscribeLocalEvent<CarryingComponent, EntityTerminatingEvent>(OnCarrierTerminating);
             SubscribeLocalEvent<CarryingComponent, MobStateChangedEvent>(OnMobStateChanged);
             SubscribeLocalEvent<BeingCarriedComponent, InteractionAttemptEvent>(OnInteractionAttempt);
             SubscribeLocalEvent<BeingCarriedComponent, MoveInputEvent>(OnMoveInput);
@@ -77,7 +75,6 @@ namespace Content.Server.Carrying
             SubscribeLocalEvent<BeingCarriedComponent, UnbuckledEvent>(OnBuckleChange);
             SubscribeLocalEvent<BeingCarriedComponent, StrappedEvent>(OnBuckleChange);
             SubscribeLocalEvent<BeingCarriedComponent, UnstrappedEvent>(OnBuckleChange);
-            SubscribeLocalEvent<BeingCarriedComponent, EntityTerminatingEvent>(OnCarriedTerminating);
             SubscribeLocalEvent<CarriableComponent, CarryDoAfterEvent>(OnDoAfter);
         }
 
@@ -134,12 +131,6 @@ namespace Content.Server.Carrying
             if (!HasComp<CarriableComponent>(args.BlockingEntity))
                 return;
 
-            if (TerminatingOrDeleted(args.BlockingEntity))
-            {
-                CleanupCarryState(uid, args.BlockingEntity, false);
-                return;
-            }
-
             DropCarried(uid, args.BlockingEntity);
         }
 
@@ -177,16 +168,6 @@ namespace Content.Server.Carrying
         private void OnMobStateChanged(EntityUid uid, CarryingComponent component, MobStateChangedEvent args)
         {
             DropCarried(uid, component.Carried);
-        }
-
-        private void OnCarrierTerminating(EntityUid uid, CarryingComponent component, ref EntityTerminatingEvent args)
-        {
-            CleanupCarryState(uid, component.Carried, !TerminatingOrDeleted(component.Carried));
-        }
-
-        private void OnCarriedTerminating(EntityUid uid, BeingCarriedComponent component, ref EntityTerminatingEvent args)
-        {
-            CleanupCarryState(component.Carrier, uid, false);
         }
 
         /// <summary>
@@ -262,13 +243,8 @@ namespace Content.Server.Carrying
             Carry(args.Args.User, uid);
             args.Handled = true;
         }
-
         private void StartCarryDoAfter(EntityUid carrier, EntityUid carried, CarriableComponent component)
         {
-            // Prevent duplicate attempts properly
-            if (HasComp<CarryingComponent>(carrier) || HasComp<BeingCarriedComponent>(carried))
-                return;
-
             if (!TryComp<PhysicsComponent>(carrier, out var carrierPhysics)
                 || !TryComp<PhysicsComponent>(carried, out var carriedPhysics)
                 || carriedPhysics.Mass > carrierPhysics.Mass * 2f)
@@ -345,31 +321,15 @@ namespace Content.Server.Carrying
 
         public void DropCarried(EntityUid carrier, EntityUid carried)
         {
-            CleanupCarryState(carrier, carried, true);
-        }
-
-        private void CleanupCarryState(EntityUid carrier, EntityUid carried, bool dropCarried)
-        {
-            if (!TerminatingOrDeleted(carrier))
-            {
-                RemComp<CarryingComponent>(carrier); // get rid of this first so we don't recursively fire that event
-                RemComp<CarryingSlowdownComponent>(carrier);
-                _virtualItemSystem.DeleteInHandsMatching(carrier, carried);
-                _movementSpeed.RefreshMovementSpeedModifiers(carrier);
-            }
-
-            if (TerminatingOrDeleted(carried))
-                return;
-
+            RemComp<CarryingComponent>(carrier); // get rid of this first so we don't recursively fire that event
+            RemComp<CarryingSlowdownComponent>(carrier);
             RemComp<BeingCarriedComponent>(carried);
             RemComp<KnockedDownComponent>(carried);
             _actionBlockerSystem.UpdateCanMove(carried);
-
-            if (!dropCarried)
-                return;
-
+            _virtualItemSystem.DeleteInHandsMatching(carrier, carried);
             _transform.AttachToGridOrMap(carried);
             _standingState.Stand(carried);
+            _movementSpeed.RefreshMovementSpeedModifiers(carrier);
         }
 
         private void ApplyCarrySlowdown(EntityUid carrier, EntityUid carried)
@@ -390,61 +350,12 @@ namespace Content.Server.Carrying
                 || !HasComp<MapGridComponent>(Transform(carrier).ParentUid)
                 || HasComp<BeingCarriedComponent>(carrier)
                 || HasComp<BeingCarriedComponent>(carried)
-                || !TryComp<HandsComponent>(carrier, out var hands))
-                return false;
-
-            // HardLight start
-            var carrierTier = GetCarrySizeTier(carrier);
-            var carriedTier = GetCarrySizeTier(carried);
-
-            var requiredHands = carriedComp.FreeHandsRequired;
-            if (carriedTier == CarrySizeTier.Tiny && carrierTier >= CarrySizeTier.Normal)
-                requiredHands = Math.Min(requiredHands, 1);
-
-            if (hands.CountFreeHands() < requiredHands)
-                return false;
-
-            // Big can only be carried by Big.
-            if (carriedTier == CarrySizeTier.Big && carrierTier != CarrySizeTier.Big)
-                return false;
-
-            // Tiny can only carry Tiny.
-            if (carrierTier == CarrySizeTier.Tiny && carriedTier != CarrySizeTier.Tiny)
-                return false;
-
-            // Small can carry Small or Tiny only.
-            if (carrierTier == CarrySizeTier.Small && carriedTier > CarrySizeTier.Small)
-            // HardLight end
+                || !TryComp<HandsComponent>(carrier, out var hands)
+                || hands.CountFreeHands() < carriedComp.FreeHandsRequired)
                 return false;
 
             return true;
         }
-
-        // HardLight start
-        // Determine the carry size tier of an entity based on its components.
-        // This is used to enforce certain carrying restrictions, such as big entities only being carriable by other big entities.
-        private CarrySizeTier GetCarrySizeTier(EntityUid uid)
-        {
-            if (HasComp<BigWeaponHandlingComponent>(uid))
-                return CarrySizeTier.Big;
-
-            if (HasComp<SmallWeaponHandlingComponent>(uid))
-                return CarrySizeTier.Small;
-
-            if (HasComp<TinyWeaponHandlingComponent>(uid))
-                return CarrySizeTier.Tiny;
-
-            return CarrySizeTier.Normal;
-        }
-
-        private enum CarrySizeTier
-        {
-            Tiny = 0,
-            Small = 1,
-            Normal = 2,
-            Big = 3,
-        }
-        // HardLight end
 
         public override void Update(float frameTime)
         {
@@ -453,18 +364,6 @@ namespace Content.Server.Carrying
             while (query.MoveNext(out var carried, out var comp, out var xform))
             {
                 var carrier = comp.Carrier;
-                if (TerminatingOrDeleted(carried))
-                {
-                    CleanupCarryState(carrier, carried, false);
-                    continue;
-                }
-
-                if (TerminatingOrDeleted(carrier))
-                {
-                    CleanupCarryState(carrier, carried, true);
-                    continue;
-                }
-
                 if (carrier is not { Valid: true } || carried is not { Valid: true })
                     continue;
 

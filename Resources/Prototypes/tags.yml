@@ -87,24 +87,45 @@
 - type: Tag
   id: BorgArm
 
-# Hardlight start: quadborgs need these TODO make quadborgs use switchable
 - type: Tag
   id: BorgEngineerHead
 
 - type: Tag
+  id: BorgEngineerLArm
+
+- type: Tag
   id: BorgEngineerLLeg
+
+- type: Tag
+  id: BorgEngineerRArm
 
 - type: Tag
   id: BorgEngineerRLeg
 
 - type: Tag
   id: BorgEngineerTorso
-  # Hardlight end
+
+- type: Tag
+  id: BorgGenericHead
+
+- type: Tag
+  id: BorgGenericLArm
+
+- type: Tag
+  id: BorgGenericLLeg
+
+- type: Tag
+  id: BorgGenericRArm
+
+- type: Tag
+  id: BorgGenericRLeg
+
+- type: Tag
+  id: BorgGenericTorso
 
 - type: Tag
   id: BorgHead
 
-# Hardlight start: quadborgs need these TODO make quadborgs use switchable
 - type: Tag
   id: BorgJanitorHead
 
@@ -116,20 +137,21 @@
 
 - type: Tag
   id: BorgJanitorTorso
-  # Hardlight end
 
 - type: Tag
-  id: BorgLArm
+  id: BorgLeg
 
-- type: Tag
-  id: BorgLLeg
-
-# Hardlight start: Quadborgs need these TODO make quadborgs switchable
 - type: Tag
   id: BorgMedicalHead
 
 - type: Tag
+  id: BorgMedicalLArm
+
+- type: Tag
   id: BorgMedicalLLeg
+
+- type: Tag
+  id: BorgMedicalRArm
 
 - type: Tag
   id: BorgMedicalRLeg
@@ -141,26 +163,19 @@
   id: BorgMiningHead
 
 - type: Tag
+  id: BorgMiningLArm
+
+- type: Tag
   id: BorgMiningLLeg
+
+- type: Tag
+  id: BorgMiningRArm
 
 - type: Tag
   id: BorgMiningRLeg
 
 - type: Tag
   id: BorgMiningTorso
-# Hardlight end
-
-- type: Tag
-  id: BorgRArm
-
-- type: Tag
-  id: BorgRLeg
-
-- type: Tag
-  id: BorgTorso
-
-- type: Tag
-  id: BorgLeg
 
 - type: Tag
   id: BorgModuleCargo
@@ -189,19 +204,23 @@
 - type: Tag
   id: BorgModuleSyndicateAssault
 
-# Hardlight start quadborgs still need these TODO make quadborgs switchable
 - type: Tag
   id: BorgServiceHead
 
 - type: Tag
+  id: BorgServiceLArm
+
+- type: Tag
   id: BorgServiceLLeg
+
+- type: Tag
+  id: BorgServiceRArm
 
 - type: Tag
   id: BorgServiceRLeg
 
 - type: Tag
   id: BorgServiceTorso
-# Hardlight end
 
 - type: Tag
   id: Bot
@@ -407,9 +426,6 @@
   id: ConveyorAssembly
 
 - type: Tag
-  id: ConstructionMaterial
-
-- type: Tag
   id: CoreTattoo
 
 - type: Tag
@@ -537,9 +553,6 @@
 
 - type: Tag
   id: DoorElectronicsConfigurator
-
-- type: Tag
-  id: DoorRemoteWhitelist # Doors with this tag can be interacted with door remotes
 
 - type: Tag
   id: DrinkBottle
@@ -946,9 +959,6 @@
   id: MindTransferTarget
 
 - type: Tag
-  id: Multitool
-
-- type: Tag
   id: Mineshaft
 
 - type: Tag
@@ -973,15 +983,7 @@
   id: Mouse
 
 - type: Tag
-  id: MothershipCoreGhostrole # spawn whitelist : SpawnPointGhostRoleMothershipCore
-
-
-- type: Tag
-  id: MothershipModule # Cyborg module category for evil xenoborg core
-
-
-- type: Tag
-  id: Mushroom  # ConstructionGraph: Soil
+  id: Multitool
 
 - type: Tag
   id: NoBlockAnchoring
@@ -1011,24 +1013,6 @@
   id: OperatingTable
 
 - type: Tag
-  id: Ore # Storage whitelist: OreBag, OreBox. MaterialStorage whitelist: OreProcessor
-
-- type: Tag
-  id: OreBananium # CargoBounty: BountySalvageOreBananium
-
-- type: Tag
-  id: OreGold # CargoBounty: BountySalvageOreGold
-
-- type: Tag
-  id: OrePlasma # CargoBounty: BountySalvageOrePlasma
-
-- type: Tag
-  id: OreSilver # CargoBounty: BountySalvageOreSilver
-
-- type: Tag
-  id: OreUranium # CargoBounty: BountySalvageOreUranium
-
-- type: Tag
   id: Openable
 
 - type: Tag
@@ -1045,6 +1029,9 @@
 
 - type: Tag
   id: Kidneys
+
+- type: Tag
+  id: Ore
 
 - type: Tag
   id: Packet
@@ -1381,12 +1368,6 @@
   id: SurveillanceCameraMonitorCircuitboard
 
 - type: Tag
-  id: Swab
-
-- type: Tag
-  id: SwabApplicator
-
-- type: Tag
   id: Syndicate
 
 - type: Tag
@@ -1554,24 +1535,6 @@
 - type: Tag
   id: WriteIgnoreStamps
 
-- type: Tag
-  id: XenoborgGhostrole # spawn whitelist : SpawnPointGhostRoleXenoborg
-
-- type: Tag
-  id: XenoborgModuleEngi # Cyborg module category for evil engineer xenoborg
-
-- type: Tag
-  id: XenoborgModuleGeneric # Cyborg module category for evil xenoborg
-
-- type: Tag
-  id: XenoborgModuleHeavy # Cyborg module category for evil heavy xenoborg
-
-- type: Tag
-  id: XenoborgModuleScout # Cyborg module category for evil scout xenoborg
-
-- type: Tag
-  id: XenoborgModuleStealth # Cyborg module category for evil stealth xenoborg
-
 # ALPHABETICAL
 
 
@@ -1584,7 +1547,3 @@
 
 - type: Tag
   id: CartridgeShell
-  
-- type: Tag
-  id: BoneArmor
-

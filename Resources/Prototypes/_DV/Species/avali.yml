@@ -20,14 +20,7 @@
 - type: speciesBaseSprites
   id: MobAvaliSprites
   sprites:
-    TailBehind: MobHumanoidAnyMarking
-    TailOversuit: MobHumanoidAnyMarking
     Head: MobAvaliHead
-    UndergarmentTop: MobHumanoidAnyMarking
-    UndergarmentBottom: MobHumanoidAnyMarking
-    Genital: MobHumanoidAnyMarking
-    Penis: MobHumanoidAnyMarking
-    Breasts: MobHumanoidAnyMarking
     Chest: MobAvaliTorso
     HeadTop: MobHumanoidAnyMarking
     HeadSide: MobHumanoidAnyMarking
@@ -58,15 +51,6 @@
     FacialHair:
       points: 0
       required: false
-    UndergarmentTop:
-      points: 1
-      required: false
-    UndergarmentBottom:
-      points: 1
-      required: false
-    Genital:
-      points: 35
-      required: false
     Tail:
       points: 1
       required: true
@@ -82,13 +66,13 @@
       required: true
       defaultMarkings: [ AvaliEarsBase ]
     Chest:
-      points: 6
+      points: 1
       required: false
     Legs:
-      points: 6
+      points: 2
       required: false
     Arms:
-      points: 6
+      points: 4
       required: false
 
 - type: humanoidBaseSprite

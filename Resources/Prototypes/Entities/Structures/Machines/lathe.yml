@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2020 Decappi
 # SPDX-FileCopyrightText: 2020 Hugo Laloge
 # SPDX-FileCopyrightText: 2020 Vera Aguilera Puerto
-# SPDX-FileCopyrightText: 2020 V?ctor Aguilera Puerto
+# SPDX-FileCopyrightText: 2020 V�ctor Aguilera Puerto
 # SPDX-FileCopyrightText: 2020 lajolico
 # SPDX-FileCopyrightText: 2020 py01
 # SPDX-FileCopyrightText: 2020 windarkata
@@ -17,7 +17,7 @@
 # SPDX-FileCopyrightText: 2021 Swept
 # SPDX-FileCopyrightText: 2021 iczero
 # SPDX-FileCopyrightText: 2022 0x6273
-# SPDX-FileCopyrightText: 2022 Andreas K?mper
+# SPDX-FileCopyrightText: 2022 Andreas K�mper
 # SPDX-FileCopyrightText: 2022 Anthemic
 # SPDX-FileCopyrightText: 2022 August Eymann
 # SPDX-FileCopyrightText: 2022 BubblegumBlue
@@ -263,11 +263,11 @@
   components:
   - type: Lathe
     materialUseMultiplier: 0.5
-    timeMultiplier: 1.5 # Revert to upstream
+    timeMultiplier: 3 # Frontier: 1.5<3 (we double dip on time with lube and machine parts)
   - type: LatheHeatProducing
   - type: ReagentSpeed
     modifiers:
-      SpaceLube: 0.8 # Revert to upstream
+      SpaceLube: 0.5 # Frontier: 0.8<0.5
       SpaceGlue: 5 # no change from normal lathe, overheat!!!
 
 - type: entity
@@ -395,7 +395,6 @@
     - ChemistryStatic
     - SurgeryStatic
     dynamicPacks:
-    - ServiceBoardsGoob
     - AdvancedTools
     - ScienceEquipment
     - ScienceExplosives
@@ -410,7 +409,6 @@
     - Instruments
     - Equipment
     - FauxTiles
-    - Hydroponics
     - NFMedical # Frontier
     - NFEngineering # Frontier
     - NFHardsuits # Frontier
@@ -423,7 +421,6 @@
     #- VisionGoggles
     # WD EDIT END
     - ShuttleWeaponMaterials # HL
-    - HLBags # HL: HardLight bag recipes
   - type: EmagLatheRecipes
     emagDynamicPacks:
     - AdvancedAmmoRecipePack
@@ -431,7 +428,6 @@
     - SecurityEquipment
     - SecurityWeapons # Frontier
     - SyringeGuns # Delta-V
-    - HLIndustrialImplants # HL
     emagStaticPacks:
     - CivilianAmmoRecipePack
   - type: DeviceLinkSink
@@ -501,7 +497,6 @@
     - MechBoardsPlus
     - MonoAdvancedShuttleComponents # Hardlight
     - CivShuttleWeapons # HL
-    - ReactorCircuitboards # HL
   - type: EmagLatheRecipes
     emagDynamicPacks: # Frontier: empty list
     - SecurityBoards # Frontier
@@ -572,12 +567,10 @@
     - GygaxMechParts
     - MechWeapons
     - RipleyUpgrade
-    # Starlight - Implants
-    - SLCybernetics
-    # HardLight - Implants
-    - HLIndustrialImplants
+    # Crescent - Cyberware
+    - CombatCybernetics
   - type: EmagLatheRecipes
-    emagDynamicPacks:
+    emagStaticPacks:
     - WeaponMechCombatArsenal
     # Mono - Space Mecha
     - S2Mechs
@@ -689,15 +682,12 @@
   - type: Lathe
     idleState: icon
     runningState: icon
-    unlitIdleState: unlit
-    unlitRunningState: unlit-building
     staticPacks:
     - SecurityAmmoStatic
     - SecurityEquipmentStatic
     - SecurityPracticeStatic
     - CivilianAmmoRecipePack
     - SecurityWeaponsStatic
-    - SecBorgLimbsStatic # HardLight addition
     dynamicPacks:
     - SalvageSecurityBoards
     - SalvageSecurityWeapons
@@ -725,8 +715,6 @@
     - LightShuttleWeapons
     # Crescent - Cyberware
     - CombatCybernetics
-    # Starlight - Implants
-    - SLCybernetics
   - type: MaterialStorage
     canEjectStoredMaterials: true
     whitelist:
@@ -765,8 +753,6 @@
   - type: Lathe
     idleState: icon
     runningState: icon
-    unlitIdleState: unlit
-    unlitRunningState: unlit-building
     staticPacks:
     - CivilianAmmoRecipePack
     dynamicPacks:
@@ -808,8 +794,6 @@
   - type: Lathe
     idleState: icon
     runningState: icon
-    unlitIdleState: unlit
-    unlitRunningState: unlit-building
     staticPacks:
     - TopicalsStatic
     - ChemistryStatic
@@ -827,9 +811,6 @@
     # Shitmed Change
     - SMSurgery
     - SMCybernetics
-  - type: EmagLatheRecipes
-    emagDynamicPacks:
-    - CombatCybernetics
   - type: Machine
     board: MedicalTechFabCircuitboard
   - type: StealTarget
@@ -881,7 +862,6 @@
     - NFUniformSpecial # Frontier
     - NFUniformCloaks # Frontier
     - NFWallets # Frontier
-    - PillowsStandard # HL
     dynamicPacks: # Frontier
     - NFPouches # Frontier
   - type: EmagLatheRecipes
@@ -963,7 +943,6 @@
     emagStaticPacks:
     - HostileCubesStatic
     - NFBioGenIngredientsDangerous
-    - BioGenEmagStatic
   - type: ItemMapper
     mapLayers:
       beaker:
@@ -1004,7 +983,6 @@
     whitelist:
       tags:
       - Ore
-  - type: OreSiloClient
   - type: Lathe
     idleState: icon
     runningState: building

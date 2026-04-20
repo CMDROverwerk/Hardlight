@@ -18,6 +18,7 @@ entities:
       name: Broom
     - type: Transform
       pos: -0.5,-0.5
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -185,7 +186,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Broom
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 56
@@ -720,6 +720,14 @@ entities:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -1.5,-3.5
+      parent: 1
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 101
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 0.5,-0.5
       parent: 1
 - proto: SubstationWallBasic
   entities:

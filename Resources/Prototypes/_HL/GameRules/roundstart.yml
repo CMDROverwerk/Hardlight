@@ -22,23 +22,12 @@
     rules:
     - id: Thief
       prob: 0.5
-    #- id: SubWizard
-    #  prob: 0.05
-    - id: Xenoborgs
+    - id: SubWizard
       prob: 0.05
 
 - type: entity
   parent: BaseGameRule
   id: SubGamemodesRuleNoWizard
-  components:
-  - type: SubGamemodes
-    rules:
-    - id: Thief
-      prob: 0.5
-
-- type: entity
-  parent: BaseGameRule
-  id: SubGamemodesRuleNoXenoborg
   components:
   - type: SubGamemodes
     rules:
@@ -390,9 +379,7 @@
       - !type:NestedSelector
         tableId: BasicAntagEventsTable
       - !type:NestedSelector
-        tableId: GlimmerEventsTable
-      #- !type:NestedSelector
-       # tableId: CargoGiftsTable
+        tableId: CargoGiftsTable
       # - !type:NestedSelector
         # tableId: CalmPestEventsTable
       # - !type:NestedSelector
@@ -510,7 +497,7 @@
     - id: BluespaceVaultError
     - id: BluespaceVaultSmallError
     - id: BluespaceSyndicateFTLInterception
-    #- id: BluespaceWizardFederationScout
+    - id: BluespaceWizardFederationScout
     - id: BluespaceBloodMoon
 
 - type: entity

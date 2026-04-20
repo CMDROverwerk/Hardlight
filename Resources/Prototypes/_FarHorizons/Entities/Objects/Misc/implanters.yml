@@ -1,7 +1,0 @@
-- type: entity
-  id: TrinaryImplanter
-  name: Trinary Implanter
-  parent: BaseImplantOnlyImplanter
-  components:
-  - type: Implanter
-    implant: RadioImplantTrinary

@@ -19,14 +19,14 @@
 - type: entity
   parent: EncryptionKey
   id: EncryptionKeyNfsd
-  name: ColSec encryption key # HardLight
+  name: TSFMC encryption key
   categories: [ DoNotMap ]
-  description: An encryption key for the ColSec channel. # HardLight
+  description: An encryption key for the TSFMC channel.
   components:
   - type: EncryptionKey
     channels:
-    - ColSec # HardLight
-    defaultChannel: ColSec # HardLight
+    - Nfsd
+    defaultChannel: Nfsd
   - type: Item
     sprite: _NF/Objects/Devices/encryption_keys.rsi
   - type: Sprite

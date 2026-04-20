@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/02/2025 20:41:34
-  entityCount: 1053
+  entityCount: 1054
 maps: []
 grids:
 - 2
@@ -48,6 +48,7 @@ entities:
       name: Ceres
     - type: Transform
       pos: -0.4270833,-0.57817966
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -847,7 +848,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Ceres
-    - type: InitRepairSnapshot
 - proto: AirAlarm
   entities:
   - uid: 1745
@@ -6364,6 +6364,13 @@ entities:
     components:
     - type: Transform
       pos: 1.5,-10.5
+      parent: 2
+- proto: SpawnPointLatejoin
+  entities:
+  - uid: 686
+    components:
+    - type: Transform
+      pos: 3.5,-7.5
       parent: 2
 - proto: SprayBottleSpaceCleaner
   entities:

@@ -213,8 +213,6 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: FireControlConsole
-  - type: ShipNpcTarget
-    needPower: true
   - type: ActivatableUI
     key: enum.FireControlConsoleUiKey.Key
   - type: UserInterface
@@ -227,7 +225,7 @@
   - type: RadarConsole
     maxRange: 512
   - type: WorldLoader
-    radius: 256 # Mono
+    radius: 384 # Mono
   - type: Computer
     board: GunneryControlComputerCircuitboard
   - type: PointLight

@@ -141,11 +141,11 @@
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
   id: FaxMachineNFTradeMallNFSD
-  suffix: POI, Trade ColSec
+  suffix: POI, Trade TSFMC
   #categories: [ HideSpawnMenu ] # Mono - comment out
   components:
   - type: FaxMachine
-    name: "Trade Mall ColSec Post"
+    name: "Trade Mall TSFMC Post"
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
@@ -195,20 +195,20 @@
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
   id: FaxMachineNFNfsd
-  suffix: POI, ColSec
+  suffix: POI, TSFMC
   #categories: [ HideSpawnMenu ] # Mono - comment out
   components:
   - type: FaxMachine
-    name: "ColSec Outpost Colonel"
+    name: "TSFMC Outpost Colonel"
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
   id: FaxMachineNFNfsdLawyer
-  suffix: POI, ColSec Lawyer
+  suffix: POI, TSFMC Lawyer
   #categories: [ HideSpawnMenu ] # Mono - comment out
   components:
   - type: FaxMachine
-    name: "ColSec Outpost Lawyer"
+    name: "TSFMC Outpost Lawyer"
 
 - type: entity
   parent: FaxMachineBase

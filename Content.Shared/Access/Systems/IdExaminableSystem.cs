@@ -27,7 +27,7 @@ public sealed class IdExaminableSystem : EntitySystem
         {
             Act = () =>
             {
-                var markup = FormattedMessage.FromUnformatted(info);
+                var markup = FormattedMessage.FromMarkupOrThrow(info);
 
                 _examineSystem.SendExamineTooltip(args.User, uid, markup, false, false);
             },
@@ -67,8 +67,7 @@ public sealed class IdExaminableSystem : EntitySystem
 
     private string GetNameAndJob(IdCardComponent id)
     {
-        var jobTitle = id.JobTitleText;
-        var jobSuffix = string.IsNullOrWhiteSpace(jobTitle) ? string.Empty : $" ({jobTitle})";
+        var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({id.LocalizedJobTitle})";
 
         var val = string.IsNullOrWhiteSpace(id.FullName)
             ? Loc.GetString(id.NameLocId,

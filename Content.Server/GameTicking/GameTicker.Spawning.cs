@@ -34,9 +34,11 @@ namespace Content.Server.GameTicking
         [Dependency] private readonly AdminSystem _admin = default!;
         [Dependency] private readonly RespawnSystem _respawn = default!; // Frontier
 
-        public static readonly EntProtoId ObserverPrototypeName = new("MobObserver");
+        [ValidatePrototypeId<EntityPrototype>]
+        public const string ObserverPrototypeName = "MobObserver";
 
-        public static readonly EntProtoId AdminObserverPrototypeName = new("AdminObserver");
+        [ValidatePrototypeId<EntityPrototype>]
+        public const string AdminObserverPrototypeName = "AdminObserver";
 
         /// <summary>
         /// How many players have joined the round through normal methods.

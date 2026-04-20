@@ -25,6 +25,7 @@ entities:
       name: TSF Letterbox
     - type: Transform
       pos: 2.3192325,0.94134426
+      parent: invalid
     - type: MapGrid
       chunks:
         0,0:
@@ -116,7 +117,6 @@ entities:
     - type: RadiationGridResistance
     - type: BecomesStation
       id: Gnat
-    - type: InitRepairSnapshot
 - proto: AirlockShuttle
   entities:
   - uid: 2

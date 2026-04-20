@@ -52,10 +52,10 @@ public sealed class PsiWatchCartridgeSystem : EntitySystem
         if (_station.GetOwningStation(loader) is { } station)
             ent.Comp.Station = station;
 
-        if (!_records.TryGetAuthoritativeRecords(out var authorityStation, out var records)) // HardLight: TryComp<StationRecordsComponent>(ent.Comp.Station<_records.TryGetAuthoritativeRecords(out var authorityStation
+        if (!TryComp<StationRecordsComponent>(ent.Comp.Station, out var records))
             return;
 
-        station = authorityStation; // HardLight: ent.Comp.Station.Value<authorityStation
+        station = ent.Comp.Station.Value;
 
         var entries = new List<PsiWatchEntry>();
         foreach (var (id, criminal) in _records.GetRecordsOfType<PsionicsRecord>(station, records))

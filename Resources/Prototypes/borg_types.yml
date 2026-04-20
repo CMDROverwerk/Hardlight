@@ -11,19 +11,20 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleScience #until sciborgs are added
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
 
   defaultModules:
   - BorgModuleTool
+  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
 
   # Visual
-  inventoryTemplateId: borgShortHL #HL
-  spritePath: Mobs/Silicon/Chassis/generic/default.rsi
+  inventoryTemplateId: borgShort
+  spriteBodyState: robot
+  spriteHasMindState: robot_e
+  spriteNoMindState: robot_e_r
+  spriteToggleLightState: robot_l
 
   # Pet
   petSuccessString: petting-success-generic-cyborg
@@ -43,23 +44,24 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleEngineering
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
 
   defaultModules:
   - BorgModuleTool
   - BorgModuleConstruction
-  - BorgModuleRCD
+  - BorgModuleRCDShipyard # Frontier: RCD<RCDShipyard
   - BorgModuleCable
+  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Engineering
   - Science
 
   # Visual
-  inventoryTemplateId: borgShortHL #HL
-  spritePath: Mobs/Silicon/Chassis/engineering/default.rsi
+  inventoryTemplateId: borgShort
+  spriteBodyState: engineer
+  spriteHasMindState: engineer_e
+  spriteNoMindState: engineer_e_r
+  spriteToggleLightState: engineer_l
 
   # Pet
   petSuccessString: petting-success-engineer-cyborg
@@ -79,24 +81,25 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleCargo
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
 
   defaultModules:
-  - BorgModuleTool
   - BorgModuleMining
   - BorgModuleGrapplingGun
   - BorgModuleAppraisal
+  - BorgModuleTool
+  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Supply
   - Science
 
   # Visual
-  inventoryTemplateId: borgTallHL #HL
-  spritePath: Mobs/Silicon/Chassis/mining/default.rsi
-  spriteBodyMovementState: borg_moving
+  inventoryTemplateId: borgTall
+  spriteBodyState: miner
+  spriteBodyMovementState: miner_moving
+  spriteHasMindState: miner_e
+  spriteNoMindState: miner_e_r
+  spriteToggleLightState: miner_l
 
   # Pet
   petSuccessString: petting-success-salvage-cyborg
@@ -116,23 +119,23 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleJanitor
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
 
   defaultModules:
-  - BorgModuleTool # Starlight
   - BorgModuleLightReplacer
   - BorgModuleCleaning
+  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
   - Service
 
   # Visual
-  inventoryTemplateId: borgShortHL # HL
-  spritePath: Mobs/Silicon/Chassis/janitor/default.rsi
-  spriteBodyMovementState: borg_moving
+  inventoryTemplateId: borgShort
+  spriteBodyState: janitor
+  spriteBodyMovementState: janitor_moving
+  spriteHasMindState: janitor_e
+  spriteNoMindState: janitor_e_r
+  spriteToggleLightState: janitor_l
 
   # Pet
   petSuccessString: petting-success-janitor-cyborg
@@ -152,15 +155,12 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleMedical
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
 
   defaultModules:
-  - BorgModuleTool # Starlight
   - BorgModuleTreatment
   # - BorgModuleAdvancedTreatment # Frontier
-  - BorgModuleDefibrillator # Frontier
+  # - BorgModuleDefibrillator # Frontier
+  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
@@ -171,20 +171,17 @@
   - type: ShowHealthBars
     damageContainers:
     - Biological
-    - Synth #HL
   - type: ShowHealthIcons
     damageContainers:
     - Biological
-  #Start HL
-  - type: SurgerySpeedModifier
-    speedModifier: 1.75
-  - type: Sanitized
-  #End HL
 
   # Visual
-  inventoryTemplateId: borgDutchHL # HL
-  spritePath: Mobs/Silicon/Chassis/medical/default.rsi
-  spriteBodyMovementState: borg_moving
+  inventoryTemplateId: borgDutch
+  spriteBodyState: medical
+  spriteBodyMovementState: medical_moving
+  spriteHasMindState: medical_e
+  spriteNoMindState: medical_e_r
+  spriteToggleLightState: medical_l
 
   # Pet
   petSuccessString: petting-success-medical-cyborg
@@ -208,25 +205,25 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleService
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
 
   defaultModules:
-  - BorgModuleTool # Starlight
   - BorgModuleMusique
   # - BorgModuleService # Frontier: deprecated, use NF variant
   - BorgModuleClowning
   - BorgModuleBureaucracy # Frontier
   - BorgModuleNFService # Frontier
+  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
   - Service
 
   # Visual
-  inventoryTemplateId: borgTallHL # HL
-  spritePath: Mobs/Silicon/Chassis/service/default.rsi
+  inventoryTemplateId: borgTall
+  spriteBodyState: service
+  spriteHasMindState: service_e
+  spriteNoMindState: service_e_r
+  spriteToggleLightState: service_l
 
   # Pet
   petSuccessString: petting-success-service-cyborg

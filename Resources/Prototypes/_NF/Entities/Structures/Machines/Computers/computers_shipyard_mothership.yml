@@ -39,7 +39,7 @@
       state: telesci_key
   - type: ShipyardConsole
     newJobTitle: null
-    shipyardChannel: Security
+    shipyardChannel: Nfsd
     newAccessLevels: [Captain, Security, Brig]
   - type: ShipyardListing
     shuttles:

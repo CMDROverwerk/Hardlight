@@ -12,59 +12,31 @@
     state: quad_suit
   - type: ItemMapper
     sprite: Floof/Objects/Specific/Robotics/parts.rsi
-    # Hardlight replace with renamed variants, someone else can go make them switchable
     mapLayers:
       borg_l_arm+o:
         whitelist:
           tags:
-          - BorgLLeg
+          - BorgGenericLLeg
       borg_r_arm+o:
         whitelist:
           tags:
-          - BorgRLeg
+          - BorgGenericRLeg
       borg_l_leg+o:
         whitelist:
           tags:
-          - BorgLLeg
+          - BorgGenericLLeg
       borg_r_leg+o:
         whitelist:
           tags:
-          - BorgRLeg
+          - BorgGenericRLeg
       borg_head+o:
         whitelist:
           tags:
-          - BorgHead
+          - BorgGenericHead
       borg_chest+o:
         whitelist:
           tags:
-          - BorgTorso
-# security parts
-      borg_l_secarm+o:
-        whitelist:
-          tags:
-          - BorgSecurityLLeg
-      borg_r_secarm+o:
-        whitelist:
-          tags:
-          - BorgSecurityRLeg
-      borg_l_secleg+o:
-        whitelist:
-          tags:
-          - BorgSecurityLLeg
-      borg_r_secleg+o:
-        whitelist:
-          tags:
-          - BorgSecurityRLeg
-      borg_sechead+o:
-        whitelist:
-          tags:
-          - BorgSecurityHead
-      borg_secchest+o:
-        whitelist:
-          tags:
-          - BorgSecurityTorso
-# Hardlight end
-# engineering parts
+          - BorgGenericTorso
       borg_l_engiarm+o:
         whitelist:
           tags:
@@ -89,7 +61,6 @@
         whitelist:
           tags:
           - BorgEngineerTorso
-    # mining parts
       borg_l_salvarm+o:
         whitelist:
           tags:
@@ -114,7 +85,6 @@
         whitelist:
           tags:
             - BorgMiningTorso
-    # service parts
       borg_l_servarm+o:
         whitelist:
           tags:
@@ -139,7 +109,6 @@
         whitelist:
           tags:
             - BorgServiceTorso
-    # medical parts
       borg_l_medarm+o:
         whitelist:
           tags:
@@ -164,26 +133,19 @@
         whitelist:
           tags:
             - BorgMedicalTorso
-
+            
   - type: PartAssembly
     parts:
-      quadborg: # Hardlight renamed parts
-      - BorgLLeg
-      - BorgRLeg
-      - BorgLLeg
-      - BorgRLeg
-      - BorgHead
-      - BorgTorso
-      quadsec: # HardLight: Added security quadborg
-      - BorgSecurityLLeg
-      - BorgSecurityRLeg
-      - BorgSecurityLLeg
-      - BorgSecurityRLeg
-      - BorgSecurityHead
-      - BorgSecurityTorso
+      quadborg:
+      - BorgGenericLLeg
+      - BorgGenericRLeg
+      - BorgGenericLLeg
+      - BorgGenericRLeg
+      - BorgGenericHead
+      - BorgGenericTorso
       quadengi:
-      - BorgEngineerLLeg
-      - BorgEngineerRLeg
+      - BorgEngineerLArm
+      - BorgEngineerRArm
       - BorgEngineerLLeg
       - BorgEngineerRLeg
       - BorgEngineerHead

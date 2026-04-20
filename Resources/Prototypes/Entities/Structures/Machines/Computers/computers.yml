@@ -95,7 +95,7 @@
   id: ComputerEmergencyShuttle
   name: emergency shuttle console
   description: Handles authorization to early launch the shuttle.
-  categories: [ HideSpawnMenu ] # Frontier
+  # categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: AccessReader
     access:
@@ -115,15 +115,13 @@
     color: "#43ccb5"
 
 - type: entity
-  parent: BaseComputerAiAccess # Mono
+  parent: BaseComputer
   id: BaseComputerShuttle
   name: shuttle console
   description: Used to pilot a shuttle.
   abstract: true
   components:
   - type: ShuttleConsole
-  - type: ShipNpcTarget # Mono
-    needPower: true
   - type: ActivatableUI
     key: enum.ShuttleConsoleUiKey.Key
   - type: UserInterface
@@ -134,7 +132,7 @@
           type: WiresBoundUserInterface
   - type: RadarConsole
   - type: WorldLoader
-    radius: 384 # Mono
+    radius: 256 # Mono
   - type: PointLight
     radius: 1.5
     energy: 1.6
@@ -158,20 +156,6 @@
   - type: GuideHelp
     guides:
     - ShuttleCraft
-  - type: DeviceLinkSource # Mono
-    ports:
-    - device-button-1
-    - device-button-2
-    - device-button-3
-    - device-button-4
-    - device-button-5
-    - device-button-6
-    - device-button-7
-    - device-button-8
-  # Mono
-  - type: ShipRepairable
-    repairTime: 10
-    repairCost: 30
 
 - type: entity
   parent: [BaseComputerShuttle, BaseShuttleIntercom] # Frontier - BaseShuttleIntercom
@@ -217,7 +201,7 @@
   id: ComputerShuttleSyndie
   name: syndicate shuttle console
   description: Used to pilot a syndicate shuttle.
-  categories: [ HideSpawnMenu ] # Frontier
+  # categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Sprite
     layers:
@@ -235,8 +219,9 @@
     tags:
       - Syndicate
   - type: RadarConsole
+    maxRange: 256
   - type: WorldLoader
-    radius: 1536
+    radius: 256
   - type: PointLight
     radius: 1.5
     energy: 1.6
@@ -267,6 +252,7 @@
     components:
       - type: CargoShuttle
   - type: RadarConsole
+    maxRange: 256
   - type: PointLight
     radius: 1.5
     energy: 1.6
@@ -308,7 +294,7 @@
     board: ComputerIFFCircuitboard
 
 - type: entity
-  parent: [BaseStructureIndestructible, ComputerIFF]
+  parent: ComputerIFF
   id: ComputerIFFSyndicate
   name: IFF computer
   suffix: Syndicate
@@ -320,6 +306,9 @@
       - HideLabel
   - type: ActivatableUI
     key: enum.IFFConsoleUiKey.Key
+  - type: Anchorable
+    flags:
+    - Unanchorable 
   - type: UserInterface
     interfaces:
         enum.IFFConsoleUiKey.Key:
@@ -327,7 +316,7 @@
         enum.WiresUiKey.Key:
           type: WiresBoundUserInterface
   - type: Computer
-    board: ComputerIFFSyndicateCircuitboard
+    board: ComputerIFFCircuitboard
 
 - type: entity
   parent: BaseComputerAiAccess
@@ -498,10 +487,6 @@
   - type: GuideHelp
     guides:
     - Forensics
-  # Mono
-  - type: ShipRepairable
-    repairTime: 3
-    repairCost: 6
 
 - type: entity
   parent: BaseComputerAiAccess
@@ -571,7 +556,7 @@
   - type: UserInterface
     interfaces:
       enum.ResearchConsoleUiKey.Key:
-        type: ResearchConsoleBoundUserInterface # R&D Console rework
+        type: ResearchConsoleBoundUserInterface
       enum.ResearchClientUiKey.Key:
         type: ResearchClientBoundUserInterface
       enum.WiresUiKey.Key:
@@ -580,8 +565,8 @@
     powerLoad: 1000
   - type: Computer
     board: ResearchComputerCircuitboard
-#  - type: AccessReader
-#    access: [["Research"]]
+  # - type: AccessReader
+    # access: [["Research"]]
   - type: PointLight
     radius: 1.5
     energy: 1.6
@@ -675,6 +660,9 @@
         type: WiresBoundUserInterface
   - type: CrewManifestViewer
     ownerKey: enum.IdCardConsoleUiKey.Key
+  - type: Speech
+    speechVerb: Robotic
+    speechSounds: Pai
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
@@ -918,6 +906,8 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: RadarConsole
+    maxRange: 256 # Frontier
+    maxIffRange: 512 # Frontier
   - type: ActivatableUI
     key: enum.RadarConsoleUiKey.Key
   - type: UserInterface
@@ -957,17 +947,13 @@
         params:
           loop: true
           volume: 1
-  # Mono
-  - type: ShipRepairable
-    repairTime: 4
-    repairCost: 8
 
 - type: entity
   id: ComputerCargoShuttle
   parent: BaseComputerAiAccess
   name: cargo shuttle computer
   description: Used to order the shuttle.
-  categories: [ HideSpawnMenu ] # Frontier
+  # categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Sprite
     layers:
@@ -1006,7 +992,7 @@
   id: ComputerCargoOrders
   parent: [BaseStructureDisableToolUse, BaseStructureIndestructible, BaseComputerAiAccess] # Frontier: add BaseStructureDisableToolUse, BaseStructureIndestructible
   name: cargo request computer
-  description: Used to order supplies and approve requests.
+  description: Used to purchase supplies in from Colonial Command. # Frontier
   components:
   - type: Sprite
     layers:
@@ -1017,23 +1003,25 @@
     - map: ["computerLayerScreen"]
       state: request
     - map: ["computerLayerKeys"]
-      state: tech_key
+      state: generic_keys
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
-  - type: NFCargoOrderConsole
+  - type: NFCargoOrderConsole # Frontier: use NF component
     taxAccounts: # Frontier
       Frontier: 0.25 # Frontier
-      Colsec: 0.15 # Frontier
-      Medical: 0.1 # Mono
-#  - type: ActiveRadio # Frontier
-#    channels: # Frontier
-#    - Supply # Frontier
+      Nfsd: 0.15 # Frontier
+    # removeLimitAccess: [ "Quartermaster" ] # Frontier
+  # - type: ActiveRadio # Frontier
+  #   channels: # Frontier
+  #   - Supply # Frontier
   - type: ActivatableUI
     key: enum.NFCargoConsoleUiKey.Orders # Frontier:
   - type: UserInterface
     interfaces:
       enum.NFCargoConsoleUiKey.Orders:
         type: CargoOrderConsoleNFBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
   - type: Computer
     board: CargoRequestComputerCircuitboard
   - type: PointLight
@@ -1270,12 +1258,12 @@
   - type: AccessReader
     access: [["Service"]]
 
-
 - type: entity
   id: ComputerCargoBounty
   parent: BaseComputerAiAccess
   name: cargo bounty computer
   description: Used to manage currently active bounties.
+  # categories: [HideSpawnMenu] # Frontier
   components:
   - type: Sprite
     layers:
@@ -1305,13 +1293,12 @@
     energy: 1.6
     color: "#b89f25"
   - type: AccessReader
-    #access: [["Quartermaster"]] #Monolith Change: Allows Serzhants and Kommissars to skip bounties
-    access: [["USSPHigh"]]
+    access: [["Quartermaster"]]
   # - type: GuideHelp # Frontier
   #   guides: # Frontier
   #   - CargoBounties # Frontier
   #   - Cargo # Frontier
-  
+
 - type: entity
   parent: BaseComputerAiAccess
   id: ComputerFundingAllocation
@@ -1406,8 +1393,8 @@
 - type: entity
   id: ComputerSalvageExpedition
   parent: BaseComputerAiAccess
-  name: salvage expeditions computer
-  description: Used to accept salvage missions, if you're tough enough.
+  name: expedition console # Frontier: salvage expeditions computer<expedition console
+  description: Used to go on expeditions, if you're tough enough. # Frontier: "accept salvage missions"<"go on expeditions"
   components:
     - type: Sprite
       layers:
@@ -1537,27 +1524,11 @@
           type: WiresBoundUserInterface
 
 - type: entity
-  parent: ComputerSurveillanceWirelessCameraMonitor
-  id: ComputerSurveillanceWirelessXenoborgCameraMonitor
-  name: xenoborg camera monitor
-  description: A wireless xenoborg camera monitor. You're watching them. Maybe.
-  components:
-  - type: Computer
-    board: XenoborgCameraMonitorCircuitboard
-  - type: DeviceNetwork
-    deviceNetId: Wireless
-    receiveFrequencyId: Mothership
-    transmitFrequencyId: Mothership
-  - type: WirelessNetworkConnection
-    range: 2000
-
-
-
-- type: entity
   id: ComputerPalletConsole
   parent: BaseComputerAiAccess
-  name: cargo sale computer
+  name: Station cargo sale computer
   description: Used to sell goods loaded onto cargo pallets.
+  # categories: [HideSpawnMenu, DoNotMap] # Frontier
   components:
   - type: Sprite
     layers:
@@ -1566,9 +1537,9 @@
     - map: ["computerLayerKeyboard"]
       state: generic_keyboard
     - map: ["computerLayerScreen"]
-      state: request
+      state: transfer
     - map: ["computerLayerKeys"]
-      state: tech_key
+      state: tech_key # Frontier: generic_keys<tech_key
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: Anchorable
@@ -1590,8 +1561,6 @@
     radius: 1.5
     energy: 1.6
     color: "#b89f25"
-  - type: MarketModifier # In the case someone got a computer board from QM locker, they can use it to sell on a ship if they have the grids, just to make sure its useless.
-    mod: 0
   # - type: GuideHelp # Frontier: guidebook removed
   #   guides: # Frontier: guidebook removed
   #   - Cargo # Frontier: guidebook removed
@@ -1724,50 +1693,10 @@
     unlockOnClick: false
 
 - type: entity
-  parent: BaseComputer
-  id: ComputerXenoborgsControl
-  name: xenoborgs control console
-  description: Used to remotely monitor all xenoborgs.
-  components:
-  - type: Sprite
-    layers:
-    - map: ["computerLayerBody"]
-      state: computer
-    - map: ["computerLayerKeyboard"]
-      state: generic_keyboard
-    - map: ["computerLayerScreen"]
-      state: xenorobot
-    - map: ["computerLayerKeys"]
-      state: rd_key
-    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      state: generic_panel_open
-  - type: ActivatableUI
-    key: enum.RoboticsConsoleUiKey.Key
-  - type: UserInterface
-    interfaces:
-      enum.RoboticsConsoleUiKey.Key:
-        type: RoboticsConsoleBoundUserInterface
-      enum.WiresUiKey.Key:
-        type: WiresBoundUserInterface
-  - type: RoboticsConsole
-    radioChannel: Xenoborg
-  - type: ActiveRadio
-    channels:
-    - Xenoborg
-  - type: ApcPowerReceiver
-    powerLoad: 1000
-  - type: DeviceNetwork
-    deviceNetId: Wireless
-    receiveFrequencyId: Mothership
-    transmitFrequencyId: Xenoborg
-  - type: Computer
-    board: ComputerXenoborgsControlCircuitboard
-
-- type: entity
   id: StationAiUploadComputer
   parent: BaseComputer
   name: AI upload console
-  description: Used to update the laws of the vessel AI.
+  description: Used to update the laws of the station AI.
   components:
   - type: Sprite
     layers:
@@ -1784,7 +1713,7 @@
   - type: ApcPowerReceiver
     powerLoad: 1000
   - type: Computer
-    board: StationAiUploadCircuitboardUnlocked
+    board: StationAiUploadCircuitboard
   - type: AccessReader
     access: [ [ "ResearchDirector" ] ]
   - type: Lock

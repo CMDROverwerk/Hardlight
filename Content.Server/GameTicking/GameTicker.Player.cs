@@ -9,7 +9,6 @@ using Robust.Server.GameObjects;
 using Robust.Server.Player;
 using Robust.Shared.Audio;
 using Robust.Shared.Enums;
-using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -20,10 +19,6 @@ namespace Content.Server.GameTicking
     public sealed partial class GameTicker
     {
         [Dependency] private readonly IPlayerManager _playerManager = default!;
-
-        private readonly Dictionary<NetUserId, System.Threading.CancellationTokenSource> _pendingMindWipes = new();
-
-        private static readonly TimeSpan MindWipeDelay = TimeSpan.FromMinutes(30);
 
         private void InitializePlayer()
         {
@@ -48,8 +43,6 @@ namespace Content.Server.GameTicking
             {
                 case SessionStatus.Connected:
                 {
-                    CancelPendingMindWipe(session.UserId);
-
                     AddPlayerToDb(args.Session.UserId.UserId);
 
                     // Always make sure the client has player data.
@@ -63,7 +56,7 @@ namespace Content.Server.GameTicking
 
                     // Make the player actually join the game.
                     // timer time must be > tick length
-                    global::Robust.Shared.Timing.Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
+                    Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
 
                     var record = await _db.GetPlayerRecordByUserId(args.Session.UserId);
                     var firstConnection = record != null &&
@@ -91,8 +84,6 @@ namespace Content.Server.GameTicking
 
                 case SessionStatus.InGame:
                 {
-                    CancelPendingMindWipe(session.UserId);
-
                     _userDb.ClientConnected(session);
 
                     if (mind == null)
@@ -105,7 +96,7 @@ namespace Content.Server.GameTicking
                         break;
                     }
 
-                    if (mind.CurrentEntity == null || !Exists(mind.CurrentEntity.Value) || Deleted(mind.CurrentEntity))
+                    if (mind.CurrentEntity == null || Deleted(mind.CurrentEntity))
                     {
                         DebugTools.Assert(mind.CurrentEntity == null, "a mind's current entity was deleted without updating the mind");
 
@@ -139,10 +130,7 @@ namespace Content.Server.GameTicking
                         _pvsOverride.RemoveSessionOverride(mindId.Value, session);
                     }
 
-                    if (mindId != null)
-                        ScheduleMindWipe(session.UserId, mindId.Value);
-
-                    _userDb.ClientDisconnected(session);
+                     _userDb.ClientDisconnected(session);
                     break;
                 }
             }
@@ -190,44 +178,6 @@ namespace Content.Server.GameTicking
             }
         }
 
-        private void ScheduleMindWipe(NetUserId userId, EntityUid mindId)
-        {
-            CancelPendingMindWipe(userId);
-
-            var cts = new System.Threading.CancellationTokenSource();
-            _pendingMindWipes[userId] = cts;
-
-            global::Robust.Shared.Timing.Timer.Spawn(MindWipeDelay, () =>
-            {
-                if (cts.IsCancellationRequested)
-                    return;
-
-                if (!_playerManager.TryGetSessionById(userId, out var session) ||
-                    session.State.Status != SessionStatus.Disconnected)
-                {
-                    CancelPendingMindWipe(userId);
-                    return;
-                }
-
-                if (_mind.TryGetMind(userId, out var currentMindId, out var currentMind) && currentMindId == mindId)
-                {
-                    _mind.WipeMind(currentMindId.Value, currentMind);
-                }
-
-                CancelPendingMindWipe(userId);
-            }, cts.Token);
-        }
-
-        private void CancelPendingMindWipe(NetUserId userId)
-        {
-            if (_pendingMindWipes.TryGetValue(userId, out var cts))
-            {
-                cts.Cancel();
-                cts.Dispose();
-                _pendingMindWipes.Remove(userId);
-            }
-        }
-
         public HumanoidCharacterProfile GetPlayerProfile(ICommonSession p)
         {
             return (HumanoidCharacterProfile) _prefsManager.GetPreferences(p.UserId).SelectedCharacter;
@@ -251,11 +201,6 @@ namespace Content.Server.GameTicking
             }
 
             RaiseNetworkEvent(new TickerJoinGameEvent(), session.Channel);
-        }
-
-        public void ReturnPlayerToLobby(ICommonSession session)
-        {
-            PlayerJoinLobby(session);
         }
 
         private void PlayerJoinLobby(ICommonSession session)

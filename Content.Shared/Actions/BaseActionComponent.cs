@@ -114,6 +114,7 @@ public abstract partial class BaseActionComponent : Component
     /// This should almost always be non-null.
     /// </summary>
     [Access(typeof(ActionContainerSystem), typeof(SharedActionsSystem))]
+    [DataField]
     public EntityUid? Container;
 
     /// <summary>
@@ -135,6 +136,7 @@ public abstract partial class BaseActionComponent : Component
         set => EntIcon = value;
     }
 
+    [DataField]
     public EntityUid? EntIcon;
 
     /// <summary>
@@ -162,7 +164,7 @@ public abstract partial class BaseActionComponent : Component
     /// <summary>
     ///     What entity, if any, currently has this action in the actions component?
     /// </summary>
-    public EntityUid? AttachedEntity;
+    [DataField] public EntityUid? AttachedEntity;
 
     /// <summary>
     ///     If true, this will cause the the action event to always be raised directed at the action performer/user instead of the action's container/provider.
@@ -228,13 +230,9 @@ public abstract class BaseActionComponentState : ComponentState
 
     protected BaseActionComponentState(BaseActionComponent component, IEntityManager entManager)
     {
-        entManager.TryGetNetEntity(component.Container, out NetEntity? container);
-        entManager.TryGetNetEntity(component.EntIcon, out NetEntity? entityIcon);
-        entManager.TryGetNetEntity(component.AttachedEntity, out NetEntity? attachedEntity);
-
-        Container = container;
-        EntityIcon = entityIcon;
-        AttachedEntity = attachedEntity;
+        Container = entManager.GetNetEntity(component.Container);
+        EntityIcon = entManager.GetNetEntity(component.EntIcon);
+        AttachedEntity = entManager.GetNetEntity(component.AttachedEntity);
         RaiseOnUser = component.RaiseOnUser;
         RaiseOnAction = component.RaiseOnAction;
         Icon = component.Icon;

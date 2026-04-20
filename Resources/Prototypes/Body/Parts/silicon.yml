@@ -37,17 +37,14 @@
   # Shitmed Change End
 
 - type: entity
-  id: LeftArmBorg
+  id: BaseBorgArmLeft
   parent: PartSilicon
   name: cyborg left arm
+  abstract: true
   components:
   - type: BodyPart
     partType: Arm # Shitmed Change
     symmetry: Left
-  - type: Sprite
-    state: borg_l_arm
-  - type: Icon
-    state: borg_l_arm
   - type: Tag
     tags:
     - Trash
@@ -57,17 +54,14 @@
     heldPrefix: borg-arm
 
 - type: entity
-  id: RightArmBorg
+  id: BaseBorgArmRight
   parent: PartSilicon
   name: cyborg right arm
+  abstract: true
   components:
   - type: BodyPart
     partType: Arm # Shitmed Change
     symmetry: Right
-  - type: Sprite
-    state: borg_r_arm
-  - type: Icon
-    state: borg_r_arm
   - type: Tag
     tags:
     - Trash
@@ -77,9 +71,10 @@
     heldPrefix: borg-arm
 
 - type: entity
-  id: LeftLegBorg
+  id: BaseBorgLegLeft
   parent: PartSilicon
   name: cyborg left leg
+  abstract: true
   components:
   - type: BodyPart
     partType: Leg
@@ -103,9 +98,10 @@
   - type: MovementBodyPart # Shitmed Change
 
 - type: entity
-  id: RightLegBorg
+  id: BaseBorgLegRight
   parent: PartSilicon
   name: cyborg right leg
+  abstract: true
   components:
   - type: BodyPart
     partType: Leg
@@ -129,16 +125,13 @@
   - type: MovementBodyPart # Shitmed Change
 
 - type: entity
-  id: LightHeadBorg
+  id: BaseBorgHead
   parent: PartSilicon
   name: cyborg head
+  abstract: true
   components:
   - type: BodyPart
     partType: Head
-  - type: Sprite
-    state: borg_head
-  - type: Icon
-    state: borg_head
   - type: Tag
     tags:
     - Trash
@@ -147,16 +140,13 @@
     heldPrefix: borg-head
 
 - type: entity
-  id: TorsoBorg
+  id: BaseBorgTorso
   parent: PartSilicon
   name: cyborg torso
+  abstract: true
   components:
   - type: BodyPart
     partType: Torso
-  - type: Sprite
-    state: borg_chest
-  - type: Icon
-    state: borg_chest
   - type: Tag
     tags:
     - Trash

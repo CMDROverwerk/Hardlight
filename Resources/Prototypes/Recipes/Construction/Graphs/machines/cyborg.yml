@@ -5,6 +5,18 @@
   - node: start
     entity: CyborgEndoskeleton
     edges:
+
+    # empty the parts via prying
+    - to: start
+      conditions:
+      - !type:ContainerNotEmpty
+        container: part-container
+      steps:
+      - tool: Prying
+        doAfter: 0.5
+        completed:
+          - !type:EmptyAllContainers
+
     - to: cyborg
       steps:
       - assemblyId: generic
@@ -32,9 +44,9 @@
       - tool: Screwing
         doAfter: 0.5
 
-    - to: Quadborg
+    - to: engineer
       steps:
-      - assemblyId: quadborg
+      - assemblyId: engineer
         guideString: borg-construction-guide-string
 
       - material: Cable
@@ -59,9 +71,117 @@
       - tool: Screwing
         doAfter: 0.5
 
-    - to: Quadsec
+    - to: janitor
       steps:
-      - assemblyId: quadsec
+      - assemblyId: janitor
+        guideString: borg-construction-guide-string
+
+      - material: Cable
+        amount: 1
+        doAfter: 1
+        store: part-container
+
+      - component: Flash
+        name: construction-graph-component-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - component: Flash
+        name: construction-graph-component-second-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - tool: Screwing
+        doAfter: 0.5
+
+    - to: medical
+      steps:
+      - assemblyId: medical
+        guideString: borg-construction-guide-string
+
+      - material: Cable
+        amount: 1
+        doAfter: 1
+        store: part-container
+
+      - component: Flash
+        name: construction-graph-component-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - component: Flash
+        name: construction-graph-component-second-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - tool: Screwing
+        doAfter: 0.5
+
+    - to: mining
+      steps:
+      - assemblyId: mining
+        guideString: borg-construction-guide-string
+
+      - material: Cable
+        amount: 1
+        doAfter: 1
+        store: part-container
+
+      - component: Flash
+        name: construction-graph-component-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - component: Flash
+        name: construction-graph-component-second-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - tool: Screwing
+        doAfter: 0.5
+
+    - to: service
+      steps:
+      - assemblyId: service
+        guideString: borg-construction-guide-string
+
+      - material: Cable
+        amount: 1
+        doAfter: 1
+        store: part-container
+
+      - component: Flash
+        name: construction-graph-component-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - component: Flash
+        name: construction-graph-component-second-flash
+        store: part-container
+        icon:
+          sprite: Objects/Weapons/Melee/flash.rsi
+          state: flash
+
+      - tool: Screwing
+        doAfter: 0.5
+
+    - to: Quadborg
+      steps:
+      - assemblyId: quadborg
         guideString: borg-construction-guide-string
 
       - material: Cable
@@ -197,9 +317,6 @@
   - node: Quadborg
     entity: BorgChassisQuad
 
-  - node: Quadsec
-    entity: BorgChassisQuadSec
-
   - node: Quadengi
     entity: BorgChassisQuadEngineer
 
@@ -213,4 +330,28 @@
     entity: BorgChassisQuadmed
 
   - node: cyborg
-    entity: BorgChassisSelectable
+    entity: BorgChassisGeneric
+
+  - node: engineer
+    entity: BorgChassisEngineer
+
+  - node: janitor
+    entity: BorgChassisJanitor
+
+  - node: mining
+    entity: BorgChassisMining
+
+  - node: medical
+    entity: BorgChassisMedical
+
+  - node: service
+    entity: BorgChassisService
+
+  - node: syndicateassault
+    entity: BorgChassisSyndicateAssault
+
+  - node: syndicatemedical
+    entity: BorgChassisSyndicateMedical
+
+  - node: syndicatesaboteur
+    entity: BorgChassisSyndicateSaboteur

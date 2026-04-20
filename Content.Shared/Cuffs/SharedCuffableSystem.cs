@@ -19,12 +19,10 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Movement.Events;
-using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Popups;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Rejuvenate;
-using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Stunnable;
 using Content.Shared.Timing;
 using Content.Shared.Verbs;
@@ -652,7 +650,7 @@ namespace Content.Shared.Cuffs
             if (!_doAfter.TryStartDoAfter(doAfterEventArgs))
                 return;
 
-            _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):player} is trying to uncuff {ToPrettyString(target):subject}"); // Hardlight | High -> Medium. Someone uncuffing themselves is not a round-affecting action, is not always related to station activities, and frequently spams chat if someone attempts many breakouts
+            _adminLog.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(user):player} is trying to uncuff {ToPrettyString(target):subject}");
 
             var popupText = user == target
                 ? "cuffable-component-start-uncuffing-self-observer"
@@ -815,10 +813,10 @@ namespace Content.Shared.Cuffs
         private sealed partial class UnCuffDoAfterEvent : SimpleDoAfterEvent
         {
         }
-    }
-}
 
-[Serializable, NetSerializable]
-public sealed partial class AddCuffDoAfterEvent : SimpleDoAfterEvent // Goobstation: Moved out of class made public
-{
+        [Serializable, NetSerializable]
+        private sealed partial class AddCuffDoAfterEvent : SimpleDoAfterEvent
+        {
+        }
+    }
 }

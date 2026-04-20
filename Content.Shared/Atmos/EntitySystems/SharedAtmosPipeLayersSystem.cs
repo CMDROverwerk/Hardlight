@@ -200,15 +200,15 @@ public abstract partial class SharedAtmosPipeLayersSystem : EntitySystem
 
             if (ent.Comp.SpriteLayersRsiPaths.Count > 0)
             {
-                var data = new List<AtmosPipeLayerSpriteLayerEntry>();
+                var data = new Dictionary<string, string>();
 
                 foreach (var (layerKey, rsiPaths) in ent.Comp.SpriteLayersRsiPaths)
                 {
                     if (rsiPaths.TryGetValue(ent.Comp.CurrentPipeLayer, out path))
-                        data.Add(new AtmosPipeLayerSpriteLayerEntry(layerKey, path));
+                        data.TryAdd(layerKey, path);
                 }
 
-                _appearance.SetData(ent, AtmosPipeLayerVisuals.SpriteLayers, new AtmosPipeLayerSpriteLayerData(data.ToArray()), appearance);
+                _appearance.SetData(ent, AtmosPipeLayerVisuals.SpriteLayers, data, appearance);
             }
         }
 

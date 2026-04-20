@@ -5999,7 +5999,7 @@ entities:
     - type: Transform
       pos: 0.5,-0.5
       parent: 1
-- proto: NFWeaponTurretLaserSyndicate
+- proto: WeaponTurretLaserSyndicateNF
   entities:
   - uid: 846
     components:

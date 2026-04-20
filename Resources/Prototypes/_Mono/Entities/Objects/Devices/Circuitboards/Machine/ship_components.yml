@@ -1,4 +1,24 @@
-﻿- type: entity
+﻿#- type: entity
+#  id: MachineShieldMS225Circuitboard
+#  parent: BaseMachineCircuitboard
+#  name: MS-225 shield generator board
+#  description: A machine board for a shield generator.
+#  components:
+#    - type: Sprite
+#      state: security
+#    - type: MachineBoard
+#      prototype: CircularShieldBase # why are we using the base for this? whatever
+#      componentRequirements:
+#        AmeFuelContainer:
+#          amount: 3
+#          defaultPrototype: AmeJar
+#      stackRequirements:
+#        Glass: 10
+#        Steel: 10
+#        Plasma: 30
+#        Plasteel: 10
+
+- type: entity
   id: MachineDriveCTLA25Circuitboard
   parent: BaseMachineCircuitboard
   name: CTLA-25 bluespace drive board
@@ -36,7 +56,6 @@
     stackRequirements:
       Glass: 10
       Steel: 10
-      Plasteel: 5 # HL: add 5 plasteel
 
 - type: entity
   id: MachineGCSMediumCircuitboard
@@ -52,9 +71,8 @@
       Capacitor: 2
       Manipulator: 2
     stackRequirements:
-      Glass: 20 # HL: 10 -> 20
-      Steel: 20 # HL: 10 -> 20
-      Plasteel: 10 # HL: add 10 plasteel
+      Glass: 10
+      Steel: 10
 
 - type: entity
   id: MachineGCSHighCircuitboard
@@ -70,9 +88,8 @@
       Capacitor: 2
       Manipulator: 2
     stackRequirements:
-      Glass: 30 # HL: 10 -> 30
-      Steel: 30 # HL: 10 -> 30
-      Plasteel: 30 # HL: add 15 plasteel
+      Glass: 10
+      Steel: 10
 
 - type: entity
   id: MachineGCSUltraCircuitboard
@@ -88,10 +105,8 @@
       Capacitor: 2
       Manipulator: 2
     stackRequirements:
-      Glass: 50 # HL: 10 -> 50
-      Steel: 50 # HL: 10 -> 50
-      Plasteel: 30 # HL: add 10 plasteel
-      Bluespace: 10 # HL: add 10 bluespace
+      Glass: 10
+      Steel: 10
 
 - type: entity
   id: MachineGCSStationCircuitboard

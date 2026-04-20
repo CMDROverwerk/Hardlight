@@ -49,15 +49,6 @@
           types:
             Asphyxiation: -3.5
             Bloodloss: -3
-      - !type:HealthChange
-        conditions:
-        - !type:OrganType
-          type: Resomi
-          shouldHave: true
-        damage:
-          types:
-            Asphyxiation: -3.5
-            Bloodloss: -3
       - !type:AdjustReagent
         conditions:
         - !type:ReagentThreshold
@@ -78,9 +69,6 @@
         - !type:OrganType
           type: Avali
           shouldHave: false
-        - !type:OrganType
-          type: Resomi
-          shouldHave: false
         damage:
           types:
             Poison: 1.5 #Ammonia is toxic injected directly into bloodstream
@@ -90,8 +78,5 @@
         conditions:
         - !type:OrganType
           type: Avali
-          shouldHave: false
-        - !type:OrganType
-          type: Resomi
-          shouldHave: false
+          shouldHave: true
         amount: 3

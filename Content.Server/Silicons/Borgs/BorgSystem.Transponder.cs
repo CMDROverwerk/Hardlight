@@ -10,7 +10,6 @@ using Content.Server.DeviceNetwork;
 using Content.Server.DeviceNetwork.Components;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Explosion.Components;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Silicons.Borgs;
 
@@ -91,7 +90,7 @@ public sealed partial class BorgSystem
         if (command == RoboticsConsoleConstants.NET_DISABLE_COMMAND)
             Disable(ent);
         else if (command == RoboticsConsoleConstants.NET_DESTROY_COMMAND)
-            Destroy(ent.Owner);
+            Destroy(ent);
     }
 
     private void Disable(Entity<BorgTransponderComponent, BorgChassisComponent?> ent)
@@ -111,15 +110,8 @@ public sealed partial class BorgSystem
         ent.Comp1.NextDisable = _timing.CurTime + ent.Comp1.DisableDelay;
     }
 
-    /// <summary>
-    /// Makes a borg with <see cref="BorgTransponderComponent"/> explode
-    /// </summary>
-    /// <param name="ent">the entity of the borg</param>
-    public void Destroy(Entity<BorgTransponderComponent?> ent)
+    private void Destroy(Entity<BorgTransponderComponent> ent)
     {
-        if (!Resolve(ent, ref ent.Comp))
-            return;
-
         // this is stealthy until someone realises you havent exploded
         if (CheckEmagged(ent, "destroyed"))
         {
@@ -145,21 +137,5 @@ public sealed partial class BorgSystem
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Sets <see cref="BorgTransponderComponent.Sprite"/>.
-    /// </summary>
-    public void SetTransponderSprite(Entity<BorgTransponderComponent> ent, SpriteSpecifier sprite)
-    {
-        ent.Comp.Sprite = sprite;
-    }
-
-    /// <summary>
-    /// Sets <see cref="BorgTransponderComponent.Name"/>.
-    /// </summary>
-    public void SetTransponderName(Entity<BorgTransponderComponent> ent, string name)
-    {
-        ent.Comp.Name = name;
     }
 }

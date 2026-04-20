@@ -48,15 +48,15 @@
 
 - type: entity
   parent: [EncryptionKey, BaseColcommCommandContraband] # Frontier: Added BaseColcommCommandContraband, removed BaseColcommContraband.
-  id: EncryptionKeyColComm # HardLight
+  id: EncryptionKeyColCom
   name: Colonial Command encryption key
   categories: [ DoNotMap ] # Frontier
   description: An encryption key used by captain's bosses.
   components:
   - type: EncryptionKey
     channels:
-    - ColCom # HardLight
-    defaultChannel: ColCom # HardLight
+    - ColCom
+    defaultChannel: ColCom
   - type: Sprite
     layers:
     - state: crypt_blue
@@ -77,7 +77,7 @@
     - Medical
     - Science
     - Security
-    - ColSec # HardLight
+    - Nfsd # Frontier
     - Service
     - Supply
     - Traffic # Frontier
