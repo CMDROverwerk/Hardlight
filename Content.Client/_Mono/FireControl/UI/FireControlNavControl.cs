@@ -172,7 +172,13 @@ public sealed class FireControlNavControl : BaseShuttleControl
 
     public void SetConsole(EntityUid? consoleEntity)
     {
+        if (_consoleEntity == consoleEntity)
+            return;
+
         _consoleEntity = consoleEntity;
+
+        if (_consoleEntity != null)
+            _blips.RequestBlips(_consoleEntity.Value, force: true);
     }
 
     public void UpdateState(NavInterfaceState state)

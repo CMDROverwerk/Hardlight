@@ -48,14 +48,14 @@ public sealed partial class RadarBlipsSystem : EntitySystem
         _blips.Remove(blipid);
     }
 
-    public void RequestBlips(EntityUid console)
+    public void RequestBlips(EntityUid console, bool force = false)
     {
         // Only request if we have a valid console
         if (!Exists(console))
             return;
 
         // Add request throttling to avoid network spam
-        if (_timing.CurTime - _lastRequestTime < RequestThrottle)
+        if (!force && _timing.CurTime - _lastRequestTime < RequestThrottle)
             return;
 
         _lastRequestTime = _timing.CurTime;

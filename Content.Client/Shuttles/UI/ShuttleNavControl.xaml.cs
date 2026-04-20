@@ -143,7 +143,13 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
     public void SetConsole(EntityUid? consoleEntity)
     {
+        if (_consoleEntity == consoleEntity)
+            return;
+
         _consoleEntity = consoleEntity;
+
+        if (_consoleEntity != null)
+            _blips.RequestBlips(_consoleEntity.Value, force: true);
     }
 
     // Mono - evil hack
