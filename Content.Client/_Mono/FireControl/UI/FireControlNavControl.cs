@@ -49,7 +49,7 @@ public sealed class FireControlNavControl : BaseShuttleControl
 
     #region Mono
 
-    private const float RadarUpdateInterval = 0f;
+    private static readonly float RadarUpdateInterval = (float) RadarBlipsSystem.RequestThrottle.TotalSeconds;
     private float _updateAccumulator = 0f;
     #endregion
 
