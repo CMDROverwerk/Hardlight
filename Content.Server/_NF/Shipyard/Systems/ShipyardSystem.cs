@@ -25,6 +25,7 @@ using Robust.Shared.Serialization.Markdown.Sequence; // HardLight
 using Robust.Shared.Serialization.Markdown.Value; // HardLight
 using Content.Shared._NF.Shipyard.Events;
 using Content.Shared.Mobs.Components;
+using Robust.Shared.EntitySerialization;
 using Robust.Shared.Containers;
 using Content.Server._NF.Station.Components;
 using Robust.Shared.EntitySerialization.Systems;
@@ -37,6 +38,10 @@ using Robust.Shared.Physics;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components; // For GravitySystem
 using Robust.Shared.Map.Events; // HardLight
+using Robust.Shared.Prototypes;
+using Content.Server.Cargo.Components;
+using Content.Server.Storage.Components;
+using Content.Shared.Storage;
 using YamlDotNet.Core; // HardLight
 using YamlDotNet.RepresentationModel; // HardLight
 
@@ -70,12 +75,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly MapSystem _map = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
-    [Dependency] private readonly IResourceManager _resources = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!; // For safe container removal before deletion
     [Dependency] private readonly UseDelaySystem _useDelay = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly IGameTiming _timing = default!; // For cooldown timing
     [Dependency] private readonly ShipSerializationSystem _shipSerialization = default!; // HardLight
 
@@ -224,7 +226,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return false;
         }
 
-        var price = _pricing.AppraiseGrid(grid, null);
         var targetGrid = consoleXform.GridUid.Value;
 
         //_sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(consoleUid)} for {price:f2}");
@@ -288,29 +289,67 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Writes YAML data to a temporary file and attempts the same initial strict load path as purchase-from-file.
+    /// HardLight: Loads shuttle grid YAML directly from memory to avoid the temp-file round-trip on ship load.
+    /// </summary>
+    private bool TryAddShuttleFromYamlData(string yamlData, string fileName, [NotNullWhen(true)] out EntityUid? shuttleGrid)
+    {
+        shuttleGrid = null;
+
+        if (string.IsNullOrWhiteSpace(yamlData))
+            return false;
+
+        SetupShipyardIfNeeded();
+        if (ShipyardMap == null)
+            return false;
+
+        var options = new MapLoadOptions
+        {
+            MergeMap = ShipyardMap.Value,
+            Offset = new Vector2(500f + _shuttleIndex, 1f),
+            DeserializationOptions = DeserializationOptions.Default,
+            ExpectedCategory = FileCategory.Grid,
+        };
+
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(yamlData));
+        if (!_mapLoader.TryLoadGeneric(stream, fileName, out var result, options) || result == null)
+            return false;
+
+        if (result.Grids.Count != 1)
+        {
+            _mapLoader.Delete(result);
+            return false;
+        }
+
+        var grid = result.Grids.Single();
+        _shuttleIndex += grid.Comp.LocalAABB.Width + ShuttleSpawnBuffer;
+
+        shuttleGrid = grid.Owner;
+        return true;
+    }
+
+    private bool TryPurchaseShuttleFromRawYamlData(EntityUid consoleUid, string yamlData, string fileName, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
+    {
+        shuttleEntityUid = null;
+
+        if (!TryAddShuttleFromYamlData(yamlData, fileName, out var shuttleGrid))
+            return false;
+
+        return TryFinalizeLoadedShuttle(consoleUid, shuttleGrid.Value, out shuttleEntityUid);
+    }
+
+    /// <summary>
+    /// HardLight: Attempts the same strict load path as purchase-from-file, but feeds YAML straight into the map loader.
     /// If that fails, applies compatibility recovery stages before falling back to tolerant ship-data reconstruction.
     /// </summary>
     private bool TryPurchaseShuttleFromYamlData(EntityUid consoleUid, string yamlData, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
     {
         shuttleEntityUid = null;
-        ResPath tempPath = default;
+        var fileName = $"shipyard_load_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}.yml";
+
         try
         {
-            // Create a temp path under UserData/ShipyardTemp
-            var fileName = $"shipyard_load_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}.yml";
-            var dir = new ResPath("/") / "UserData" / "ShipyardTemp";
-            tempPath = dir / fileName;
-
-            // Ensure directory exists and write file
-            _resources.UserData.CreateDir(dir);
-            using (var writer = _resources.UserData.OpenWriteText(tempPath))
-            {
-                writer.Write(yamlData);
-            }
-
             // Fast path: strict load with original YAML; no extra scanning work.
-            if (TryPurchaseShuttleFromFileSafe(consoleUid, tempPath, out shuttleEntityUid))
+            if (TryPurchaseShuttleFromYamlDataSafe(consoleUid, yamlData, fileName, out shuttleEntityUid))
                 return true;
 
             _sawmill.Debug("[ShipLoad] Strict grid YAML load failed; attempting compatibility recovery stages.");
@@ -339,12 +378,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 _activeLoadDeletedPrototypes = deletedPrototypeIds.Count > 0 ? deletedPrototypeIds : null;
                 recoveryYaml = sanitizedYaml;
 
-                using (var retryWriter = _resources.UserData.OpenWriteText(tempPath))
-                {
-                    retryWriter.Write(recoveryYaml);
-                }
-
-                if (TryPurchaseShuttleFromFileSafe(consoleUid, tempPath, out shuttleEntityUid))
+                if (TryPurchaseShuttleFromYamlDataSafe(consoleUid, recoveryYaml, fileName, out shuttleEntityUid))
                     return true;
             }
 
@@ -353,12 +387,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             var strippedYaml = StripSerializedComponentsForRecovery(recoveryYaml);
             if (!string.Equals(strippedYaml, recoveryYaml, StringComparison.Ordinal))
             {
-                using (var retryWriter = _resources.UserData.OpenWriteText(tempPath))
-                {
-                    retryWriter.Write(strippedYaml);
-                }
-
-                if (TryPurchaseShuttleFromFileSafe(consoleUid, tempPath, out shuttleEntityUid))
+                if (TryPurchaseShuttleFromYamlDataSafe(consoleUid, strippedYaml, fileName, out shuttleEntityUid))
                 {
                     _sawmill.Warning("[ShipLoad] Loaded ship after stripping serialized component payloads for compatibility recovery.");
                     return true;
@@ -383,16 +412,21 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         finally
         {
             _activeLoadDeletedPrototypes = null;
+        }
+    }
 
-            try
-            {
-                if (tempPath != default && _resources.UserData.Exists(tempPath))
-                    _resources.UserData.Delete(tempPath);
-            }
-            catch
-            {
-                // Best-effort cleanup
-            }
+    private bool TryPurchaseShuttleFromYamlDataSafe(EntityUid consoleUid, string yamlData, string fileName, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
+    {
+        shuttleEntityUid = null;
+
+        try
+        {
+            return TryPurchaseShuttleFromRawYamlData(consoleUid, yamlData, fileName, out shuttleEntityUid);
+        }
+        catch (Exception ex)
+        {
+            _sawmill.Debug($"[ShipLoad] Strict YAML load stage threw exception: {ex.Message}");
+            return false;
         }
     }
 
@@ -469,24 +503,15 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         EnsureComp<ShuttleComponent>(grid);
         EnsureComp<IFFComponent>(grid);
 
-        // Load-time sanitation: purge any deserialized joints and reset dock joint references
-        // to avoid physics processing invalid joint bodies (e.g., Entity 0) from YAML.
+        // Load-time sanitation: clear stale joints, docking references, and use delays in one pass
+        // so large ship loads do not pay for multiple whole-grid scans.
         try
         {
-            PurgeJointsAndResetDocks(grid);
+            SanitizeLoadedShuttle(grid);
         }
         catch (Exception ex)
         {
-            _sawmill.Warning($"[ShipLoad] PurgeJointsAndResetDocks failed on {grid}: {ex.Message}");
-        }
-
-        try
-        {
-            TryResetUseDelays(grid);
-        }
-        catch (Exception ex)
-        {
-            _sawmill.Warning($"[ShipLoad] TryResetUseDelays failed on {grid}: {ex.Message}");
+            _sawmill.Warning($"[ShipLoad] SanitizeLoadedShuttle failed on {grid}: {ex.Message}");
         }
 
         // Add new grid to the same station as the console's grid (for IFF / ownership), if any
@@ -983,19 +1008,29 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// Tries to reset the delays on any entities with the UseDelayComponent.
-    /// Needed to ensure items don't have prolonged delays after saving.
+    /// Walks a transform tree so ship-load sanitation only touches the newly loaded shuttle.
     /// </summary>
-    private void TryResetUseDelays(EntityUid shuttleGrid)
+    private void VisitEntityAndDescendants(EntityUid rootUid, Action<EntityUid> visitor)
     {
-        var useDelayQuery = _entityManager.EntityQueryEnumerator<UseDelayComponent, TransformComponent>();
+        if (!_transformQuery.TryComp(rootUid, out _))
+            return;
 
-        while (useDelayQuery.MoveNext(out var uid, out var comp, out var xform))
+        var pending = new Stack<EntityUid>();
+        pending.Push(rootUid);
+
+        while (pending.Count > 0)
         {
-            if (xform.GridUid != shuttleGrid)
+            var uid = pending.Pop();
+            visitor(uid);
+
+            if (!_transformQuery.TryComp(uid, out var xform))
                 continue;
 
-            _useDelay.ResetAllDelays((uid, comp));
+            var childEnumerator = xform.ChildEnumerator;
+            while (childEnumerator.MoveNext(out var child))
+            {
+                pending.Push(child);
+            }
         }
     }
 
@@ -1038,31 +1073,22 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// Removes any JointComponent instances that may have been deserialized with the ship and clears
-    /// DockingComponent joint references. This prevents the physics solver from encountering joints
-    /// with invalid body UIDs (e.g., default/zero) originating from stale YAML state. The DockingSystem
-    /// will recreate proper weld joints during docking.
+    /// Removes stale load-state in one pass so large ships do not pay for repeated full-grid traversals.
+    /// This includes removing any deserialized JointComponent instances and clearing DockingComponent
+    /// joint references so physics does not encounter stale or invalid body UIDs from YAML state.
+    /// The DockingSystem will recreate proper weld joints during docking, and use delays are reset here too.
     /// </summary>
-    private void PurgeJointsAndResetDocks(EntityUid gridUid)
+    private void SanitizeLoadedShuttle(EntityUid gridUid)
     {
-        if (!TryComp<MapGridComponent>(gridUid, out var gridComponent))
-            return;
-
-        // Remove any JointComponent on the grid or its children
-        var removed = 0;
-        foreach (var uid in _lookup.GetEntitiesIntersecting(gridUid, gridComponent.LocalAABB))
+        VisitEntityAndDescendants(gridUid, uid =>
         {
-            // Purge joints first
-            if (RemComp<JointComponent>(uid))
-                removed++;
+            RemComp<JointComponent>(uid);
 
-            // Reset docking joint references to force clean joint creation later
             if (TryComp<DockingComponent>(uid, out var dock))
             {
                 dock.DockJoint = null;
                 dock.DockJointId = null;
 
-                // Clear malformed DockedWith values that might have come from YAML
                 if (dock.DockedWith != null)
                 {
                     var other = dock.DockedWith.Value;
@@ -1070,10 +1096,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                         dock.DockedWith = null;
                 }
             }
-        }
 
-        /* if (removed > 0)
-            _sawmill.Info($"[ShipLoad] Purged {removed} deserialized JointComponent(s) on grid {gridUid}"); */
+            if (TryComp<UseDelayComponent>(uid, out var useDelay))
+                _useDelay.ResetAllDelays((uid, useDelay));
+        });
     }
 
     /// <summary>
@@ -1145,7 +1171,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             CleanGrid(shuttleUid, consoleUid);
         }
 
-        bill = (int)_pricing.AppraiseGrid(shuttleUid, LacksPreserveOnSaleComp);
+        bill = (int) AppraiseGridForShipyardSale(shuttleUid);
         QueueDel(shuttleUid);
         //_sawmill.Info($"Sold shuttle {shuttleUid} for {bill}");
 
@@ -1199,6 +1225,83 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     {
         return !TryComp<ShipyardSellConditionComponent>(uid, out var comp) || comp.PreserveOnSale == false;
     }
+
+    // Shipyard appraisal should not invoke price handlers that mutate state.
+    // SpawnItemsOnUse is handled separately with a side-effect-free estimate.
+    private bool IsSafeForShipyardAppraisal(EntityUid uid)
+    {
+        return !HasComp<SpawnItemsOnUseComponent>(uid)
+               && !HasComp<CargoBountyLabelComponent>(uid);
+    }
+
+    private bool IsSafeForShipyardSaleAppraisal(EntityUid uid)
+    {
+        return LacksPreserveOnSaleComp(uid) && IsSafeForShipyardAppraisal(uid);
+    }
+
+    private double AppraiseGridForShipyard(EntityUid gridUid)
+    {
+        return AppraiseGridForShipyard(gridUid, saleMode: false);
+    }
+
+    private double AppraiseGridForShipyardSale(EntityUid gridUid)
+    {
+        return AppraiseGridForShipyard(gridUid, saleMode: true);
+    }
+
+    private double AppraiseGridForShipyard(EntityUid gridUid, bool saleMode)
+    {
+        Func<EntityUid, bool> predicate = saleMode ? IsSafeForShipyardSaleAppraisal : IsSafeForShipyardAppraisal;
+        var price = _pricing.AppraiseGrid(gridUid, predicate);
+
+        VisitEntityAndDescendants(gridUid, uid =>
+        {
+            if (saleMode && !LacksPreserveOnSaleComp(uid))
+                return;
+
+            price += GetShipyardSpecialCaseAppraisal(uid);
+        });
+
+        return price;
+    }
+
+    private double GetShipyardSpecialCaseAppraisal(EntityUid uid)
+    {
+        if (TryComp<SpawnItemsOnUseComponent>(uid, out var spawnItems))
+            return GetEstimatedSpawnItemsOnUsePrice(spawnItems);
+
+        return 0.0;
+    }
+
+    private double GetEstimatedSpawnItemsOnUsePrice(SpawnItemsOnUseComponent component)
+    {
+        var price = 0.0;
+        var ungrouped = EntitySpawnCollection.CollectOrGroups(component.Items, out var orGroups);
+
+        foreach (var entry in ungrouped)
+        {
+            if (entry.PrototypeId is not { } prototypeId || !_prototypeManager.TryIndex<EntityPrototype>(prototypeId, out var prototype))
+                continue;
+
+            price += _pricing.GetEstimatedPrice(prototype) * entry.SpawnProbability * entry.GetAmount(Random.Shared, getAverage: true);
+        }
+
+        foreach (var group in orGroups)
+        {
+            foreach (var entry in group.Entries)
+            {
+                if (entry.PrototypeId is not { } prototypeId || !_prototypeManager.TryIndex<EntityPrototype>(prototypeId, out var prototype))
+                    continue;
+
+                price += _pricing.GetEstimatedPrice(prototype)
+                         * (entry.SpawnProbability / group.CumulativeProbability)
+                         * entry.GetAmount(Random.Shared, getAverage: true);
+            }
+        }
+
+        return price;
+    }
+
     private void CleanupShipyard()
     {
         if (ShipyardMap == null || !_map.MapExists(ShipyardMap.Value))
