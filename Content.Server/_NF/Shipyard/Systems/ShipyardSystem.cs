@@ -265,7 +265,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Loads a shuttle into the ShipyardMap from a file path
+    /// Loads a shuttle into the shipyard staging map from a grid file.
     /// </summary>
     /// <param name="shuttlePath">The path to the grid file to load. Must be a grid file!</param>
     /// <returns>Returns the EntityUid of the shuttle</returns>
@@ -289,7 +289,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Loads shuttle grid YAML directly from memory to avoid the temp-file round-trip on ship load.
+    /// Loads shuttle YAML straight from memory so ship loads do not have to bounce through a temp file.
     /// </summary>
     private bool TryAddShuttleFromYamlData(string yamlData, string fileName, [NotNullWhen(true)] out EntityUid? shuttleGrid)
     {
@@ -338,8 +338,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Attempts the same strict load path as purchase-from-file, but feeds YAML straight into the map loader.
-    /// If that fails, applies compatibility recovery stages before falling back to tolerant ship-data reconstruction.
+    /// Tries the normal strict load path first, then falls back through the compatibility recovery steps.
     /// </summary>
     private bool TryPurchaseShuttleFromYamlData(EntityUid consoleUid, string yamlData, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
     {
@@ -348,7 +347,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         try
         {
-            // Fast path: strict load with original YAML; no extra scanning work.
+            // Try the original YAML first.
             if (TryPurchaseShuttleFromYamlDataSafe(consoleUid, yamlData, fileName, out shuttleEntityUid))
                 return true;
 
@@ -356,7 +355,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
             var recoveryYaml = yamlData;
 
-            // Recovery stage A: sanitize missing prototypes and inject deleted prototype IDs.
+            // Strip out missing prototypes and retry before doing anything more invasive.
             var sanitizedYaml = SanitizeLoadYamlMissingPrototypes(yamlData, out var removedProtoBlocks, out var removedEntities);
             var deletedPrototypeIds = FindMissingPrototypeIdsForLoad(sanitizedYaml);
             var needsSanitizedRetry = removedProtoBlocks > 0
@@ -382,8 +381,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                     return true;
             }
 
-            // Recovery path: strip serialized component payloads and retry strict load.
-            // This salvages ships when component schemas changed between versions.
+            // Last strict retry: drop serialized component payloads and fall back to prototype defaults.
             var strippedYaml = StripSerializedComponentsForRecovery(recoveryYaml);
             if (!string.Equals(strippedYaml, recoveryYaml, StringComparison.Ordinal))
             {
@@ -396,7 +394,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 _sawmill.Debug("[ShipLoad] Component-stripped recovery load failed.");
             }
 
-            // Fallback: ship-data YAML path tolerates per-entity failures and skips bad entities.
+            // If strict load still cannot recover it, rebuild from ship data and skip anything unusable.
             if (TryPurchaseShuttleFromShipDataYaml(consoleUid, recoveryYaml, out shuttleEntityUid))
                 return true;
 
@@ -406,7 +404,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
         catch (Exception ex)
         {
-            _sawmill.Warning($"Failed to purchase shuttle from YAML data: {ex.Message}"); // HardLight: Error<Warning
+            _sawmill.Warning($"Failed to purchase shuttle from YAML data: {ex.Message}");
             return false;
         }
         finally
@@ -430,7 +428,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
     }
 
-    // HardLight: Wraps TryPurchaseShuttleFromFile in a try-catch to prevent exceptions from bubbling up and crashing the load process
+    // Let strict file loads fail without aborting the whole ship load.
     private bool TryPurchaseShuttleFromFileSafe(EntityUid consoleUid, ResPath shuttlePath, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
     {
         shuttleEntityUid = null;
@@ -446,7 +444,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
     }
 
-    // HardLight: Loads a shuttle from YAML data using a tolerant fallback path that skips over entities with missing prototypes.
+    // Tolerant fallback that skips entities we still cannot reconstruct.
     private bool TryPurchaseShuttleFromShipDataYaml(EntityUid consoleUid, string yamlData, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
     {
         shuttleEntityUid = null;
@@ -484,7 +482,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
     }
 
-    // HardLight: Performs final setup and docking for a loaded shuttle, with error handling to prevent load crashes.
+    // Finish wiring up a loaded shuttle without letting setup failures abort the whole load.
     private bool TryFinalizeLoadedShuttle(EntityUid consoleUid, EntityUid grid, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
     {
         shuttleEntityUid = null;
@@ -503,8 +501,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         EnsureComp<ShuttleComponent>(grid);
         EnsureComp<IFFComponent>(grid);
 
-        // Load-time sanitation: clear stale joints, docking references, and use delays in one pass
-        // so large ship loads do not pay for multiple whole-grid scans.
+        // Clear stale load-time state in one pass.
         try
         {
             SanitizeLoadedShuttle(grid);
@@ -527,8 +524,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Removes serialized entity groups whose prototype IDs no longer exist in code.
-    /// This lets old ship exports load even after content deprecations.
+    /// Removes grouped entities whose prototypes no longer exist so older ship saves still have a chance to load.
     /// </summary>
     private string SanitizeLoadYamlMissingPrototypes(string yamlData, out int removedPrototypeBlocks, out int removedEntities)
     {
@@ -538,7 +534,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (string.IsNullOrWhiteSpace(yamlData))
             return yamlData;
 
-        // Quick exit: if no grouped entity prototype declarations exist there is nothing to strip here.
+        // Nothing to do if the save does not use grouped proto blocks.
         if (yamlData.IndexOf("- proto:", StringComparison.Ordinal) < 0)
             return yamlData;
 
@@ -566,7 +562,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
             var protoId = rawProto.Trim().Trim('"', '\'');
 
-            // Empty proto blocks contain runtime/synthetic entities and should be retained.
+            // Empty proto blocks are runtime data. Leave them alone.
             var keepBlock = string.IsNullOrWhiteSpace(protoId) || _prototypeManager.TryIndex<Robust.Shared.Prototypes.EntityPrototype>(protoId, out _);
             if (keepBlock)
             {
@@ -576,7 +572,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
             removedPrototypeBlocks++;
 
-            // Skip this whole proto block until the next proto declaration at the same indentation level.
+            // Skip this proto block until the next sibling proto entry.
             for (i += 1; i < lines.Length; i++)
             {
                 var blockLine = lines[i];
@@ -605,21 +601,19 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (removedEntityUids.Count == 0)
             return sanitizedYaml;
 
-        // Keep parent containers while removing only missing-prototype entities by pruning stale UID references.
+        // Keep parent containers intact by only pruning references to the removed entities.
         return PruneLoadYamlReferencesToRemovedEntities(sanitizedYaml, removedEntityUids);
     }
 
     /// <summary>
-    /// HardLight: Removes stale references to entities stripped during missing-prototype sanitation.
-    /// This preserves container/storage owner entities when only their contained items were removed.
+    /// Removes references to entities stripped by the missing-prototype pass so containers and storage stay sane.
     /// </summary>
     private static string PruneLoadYamlReferencesToRemovedEntities(string yamlData, HashSet<string> removedEntityUids)
     {
         if (string.IsNullOrWhiteSpace(yamlData) || removedEntityUids.Count == 0)
             return yamlData;
 
-        // Structured path: parse YAML into a data node tree and prune stale UID references precisely.
-        // Falls back to line-based pruning if parsing fails on malformed legacy input.
+        // Use a structured pass when the YAML still parses cleanly.
         try
         {
             using var reader = new StringReader(yamlData);
@@ -636,7 +630,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
     }
 
-    // HardLight: Structured node pass that prunes stale/invalid UID references from container/storage data during load recovery.
+    // Structured pass for pruning stale container and storage references.
     private static void PruneLoadNodeReferencesToRemovedEntities(MappingDataNode root, HashSet<string> removedEntityUids)
     {
         if (!root.TryGet("entities", out SequenceDataNode? protoSeq) || protoSeq == null)
@@ -721,7 +715,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
     }
 
-    // HardLight: Serializes a YAML data node tree back into a string, ensuring consistent formatting.
+    // Write the edited YAML tree back out.
     private static string WriteLoadYamlNodeToString(MappingDataNode root)
     {
         var document = new YamlDocument(root.ToYaml());
@@ -731,7 +725,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return writer.ToString();
     }
 
-    // HardLight: Line-based fallback for pruning stale UID references when YAML is too malformed for structured parsing.
+    // Fallback for malformed YAML we cannot round-trip through the structured parser.
     private static string PruneLoadYamlReferencesToRemovedEntitiesLineBased(string yamlData, HashSet<string> removedEntityUids)
     {
         if (string.IsNullOrWhiteSpace(yamlData))
@@ -833,7 +827,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return output.ToString();
     }
 
-    // HardLight: Checks if a UID token from YAML matches known patterns of stale references to entities removed during load sanitation.
+    // Check whether a serialized UID points at something we already stripped out.
     private static bool IsStaleSerializedUidReference(string uidToken, HashSet<string> removedEntityUids)
     {
         var normalized = uidToken.Trim().Trim('"', '\'');
@@ -847,8 +841,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Finds missing prototype IDs referenced by ship YAML in both grouped (proto) and legacy (uid/type) entity formats.
-    /// Returned IDs are used as a temporary deleted-prototype map during this specific load operation.
+    /// Finds missing prototype ids referenced by the ship save so this load can temporarily ignore them.
     /// </summary>
     private HashSet<string> FindMissingPrototypeIdsForLoad(string yamlData)
     {
@@ -857,7 +850,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (string.IsNullOrWhiteSpace(yamlData))
             return missing;
 
-        // Quick exit when there is no entities section.
+        // No entities section means there is nothing to scan.
         if (yamlData.IndexOf("entities:", StringComparison.OrdinalIgnoreCase) < 0)
             return missing;
 
@@ -944,8 +937,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return missing;
     }
 
-    // HardLight: Extracts the prototype ID from a raw YAML line value,
-    // stripping comments and extraneous whitespace/quotes.
+    // Pull a prototype id out of a raw YAML value.
     private static string ParseShipSavePrototypeValue(string rawValue)
     {
         var commentIndex = rawValue.IndexOf('#');
@@ -956,8 +948,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Best-effort compatibility recovery; remove serialized component/missingComponents blocks so
-    /// entities can fall back to prototype defaults when component schemas drift across versions.
+    /// Compatibility fallback for older saves: drop serialized component payloads and use prototype defaults.
     /// </summary>
     private string StripSerializedComponentsForRecovery(string yamlData)
     {
@@ -1226,8 +1217,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return !TryComp<ShipyardSellConditionComponent>(uid, out var comp) || comp.PreserveOnSale == false;
     }
 
-    // Shipyard appraisal should not invoke price handlers that mutate state.
-    // SpawnItemsOnUse is handled separately with a side-effect-free estimate.
+    // Shipyard appraisal should not trigger price hooks that mutate game state.
+    // Normal ship contents still count. The only special cases here are items that
+    // manufacture value during pricing or depend on outside reward systems.
     private bool IsSafeForShipyardAppraisal(EntityUid uid)
     {
         return !HasComp<SpawnItemsOnUseComponent>(uid)
@@ -1329,8 +1321,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     /// <summary>
-    /// HardLight: Cleans up the shipyard staging map once no grids remain on it.
-    /// This avoids orphaned blank MapEntity entries after loading ships.
+    /// Cleans up the shipyard staging map once it no longer has any grids on it.
     /// </summary>
     private void QueueShipyardMapCleanupIfEmpty(int attempt = 0)
     {

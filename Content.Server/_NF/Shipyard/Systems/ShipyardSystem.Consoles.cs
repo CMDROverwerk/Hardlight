@@ -602,9 +602,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 ("ship", name), ("remaining", (cooldown - (now - lastCharge)).ToString("m\':\'ss"))));
         }
 
-        // Important: Treat loaded ships like independent shuttles, not part of the console's station.
-        // The purchase-from-file path temporarily adds the grid to the console's station for IFF/ownership.
-        // That causes station-wide events (alerts, etc.) to target the loaded ship. Remove that membership here.
+        // Loaded ships should stay independent instead of joining the station the console belongs to.
+        // They get added briefly for IFF and ownership setup, so clear that back out here.
         try
         {
             var consoleStation = _station.GetOwningStation(uid);
