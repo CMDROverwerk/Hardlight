@@ -16,9 +16,10 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     private const double BlipStaleSeconds = 3.0;
     private static readonly List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> EmptyHitscanList = new();
     private TimeSpan _lastRequestTime = TimeSpan.Zero;
-    public static readonly TimeSpan RequestThrottle = TimeSpan.FromMilliseconds(500);
+    public static readonly TimeSpan RequestThrottle = TimeSpan.FromMilliseconds(250);
 
     private TimeSpan _lastUpdatedTime;
+    private TimeSpan _lastHitscanUpdatedTime;
     private List<BlipNetData> _blips = new();
     private List<HitscanNetData> _hitscans = new();
     private List<BlipConfig> _configPalette = new();
@@ -32,6 +33,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     {
         base.Initialize();
         SubscribeNetworkEvent<GiveBlipsEvent>(HandleReceiveBlips);
+        SubscribeNetworkEvent<GiveHitscanLinesEvent>(HandleReceiveHitscans);
         SubscribeNetworkEvent<BlipRemovalEvent>(RemoveBlip);
     }
 
@@ -41,6 +43,13 @@ public sealed partial class RadarBlipsSystem : EntitySystem
         _blips = ev.Blips;
         _hitscans = ev.HitscanLines;
         _lastUpdatedTime = _timing.CurTime;
+        _lastHitscanUpdatedTime = _timing.CurTime;
+    }
+
+    private void HandleReceiveHitscans(GiveHitscanLinesEvent ev, EntitySessionEventArgs args)
+    {
+        _hitscans = ev.HitscanLines;
+        _lastHitscanUpdatedTime = _timing.CurTime;
     }
 
     private void RemoveBlip(BlipRemovalEvent args)
@@ -115,7 +124,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     /// </summary>
     public List<HitscanNetData> GetHitscanLines()
     {
-        if (_timing.CurTime.TotalSeconds - _lastUpdatedTime.TotalSeconds > BlipStaleSeconds)
+        if (_timing.CurTime.TotalSeconds - _lastHitscanUpdatedTime.TotalSeconds > BlipStaleSeconds)
             return new();
 
         return _hitscans;
@@ -126,7 +135,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     /// </summary>
     public List<(Vector2 Start, Vector2 End, float Thickness, Color Color)> GetWorldHitscanLines()
     {
-        if (_timing.CurTime.TotalSeconds - _lastUpdatedTime.TotalSeconds > BlipStaleSeconds)
+        if (_timing.CurTime.TotalSeconds - _lastHitscanUpdatedTime.TotalSeconds > BlipStaleSeconds)
             return new List<(Vector2, Vector2, float, Color)>();
 
         var result = new List<(Vector2, Vector2, float, Color)>(_hitscans.Count);
@@ -187,7 +196,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     /// </summary>
     public List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> GetRawHitscanLines()
     {
-        if (_timing.CurTime.TotalSeconds - _lastUpdatedTime.TotalSeconds > BlipStaleSeconds)
+        if (_timing.CurTime.TotalSeconds - _lastHitscanUpdatedTime.TotalSeconds > BlipStaleSeconds)
             return EmptyHitscanList;
 
         if (_hitscans.Count == 0)

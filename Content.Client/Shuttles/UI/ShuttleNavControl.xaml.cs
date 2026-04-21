@@ -147,6 +147,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
 
         _consoleEntity = consoleEntity;
+        _updateAccumulator = 0f;
 
         if (_consoleEntity != null)
             _blips.RequestBlips(_consoleEntity.Value, force: true);
