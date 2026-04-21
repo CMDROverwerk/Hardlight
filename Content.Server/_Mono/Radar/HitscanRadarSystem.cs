@@ -30,15 +30,17 @@ public sealed partial class HitscanRadarSystem : EntitySystem
         public Angle Angle { get; }
         public HitscanPrototype Hitscan { get; }
         public EntityUid? HitEntity { get; }
+        public EntityUid? Gun { get; }
         public EntityUid? Shooter { get; }
 
-        public HitscanFireEffectEvent(EntityCoordinates fromCoordinates, float distance, Angle angle, HitscanPrototype hitscan, EntityUid? hitEntity = null, EntityUid? shooter = null)
+        public HitscanFireEffectEvent(EntityCoordinates fromCoordinates, float distance, Angle angle, HitscanPrototype hitscan, EntityUid? hitEntity = null, EntityUid? gun = null, EntityUid? shooter = null)
         {
             FromCoordinates = fromCoordinates;
             Distance = distance;
             Angle = angle;
             Hitscan = hitscan;
             HitEntity = hitEntity;
+            Gun = gun;
             Shooter = shooter;
         }
     }
@@ -52,7 +54,7 @@ public sealed partial class HitscanRadarSystem : EntitySystem
 
     private void OnHitscanEffect(HitscanFireEffectEvent ev)
     {
-        if (ev.Shooter == null || !HasComp<FireControllableComponent>(ev.Shooter.Value))
+        if (ev.Gun == null || !HasComp<FireControllableComponent>(ev.Gun.Value))
             return;
 
         var startPos = _transform.ToMapCoordinates(ev.FromCoordinates).Position;
@@ -63,14 +65,20 @@ public sealed partial class HitscanRadarSystem : EntitySystem
         var thickness = 1.0f;
         var lifeTime = 0.5f;
 
-        if (TryComp<HitscanRadarComponent>(ev.Shooter.Value, out var shooterHitscanRadar))
+        if (TryComp<HitscanRadarComponent>(ev.Gun.Value, out var shooterHitscanRadar))
         {
             color = shooterHitscanRadar.RadarColor;
             thickness = shooterHitscanRadar.LineThickness;
             lifeTime = shooterHitscanRadar.LifeTime;
         }
+        else if (TryComp<HitscanRadarSignatureComponent>(ev.Gun.Value, out var signature))
+        {
+            color = signature.RadarColor ?? Color.Red;
+            thickness = 2f;
+            lifeTime = signature.LifeTime > 0f ? signature.LifeTime : 0.5f;
+        }
 
-        if (!TryCreateHitscanData(startPos, endPos, Transform(ev.Shooter.Value).GridUid, thickness, color, out var hitscan))
+        if (!TryCreateHitscanData(startPos, endPos, Transform(ev.Gun.Value).GridUid, thickness, color, out var hitscan))
             return;
 
         QueueHitscan(hitscan, TimeSpan.FromSeconds(lifeTime));
@@ -79,6 +87,9 @@ public sealed partial class HitscanRadarSystem : EntitySystem
     private void OnSignatureHitscanFired(EntityUid uid, HitscanRadarSignatureComponent component, ref HitscanRaycastFiredEvent args)
     {
         if (args.Canceled || args.Gun == null)
+            return;
+
+        if (HasComp<FireControllableComponent>(args.Gun.Value))
             return;
 
         if (!TryComp<TransformComponent>(args.Gun.Value, out var gunXform) || !gunXform.MapUid.HasValue)

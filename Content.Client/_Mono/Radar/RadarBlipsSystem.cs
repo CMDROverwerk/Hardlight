@@ -28,6 +28,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
 
     // cached results to avoid allocating on every draw/frame
     private readonly List<BlipData> _cachedBlipData = new();
+    private readonly List<Vector2> _renderSourcePositions = new();
 
     public override void Initialize()
     {
@@ -133,12 +134,13 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     /// <summary>
     /// Gets the hitscan lines to be rendered on the radar
     /// </summary>
-    public List<(Vector2 Start, Vector2 End, float Thickness, Color Color)> GetWorldHitscanLines()
+    public List<(Vector2 Start, Vector2 End, float Thickness, Color Color)> GetWorldHitscanLines(IReadOnlyList<EntityUid>? sourceEntities = null)
     {
         if (_timing.CurTime.TotalSeconds - _lastHitscanUpdatedTime.TotalSeconds > BlipStaleSeconds)
             return new List<(Vector2, Vector2, float, Color)>();
 
         var result = new List<(Vector2, Vector2, float, Color)>(_hitscans.Count);
+        var sourcePositions = GetRenderSourcePositions(sourceEntities);
 
         foreach (var hitscan in _hitscans)
         {
@@ -151,11 +153,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
                 worldEnd = hitscan.End;
 
                 // Distance culling - check if either end of the line is in range
-                var startDist = Vector2.DistanceSquared(worldStart, _radarWorldPosition);
-                var endDist = Vector2.DistanceSquared(worldEnd, _radarWorldPosition);
-
-                if (startDist > _radarRenderDistanceSq &&
-                    endDist > _radarRenderDistanceSq)
+                if (!IsLineInRenderRange(worldStart, worldEnd, sourcePositions))
                     continue;
 
                 result.Add((worldStart, worldEnd, hitscan.Thickness, hitscan.Color));
@@ -177,11 +175,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
                 worldEnd = worldPos + rotatedLocalEnd;
 
                 // Distance culling - check if either end of the line is in range
-                var startDist = Vector2.DistanceSquared(worldStart, _radarWorldPosition);
-                var endDist = Vector2.DistanceSquared(worldEnd, _radarWorldPosition);
-
-                if (startDist > _radarRenderDistanceSq &&
-                    endDist > _radarRenderDistanceSq)
+                if (!IsLineInRenderRange(worldStart, worldEnd, sourcePositions))
                     continue;
 
                 result.Add((worldStart, worldEnd, hitscan.Thickness, hitscan.Color));
@@ -194,7 +188,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     /// <summary>
     /// Gets the raw hitscan data which includes grid information for more accurate rendering.
     /// </summary>
-    public List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> GetRawHitscanLines()
+    public List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> GetRawHitscanLines(IReadOnlyList<EntityUid>? sourceEntities = null)
     {
         if (_timing.CurTime.TotalSeconds - _lastHitscanUpdatedTime.TotalSeconds > BlipStaleSeconds)
             return EmptyHitscanList;
@@ -203,18 +197,14 @@ public sealed partial class RadarBlipsSystem : EntitySystem
             return EmptyHitscanList;
 
         var filteredHitscans = new List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)>(_hitscans.Count);
+        var sourcePositions = GetRenderSourcePositions(sourceEntities);
 
         foreach (var hitscan in _hitscans)
         {
             // For non-grid hitscans, do direct distance check
             if (hitscan.Grid == null)
             {
-                // Check if either endpoint is in range
-                var startDist = Vector2.DistanceSquared(hitscan.Start, _radarWorldPosition);
-                var endDist = Vector2.DistanceSquared(hitscan.End, _radarWorldPosition);
-
-                if (startDist <= _radarRenderDistanceSq ||
-                    endDist <= _radarRenderDistanceSq)
+                if (IsLineInRenderRange(hitscan.Start, hitscan.End, sourcePositions))
                 {
                     filteredHitscans.Add((hitscan.Grid, hitscan.Start, hitscan.End, hitscan.Thickness, hitscan.Color));
                 }
@@ -233,12 +223,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
                 var worldStart = worldPos + rotatedLocalStart;
                 var worldEnd = worldPos + rotatedLocalEnd;
 
-                // Check if either endpoint is in range
-                var startDist = Vector2.DistanceSquared(worldStart, _radarWorldPosition);
-                var endDist = Vector2.DistanceSquared(worldEnd, _radarWorldPosition);
-
-                if (startDist <= _radarRenderDistanceSq ||
-                    endDist <= _radarRenderDistanceSq)
+                if (IsLineInRenderRange(worldStart, worldEnd, sourcePositions))
                 {
                     filteredHitscans.Add((hitscan.Grid, hitscan.Start, hitscan.End, hitscan.Thickness, hitscan.Color));
                 }
@@ -246,6 +231,39 @@ public sealed partial class RadarBlipsSystem : EntitySystem
         }
 
         return filteredHitscans;
+    }
+
+    private List<Vector2> GetRenderSourcePositions(IReadOnlyList<EntityUid>? sourceEntities)
+    {
+        _renderSourcePositions.Clear();
+
+        if (sourceEntities != null)
+        {
+            foreach (var source in sourceEntities)
+            {
+                if (Exists(source))
+                    _renderSourcePositions.Add(_xform.GetWorldPosition(source));
+            }
+        }
+
+        if (_renderSourcePositions.Count == 0)
+            _renderSourcePositions.Add(_radarWorldPosition);
+
+        return _renderSourcePositions;
+    }
+
+    private bool IsLineInRenderRange(Vector2 start, Vector2 end, List<Vector2> sourcePositions)
+    {
+        foreach (var sourcePosition in sourcePositions)
+        {
+            if (Vector2.DistanceSquared(start, sourcePosition) <= _radarRenderDistanceSq
+                || Vector2.DistanceSquared(end, sourcePosition) <= _radarRenderDistanceSq)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 
