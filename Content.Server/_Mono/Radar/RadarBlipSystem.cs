@@ -36,7 +36,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private EntityQuery<TransformComponent> _transformQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
 
-    private static readonly TimeSpan MinRequestPeriod = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan MinRequestPeriod = TimeSpan.FromMilliseconds(225);
     private static readonly TimeSpan ReportCacheLifetime = TimeSpan.FromMilliseconds(75);
 
     public override void Initialize()

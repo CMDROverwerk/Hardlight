@@ -16,7 +16,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     private const double BlipStaleSeconds = 3.0;
     private static readonly List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> EmptyHitscanList = new();
     private TimeSpan _lastRequestTime = TimeSpan.Zero;
-    public static readonly TimeSpan RequestThrottle = TimeSpan.FromMilliseconds(250);
+    public static readonly TimeSpan RequestThrottle = TimeSpan.FromMilliseconds(225);
 
     private TimeSpan _lastUpdatedTime;
     private TimeSpan _lastHitscanUpdatedTime;
