@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Reflection;
 using Content.IntegrationTests.Tests._NF;
 using Content.Server._HL.ColComm;
+using Content.Server.GameTicking;
 using Content.Server._NF.Roles.Systems;
 using Content.Server.Maps;
 using Content.Server.Station.Components;
@@ -31,7 +32,7 @@ namespace Content.IntegrationTests.Tests.Station;
 public sealed class StationJobsTest
 {
     [TestPrototypes]
-    private const string Prototypes = BasePrototypes + ShipJobPrototypes;
+    private const string Prototypes = BasePrototypes + ShipJobPrototypes + DynamicAllocationPrototypes;
 
     private const string BasePrototypes = @"
 - type: playTimeTracker
@@ -189,6 +190,21 @@ public sealed class StationJobsTest
                 + "        - type: StationJobs\n"
                 + "          availableJobs:\n"
                 + "            MercenaryInterview: [0, 2]\n";
+
+    private const string DynamicAllocationPrototypes =
+                "- type: gameMap\n"
+                + "  id: TestDynamicAllocationStation\n"
+                + "  minPlayers: 0\n"
+                + "  mapName: TestDynamicAllocationStation\n"
+                + "  mapPath: /Maps/Test/empty.yml\n"
+                + "  stations:\n"
+                + "    Station:\n"
+                + "      mapNameTemplate: TestDynamicAllocationStation\n"
+                + "      stationProto: StandardNanotrasenStation\n"
+                + "      components:\n"
+                + "        - type: StationJobs\n"
+                + "          availableJobs:\n"
+                + "            Mercenary: [0, 40]\n";
 
     private const int StationCount = 100;
     private const int CaptainCount = StationCount;
@@ -668,6 +684,66 @@ public sealed class StationJobsTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task DynamicJobAllocationClampsMercenarySlotsWhenEmergencyShuttleDisabledTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var prototypeManager = server.ResolveDependency<IPrototypeManager>();
+        var configManager = server.ResolveDependency<IConfigurationManager>();
+        var entitySystemManager = server.ResolveDependency<IEntitySystemManager>();
+        var colcommJobs = entitySystemManager.GetEntitySystem<ColcommJobSystem>();
+        var gameTicker = entitySystemManager.GetEntitySystem<GameTicker>();
+        var stationJobs = entitySystemManager.GetEntitySystem<StationJobsSystem>();
+        var stationSystem = entitySystemManager.GetEntitySystem<StationSystem>();
+        var station = EntityUid.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            configManager.SetCVar(CCVars.EmergencyShuttleEnabled, false);
+
+            var stationProto = prototypeManager.Index<GameMapPrototype>("TestDynamicAllocationStation");
+            station = stationSystem.InitializeNewStation(stationProto.Stations["Station"], null, "Dynamic Allocation Station");
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(colcommJobs.TryGetColcommRegistry(out var colcomm), Is.True);
+            Assert.That(colcommJobs.IsConfiguredJob(colcomm, "Mercenary"), Is.True);
+            Assert.That(colcommJobs.TryGetJobSlot(colcomm, "Mercenary", out var beforeSlots), Is.True);
+            Assert.That(beforeSlots, Is.EqualTo(40));
+        });
+
+        await server.WaitPost(() =>
+        {
+            Assert.That(gameTicker.StartGameRule("DynamicJobAllocation", out _), Is.True);
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(colcommJobs.TryGetColcommRegistry(out var colcomm), Is.True);
+            Assert.That(colcommJobs.TryGetJobSlot(colcomm, "Mercenary", out var colcommSlots), Is.True);
+            Assert.That(colcommSlots, Is.EqualTo(0));
+
+            var stationList = stationJobs.GetJobs(station);
+            Assert.That(stationList.TryGetValue("Mercenary", out var stationSlots), Is.True);
+            Assert.That(stationSlots, Is.EqualTo(0));
+
+            var jobsEvent = InvokeGenerateJobsAvailableEvent(stationJobs);
+            var stationNet = server.ResolveDependency<IEntityManager>().GetNetEntity(station);
+            Assert.That(jobsEvent.StationJobList.TryGetValue(stationNet, out var stationInfo), Is.True);
+            Assert.That(stationInfo!.JobsAvailable.TryGetValue("Mercenary", out var lobbySlots), Is.True);
+            Assert.That(lobbySlots, Is.EqualTo(0));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static TickerJobsAvailableEvent InvokeGenerateJobsAvailableEvent(StationJobsSystem system)
     {
         var method = typeof(StationJobsSystem).GetMethod(
@@ -698,21 +774,21 @@ public sealed class StationJobsTest
         return (bool) method!.Invoke(system, new object[] { station, (ProtoId<JobPrototype>) jobId })!;
     }
 
-    private static void SeedColcommRegistry(ColcommJobRegistryComponent registry)
+    private static void SeedColcommRegistry(ColcommJobRegistryComponent registry, int mercenarySlots = 2)
     {
         SetRegistryField(registry, "ConfiguredJobs", new Dictionary<ProtoId<JobPrototype>, int[]>
         {
-            ["Mercenary"] = [0, 2],
+            ["Mercenary"] = [0, mercenarySlots],
         });
 
         SetRegistryField(registry, "CurrentSlots", new Dictionary<ProtoId<JobPrototype>, int?>
         {
-            ["Mercenary"] = 2,
+            ["Mercenary"] = mercenarySlots,
         });
 
         SetRegistryField(registry, "MidRoundMaxSlots", new Dictionary<ProtoId<JobPrototype>, int>
         {
-            ["Mercenary"] = 2,
+            ["Mercenary"] = mercenarySlots,
         });
     }
 
