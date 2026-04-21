@@ -28,6 +28,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private readonly List<BlipNetData> _tempBlipsCache = new();
     private readonly List<HitscanNetData> _tempHitscansCache = new();
     private readonly List<EntityUid> _tempSourcesCache = new();
+    private readonly List<MapCoordinates> _tempSourceMapCoordinatesCache = new();
     private readonly List<Vector2> _tempSourcePositionsCache = new();
     private readonly List<BlipConfig> _tempPaletteCache = new();
     private readonly HashSet<EntityUid> _tempCandidateEntities = new();
@@ -58,16 +59,13 @@ public sealed partial class RadarBlipSystem : EntitySystem
         )
             return;
 
-        PrepareRadarSources(radarUid.Value, radar.MaxRange);
-
         var now = _timing.RealTime;
         if (_nextBlipRequestPerUser.TryGetValue(args.SenderSession.UserId, out var requestTime) && now < requestTime)
-        {
-            ClearTemporaryState();
             return;
-        }
 
         _nextBlipRequestPerUser[args.SenderSession.UserId] = now + MinRequestPeriod;
+
+        PrepareRadarSources(radarUid.Value);
 
         if (_recentRadarReports.TryGetValue(radarUid.Value, out var cachedReport)
             && now - cachedReport.CreatedAt <= ReportCacheLifetime)
@@ -77,6 +75,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
             ClearTemporaryState();
             return;
         }
+
+        CollectRadarCandidates(radar.MaxRange);
 
         AssembleBlipsReport((EntityUid)radarUid, _tempSourcePositionsCache, radar);
         _hitscanRadar.CopyVisibleHitscans(_tempSourcePositionsCache, radar.MaxRange, _tempHitscansCache);
@@ -94,7 +94,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         ClearTemporaryState();
     }
 
-    private void PrepareRadarSources(EntityUid radarUid, float radarRange)
+    private void PrepareRadarSources(EntityUid radarUid)
     {
         var sourcesEv = new GetRadarSourcesEvent();
         RaiseLocalEvent(radarUid, ref sourcesEv);
@@ -106,6 +106,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
             _tempSourcesCache.Add(radarUid);
 
         _tempSourcePositionsCache.Clear();
+        _tempSourceMapCoordinatesCache.Clear();
         _tempCandidateEntities.Clear();
         var radarMapId = Transform(radarUid).MapID;
 
@@ -118,7 +119,17 @@ public sealed partial class RadarBlipSystem : EntitySystem
             if (sourceMap.MapId != radarMapId)
                 continue;
 
+            _tempSourceMapCoordinatesCache.Add(sourceMap);
             _tempSourcePositionsCache.Add(_xform.GetWorldPosition(source));
+        }
+    }
+
+    private void CollectRadarCandidates(float radarRange)
+    {
+        _tempCandidateEntities.Clear();
+
+        foreach (var sourceMap in _tempSourceMapCoordinatesCache)
+        {
             _lookup.GetEntitiesInRange(sourceMap.MapId, sourceMap.Position, radarRange, _tempCandidateEntities);
         }
     }
@@ -128,6 +139,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _tempBlipsCache.Clear();
         _tempHitscansCache.Clear();
         _tempSourcesCache.Clear();
+        _tempSourceMapCoordinatesCache.Clear();
         _tempSourcePositionsCache.Clear();
         _tempCandidateEntities.Clear();
         _tempPaletteCache.Clear();
