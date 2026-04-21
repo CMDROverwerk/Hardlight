@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Content.IntegrationTests.Tests._NF;
+using Content.Server._HL.ColComm;
 using Content.Server._NF.Roles.Systems;
 using Content.Server.Maps;
 using Content.Server.Station.Components;
@@ -315,6 +316,52 @@ public sealed class StationJobsTest
                 Assert.That(stationJobs.IsJobUnlimited(station, "TChaplain"), "Could not make TChaplain unlimited.");
             });
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task LateJoinListingsIgnoreJobsMissingFromColcommRegistryTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var prototypeManager = server.ResolveDependency<IPrototypeManager>();
+        var fooStationProto = prototypeManager.Index<GameMapPrototype>("FooStation");
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var entSysMan = entityManager.EntitySysManager;
+        var colcommJobs = entSysMan.GetEntitySystem<ColcommJobSystem>();
+        var stationJobs = entSysMan.GetEntitySystem<StationJobsSystem>();
+        var stationSystem = entSysMan.GetEntitySystem<StationSystem>();
+
+        var registryUid = EntityUid.Invalid;
+        var station = EntityUid.Invalid;
+        await server.WaitPost(() =>
+        {
+            registryUid = entityManager.SpawnEntity(null, MapCoordinates.Nullspace);
+            var registry = entityManager.EnsureComponent<ColcommJobRegistryComponent>(registryUid);
+            SeedColcommRegistry(registry);
+
+            station = stationSystem.InitializeNewStation(fooStationProto.Stations["Station"], null, "Foo Latejoin Station");
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(colcommJobs.TryGetColcommRegistry(out var colcomm), Is.True);
+            Assert.That(colcommJobs.TryGetJobSlot(colcomm, "TAssistant", out _), Is.False);
+            Assert.That(colcommJobs.TryGetJobSlot(colcomm, "TCaptain", out _), Is.False);
+            Assert.That(stationJobs.GetAvailableJobs(station), Is.Empty);
+            Assert.That(stationJobs.GetJobs(station), Is.Empty);
+        });
+
+        await server.WaitPost(() =>
+        {
+            entityManager.DeleteEntity(registryUid);
+        });
+
+        await server.WaitRunTicks(1);
+
         await pair.CleanReturnAsync();
     }
 
@@ -649,6 +696,31 @@ public sealed class StationJobsTest
 
         Assert.That(method, Is.Not.Null);
         return (bool) method!.Invoke(system, new object[] { station, (ProtoId<JobPrototype>) jobId })!;
+    }
+
+    private static void SeedColcommRegistry(ColcommJobRegistryComponent registry)
+    {
+        SetRegistryField(registry, "ConfiguredJobs", new Dictionary<ProtoId<JobPrototype>, int[]>
+        {
+            ["Mercenary"] = [0, 2],
+        });
+
+        SetRegistryField(registry, "CurrentSlots", new Dictionary<ProtoId<JobPrototype>, int?>
+        {
+            ["Mercenary"] = 2,
+        });
+
+        SetRegistryField(registry, "MidRoundMaxSlots", new Dictionary<ProtoId<JobPrototype>, int>
+        {
+            ["Mercenary"] = 2,
+        });
+    }
+
+    private static void SetRegistryField<TValue>(ColcommJobRegistryComponent registry, string fieldName, TValue value)
+    {
+        var field = typeof(ColcommJobRegistryComponent).GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
+        Assert.That(field, Is.Not.Null);
+        field!.SetValue(registry, value);
     }
 
     private static void ForceGridUid(TransformComponent transform, EntityUid gridUid)

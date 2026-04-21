@@ -774,6 +774,20 @@ public sealed partial class StationJobsSystem : EntitySystem
         if (!Resolve(station, ref stationJobs))
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
+        if (HasComp<ExtraShuttleInformationComponent>(station))
+        {
+            return stationJobs.JobList.Keys
+                .Where(job => TryGetJobSlot(station, job, out var slots, stationJobs) && slots != 0)
+                .ToArray();
+        }
+
+        if (_colcommJobs.TryGetColcommRegistry(out var colcomm))
+        {
+            return stationJobs.SetupAvailableJobs.Keys
+                .Where(job => _colcommJobs.TryGetJobSlot(colcomm, GetColcommJobId(job), out var slots) && slots != 0)
+                .ToArray();
+        }
+
         return stationJobs.JobList.Keys
             .Where(job => TryGetJobSlot(station, job, out var slots, stationJobs) && slots != 0)
             .ToArray();
@@ -805,6 +819,22 @@ public sealed partial class StationJobsSystem : EntitySystem
     {
         if (!Resolve(station, ref stationJobs))
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
+
+        if (HasComp<ExtraShuttleInformationComponent>(station))
+        {
+            return stationJobs.JobList.Keys
+                .Select(job => (job, found: TryGetJobSlot(station, job, out var slots, stationJobs), slots))
+                .Where(entry => entry.found)
+                .ToDictionary(entry => entry.job, entry => entry.slots);
+        }
+
+        if (_colcommJobs.TryGetColcommRegistry(out var colcomm))
+        {
+            return stationJobs.SetupAvailableJobs.Keys
+                .Select(job => (job, found: _colcommJobs.TryGetJobSlot(colcomm, GetColcommJobId(job), out var slots), slots))
+                .Where(entry => entry.found)
+                .ToDictionary(entry => entry.job, entry => entry.slots);
+        }
 
         return stationJobs.JobList.Keys
             .Select(job => (job, found: TryGetJobSlot(station, job, out var slots, stationJobs), slots))
