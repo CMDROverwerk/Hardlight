@@ -94,8 +94,10 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     public bool RelativePanning = false;
 
     // Poll at the same cadence as the shared client request throttle to avoid per-frame spam.
-    protected static readonly float RadarUpdateInterval = (float) RadarBlipsSystem.RequestThrottle.TotalSeconds;
-    protected float _updateAccumulator = 0f;
+    protected static readonly float RadarRequestInterval = (float) RadarBlipsSystem.RequestThrottle.TotalSeconds;
+    protected static readonly float RadarSweepInterval = 0.5f;
+    protected float _requestAccumulator = 0f;
+    protected float _sweepAccumulator = 0f;
 
     private bool _wasPanned = false;
     private EntityCoordinates? _oldCoordinates;
@@ -147,7 +149,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
 
         _consoleEntity = consoleEntity;
-        _updateAccumulator = 0f;
+        _requestAccumulator = 0f;
+        _sweepAccumulator = 0f;
 
         if (_consoleEntity != null)
             _blips.RequestBlips(_consoleEntity.Value, force: true);
@@ -216,11 +219,15 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     {
         base.FrameUpdate(args);
 
-        _updateAccumulator += args.DeltaSeconds;
+        _requestAccumulator += args.DeltaSeconds;
+        _sweepAccumulator += args.DeltaSeconds;
 
-        if (_updateAccumulator >= RadarUpdateInterval)
+        if (_sweepAccumulator >= RadarSweepInterval)
+            _sweepAccumulator %= RadarSweepInterval;
+
+        if (_requestAccumulator >= RadarRequestInterval)
         {
-            _updateAccumulator = 0; // I'm not subtracting because frame updates can majorly lag in a way normal ones cannot.
+            _requestAccumulator = 0; // I'm not subtracting because frame updates can majorly lag in a way normal ones cannot.
 
             if (_consoleEntity != null)
                 _blips.RequestBlips((EntityUid)_consoleEntity);
@@ -616,7 +623,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         #region Mono
         // Draw radar line
         // First, figure out which angle to draw.
-        var updateRatio = _updateAccumulator / RadarUpdateInterval;
+        var updateRatio = _sweepAccumulator / RadarSweepInterval;
 
         Angle angle = updateRatio * Math.Tau;
         var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));

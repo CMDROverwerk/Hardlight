@@ -108,13 +108,13 @@ public sealed partial class HitscanRadarSystem : EntitySystem
         QueueHitscan(hitscan, TimeSpan.FromSeconds(lifeTime));
     }
 
-    public void CopyVisibleHitscans(Vector2 radarPosition, float radarRange, List<HitscanNetData> destination)
+    public void CopyVisibleHitscans(List<Vector2> sourcePositions, float radarRange, List<HitscanNetData> destination)
     {
         var radarRangeSq = radarRange * radarRange;
 
         foreach (var hitscan in _activeHitscans.Keys)
         {
-            if (IsHitscanVisible(hitscan, radarPosition, radarRangeSq))
+            if (IsHitscanVisible(hitscan, sourcePositions, radarRangeSq))
                 destination.Add(hitscan);
         }
     }
@@ -160,13 +160,12 @@ public sealed partial class HitscanRadarSystem : EntitySystem
         RaiseNetworkEvent(new GiveHitscanLinesEvent(new List<HitscanNetData>(_activeHitscans.Keys)));
     }
 
-    private bool IsHitscanVisible(HitscanNetData hitscan, Vector2 radarPosition, float radarRangeSq)
+    private bool IsHitscanVisible(HitscanNetData hitscan, List<Vector2> sourcePositions, float radarRangeSq)
     {
         if (hitscan.Grid == null)
         {
-            var startDist = Vector2.DistanceSquared(hitscan.Start, radarPosition);
-            var endDist = Vector2.DistanceSquared(hitscan.End, radarPosition);
-            return startDist <= radarRangeSq || endDist <= radarRangeSq;
+            return IsPointNearAnySource(hitscan.Start, sourcePositions, radarRangeSq)
+                || IsPointNearAnySource(hitscan.End, sourcePositions, radarRangeSq);
         }
 
         if (!TryGetEntity(hitscan.Grid, out var gridEntity))
@@ -177,9 +176,19 @@ public sealed partial class HitscanRadarSystem : EntitySystem
         var worldStart = worldPos + gridRot.RotateVec(hitscan.Start);
         var worldEnd = worldPos + gridRot.RotateVec(hitscan.End);
 
-        var worldStartDist = Vector2.DistanceSquared(worldStart, radarPosition);
-        var worldEndDist = Vector2.DistanceSquared(worldEnd, radarPosition);
-        return worldStartDist <= radarRangeSq || worldEndDist <= radarRangeSq;
+        return IsPointNearAnySource(worldStart, sourcePositions, radarRangeSq)
+            || IsPointNearAnySource(worldEnd, sourcePositions, radarRangeSq);
+    }
+
+    private static bool IsPointNearAnySource(Vector2 point, List<Vector2> sourcePositions, float radarRangeSq)
+    {
+        foreach (var sourcePosition in sourcePositions)
+        {
+            if (Vector2.DistanceSquared(point, sourcePosition) <= radarRangeSq)
+                return true;
+        }
+
+        return false;
     }
 
     private bool TryCreateHitscanData(Vector2 startPos, Vector2 endPos, EntityUid? originGrid, float thickness, Color color, out HitscanNetData hitscan)

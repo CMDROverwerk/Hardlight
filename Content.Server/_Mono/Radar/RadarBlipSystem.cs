@@ -58,32 +58,56 @@ public sealed partial class RadarBlipSystem : EntitySystem
         )
             return;
 
+        PrepareRadarSources(radarUid.Value, radar.MaxRange);
+
         var now = _timing.RealTime;
         if (_nextBlipRequestPerUser.TryGetValue(args.SenderSession.UserId, out var requestTime) && now < requestTime)
+        {
+            ClearTemporaryState();
             return;
+        }
 
         _nextBlipRequestPerUser[args.SenderSession.UserId] = now + MinRequestPeriod;
 
         if (_recentRadarReports.TryGetValue(radarUid.Value, out var cachedReport)
             && now - cachedReport.CreatedAt <= ReportCacheLifetime)
         {
-            RaiseNetworkEvent(new GiveBlipsEvent(cachedReport.ConfigPalette, cachedReport.Blips, cachedReport.HitscanLines), args.SenderSession);
+            _hitscanRadar.CopyVisibleHitscans(_tempSourcePositionsCache, radar.MaxRange, _tempHitscansCache);
+            RaiseNetworkEvent(new GiveBlipsEvent(cachedReport.ConfigPalette, cachedReport.Blips, new List<HitscanNetData>(_tempHitscansCache)), args.SenderSession);
+            ClearTemporaryState();
             return;
         }
 
-        var sourcesEv = new GetRadarSourcesEvent();
-        RaiseLocalEvent(radarUid.Value, ref sourcesEv);
+        AssembleBlipsReport((EntityUid)radarUid, _tempSourcePositionsCache, radar);
+        _hitscanRadar.CopyVisibleHitscans(_tempSourcePositionsCache, radar.MaxRange, _tempHitscansCache);
 
-        // Reuse pooled sources list
+        var report = new CachedRadarReport(
+            now,
+            new List<BlipConfig>(_tempPaletteCache),
+            new List<BlipNetData>(_tempBlipsCache));
+        _recentRadarReports[radarUid.Value] = report;
+
+        // Combine the blips and hitscan lines
+        var giveEv = new GiveBlipsEvent(report.ConfigPalette, report.Blips, new List<HitscanNetData>(_tempHitscansCache));
+        RaiseNetworkEvent(giveEv, args.SenderSession);
+
+        ClearTemporaryState();
+    }
+
+    private void PrepareRadarSources(EntityUid radarUid, float radarRange)
+    {
+        var sourcesEv = new GetRadarSourcesEvent();
+        RaiseLocalEvent(radarUid, ref sourcesEv);
+
         _tempSourcesCache.Clear();
         if (sourcesEv.Sources != null)
             _tempSourcesCache.AddRange(sourcesEv.Sources);
         else
-            _tempSourcesCache.Add(radarUid.Value);
+            _tempSourcesCache.Add(radarUid);
 
         _tempSourcePositionsCache.Clear();
         _tempCandidateEntities.Clear();
-        var radarMapId = Transform(radarUid.Value).MapID;
+        var radarMapId = Transform(radarUid).MapID;
 
         foreach (var source in _tempSourcesCache)
         {
@@ -95,23 +119,12 @@ public sealed partial class RadarBlipSystem : EntitySystem
                 continue;
 
             _tempSourcePositionsCache.Add(_xform.GetWorldPosition(source));
-            _lookup.GetEntitiesInRange(sourceMap.MapId, sourceMap.Position, radar.MaxRange, _tempCandidateEntities);
+            _lookup.GetEntitiesInRange(sourceMap.MapId, sourceMap.Position, radarRange, _tempCandidateEntities);
         }
+    }
 
-        AssembleBlipsReport((EntityUid)radarUid, _tempSourcePositionsCache, radar);
-        _hitscanRadar.CopyVisibleHitscans(_xform.GetWorldPosition(radarUid.Value), radar.MaxRange, _tempHitscansCache);
-
-        var report = new CachedRadarReport(
-            now,
-            new List<BlipConfig>(_tempPaletteCache),
-            new List<BlipNetData>(_tempBlipsCache),
-            new List<HitscanNetData>(_tempHitscansCache));
-        _recentRadarReports[radarUid.Value] = report;
-
-        // Combine the blips and hitscan lines
-        var giveEv = new GiveBlipsEvent(report.ConfigPalette, report.Blips, report.HitscanLines);
-        RaiseNetworkEvent(giveEv, args.SenderSession);
-
+    private void ClearTemporaryState()
+    {
         _tempBlipsCache.Clear();
         _tempHitscansCache.Clear();
         _tempSourcesCache.Clear();
@@ -256,6 +269,5 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private sealed record CachedRadarReport(
         TimeSpan CreatedAt,
         List<BlipConfig> ConfigPalette,
-        List<BlipNetData> Blips,
-        List<HitscanNetData> HitscanLines);
+        List<BlipNetData> Blips);
 }
