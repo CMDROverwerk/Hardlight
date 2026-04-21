@@ -146,7 +146,7 @@ public sealed class ShipSerializationTest : ContentUnitTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(entManager.TryGetComponent(flashlight, out HandheldLightComponent? lightComp));
+            Assert.That(entManager.TryGetComponent(flashlight, out HandheldLightComponent lightComp));
             Assert.That(entManager.GetComponent<TransformComponent>(flashlight).ParentUid, Is.EqualTo(sourceGridUid));
 
             Assert.Multiple(() =>
@@ -178,7 +178,7 @@ public sealed class ShipSerializationTest : ContentUnitTest
         {
             var foundRestoredLight = false;
             EntityUid restoredLight = default;
-            HandheldLightComponent? restoredLightComp = null;
+            HandheldLightComponent restoredLightComp = null!;
             var lightQuery = entManager.EntityQueryEnumerator<HandheldLightComponent, TransformComponent>();
             while (lightQuery.MoveNext(out var uid, out var comp, out var xform))
             {
@@ -254,7 +254,7 @@ public sealed class ShipSerializationTest : ContentUnitTest
 
             beaker = entManager.SpawnEntity("Beaker", new EntityCoordinates(sourceGridUid, new Vector2(0.5f, 0.5f)));
             Assert.That(xformSys.AnchorEntity(beaker, entManager.GetComponent<TransformComponent>(beaker)), Is.True);
-            Assert.That(entManager.TryGetComponent(beaker, out AppearanceComponent? beakerAppearance));
+            Assert.That(entManager.TryGetComponent(beaker, out AppearanceComponent beakerAppearance));
             Assert.That(solutionSystem.TryGetSolution(beaker, "beaker", out var solutionEnt, out var solution));
 
             solution.AddSolution(new Solution("Water", FixedPoint2.New(10)), protoManager);
@@ -279,7 +279,7 @@ public sealed class ShipSerializationTest : ContentUnitTest
         await server.WaitAssertion(() =>
         {
             var foundRestoredBeaker = false;
-            AppearanceComponent? restoredAppearance = null;
+            AppearanceComponent restoredAppearance = null!;
             EntityUid restoredBeaker = default;
             var beakerQuery = entManager.EntityQueryEnumerator<AppearanceComponent, TransformComponent, SolutionContainerManagerComponent>();
             while (beakerQuery.MoveNext(out var uid, out var appearance, out var xform, out var solutionManager))
