@@ -30,12 +30,14 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private readonly List<EntityUid> _tempSourcesCache = new();
     private readonly List<MapCoordinates> _tempSourceMapCoordinatesCache = new();
     private readonly List<Vector2> _tempSourcePositionsCache = new();
+    private readonly HashSet<EntityUid> _tempSourceGridsCache = new();
     private readonly List<BlipConfig> _tempPaletteCache = new();
     private readonly HashSet<EntityUid> _tempCandidateEntities = new();
     private readonly Dictionary<BlipConfig, ushort> _paletteIndex = new();
     private EntityQuery<RadarBlipComponent> _blipQuery;
     private EntityQuery<TransformComponent> _transformQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
+    private bool _hasGridlessSource;
 
     private static readonly TimeSpan MinRequestPeriod = TimeSpan.FromMilliseconds(225);
     private static readonly TimeSpan ReportCacheLifetime = TimeSpan.FromMilliseconds(75);
@@ -107,6 +109,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
 
         _tempSourcePositionsCache.Clear();
         _tempSourceMapCoordinatesCache.Clear();
+        _tempSourceGridsCache.Clear();
+        _hasGridlessSource = false;
         _tempCandidateEntities.Clear();
         var radarMapId = Transform(radarUid).MapID;
 
@@ -118,6 +122,11 @@ public sealed partial class RadarBlipSystem : EntitySystem
             var sourceMap = _xform.GetMapCoordinates(source);
             if (sourceMap.MapId != radarMapId)
                 continue;
+
+            if (Transform(source).GridUid is { } sourceGrid)
+                _tempSourceGridsCache.Add(sourceGrid);
+            else
+                _hasGridlessSource = true;
 
             _tempSourceMapCoordinatesCache.Add(sourceMap);
             _tempSourcePositionsCache.Add(_xform.GetWorldPosition(source));
@@ -141,6 +150,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _tempSourcesCache.Clear();
         _tempSourceMapCoordinatesCache.Clear();
         _tempSourcePositionsCache.Clear();
+        _tempSourceGridsCache.Clear();
+        _hasGridlessSource = false;
         _tempCandidateEntities.Clear();
         _tempPaletteCache.Clear();
         _paletteIndex.Clear();
@@ -160,6 +171,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _nextBlipRequestPerUser.Clear();
         _recentRadarReports.Clear();
         _tempCandidateEntities.Clear();
+        _tempSourceGridsCache.Clear();
+        _hasGridlessSource = false;
     }
 
     private void AssembleBlipsReport(EntityUid uid, List<Vector2> sourcePositions, RadarConsoleComponent? component = null)
@@ -168,7 +181,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
             return;
 
         var radarXform = Transform(uid);
-        var radarGrid = radarXform.GridUid;
         var radarMapId = radarXform.MapID;
 
         foreach (var blipUid in _tempCandidateEntities)
@@ -187,7 +199,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
             var blipGrid = blipXform.GridUid;
 
             if (blip.RequireNoGrid && blipGrid != null // if we want no grid but we are on a grid
-                || !blip.VisibleFromOtherGrids && blipGrid != radarGrid // or if we don't want to be visible from other grids but we're on another grid
+                || !blip.VisibleFromOtherGrids && !MatchesAnyRadarSourceGrid(blipGrid)
             )
                 continue; // don't show this blip
 
@@ -276,6 +288,14 @@ public sealed partial class RadarBlipSystem : EntitySystem
         }
 
         return false;
+    }
+
+    private bool MatchesAnyRadarSourceGrid(EntityUid? blipGrid)
+    {
+        if (blipGrid == null)
+            return _hasGridlessSource;
+
+        return _tempSourceGridsCache.Contains(blipGrid.Value);
     }
 
     private sealed record CachedRadarReport(
