@@ -34,6 +34,8 @@ public sealed class DynamicJobAllocationRule : StationEventSystem<DynamicJobAllo
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ColcommJobRegistryComponent, ComponentStartup>(OnColcommRegistryStartup);
+        SubscribeLocalEvent<ColcommRegistryRoundStartEvent>(OnColcommRegistryRoundStart);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
         SubscribeLocalEvent<JobTrackingStateChangedEvent>(OnJobTrackingStateChanged);
@@ -56,6 +58,7 @@ public sealed class DynamicJobAllocationRule : StationEventSystem<DynamicJobAllo
     protected override void Started(EntityUid uid, DynamicJobAllocationRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
         base.Started(uid, component, gameRule, args);
+        AdjustJobSlots(uid, component);
         QueueRecalculation();
     }
 
@@ -84,6 +87,8 @@ public sealed class DynamicJobAllocationRule : StationEventSystem<DynamicJobAllo
     }
 
     // HardLight start
+    private void OnColcommRegistryStartup(EntityUid uid, ColcommJobRegistryComponent component, ref ComponentStartup args) => QueueRecalculation();
+    private void OnColcommRegistryRoundStart(ColcommRegistryRoundStartEvent ev) => QueueRecalculation();
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev) => QueueRecalculation();
     private void OnJobTrackingStateChanged(JobTrackingStateChangedEvent ev) => QueueRecalculation();
     private void OnTrackedJobShutdown(EntityUid uid, JobTrackingComponent component, ref ComponentShutdown args) => QueueRecalculation();
