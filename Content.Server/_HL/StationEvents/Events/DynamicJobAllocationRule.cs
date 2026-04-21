@@ -153,11 +153,12 @@ public sealed class DynamicJobAllocationRule : StationEventSystem<DynamicJobAllo
 
         // Mirror to every physical station's StationJobsComponent for lobby display.
         var stationQuery = EntityQueryEnumerator<Station.Components.StationJobsComponent>();
-        while (stationQuery.MoveNext(out var stationUid, out _))
+        while (stationQuery.MoveNext(out var stationUid, out var stationJobs))
         // HardLight end
         {
-            _stationJobs.TrySetJobMidRoundMax(stationUid, component.MercenaryJob, desiredTotal);
-            _stationJobs.TrySetJobSlot(stationUid, component.MercenaryJob, availableSlots);
+            var stationJobId = _stationJobs.GetStationTrackingJobId(stationUid, component.MercenaryJob, stationJobs);
+            _stationJobs.TrySetJobMidRoundMax(stationUid, stationJobId, desiredTotal, stationJobs: stationJobs);
+            _stationJobs.TrySetJobSlot(stationUid, stationJobId, availableSlots, stationJobs: stationJobs);
         }
     }
 
@@ -165,6 +166,7 @@ public sealed class DynamicJobAllocationRule : StationEventSystem<DynamicJobAllo
     private static bool IsMercenaryJob(ProtoId<JobPrototype> jobId, DynamicJobAllocationRuleComponent component)
     {
         return string.Equals(jobId, component.MercenaryJob, StringComparison.Ordinal)
-               || string.Equals(jobId, LegacyFreelancerJobId, StringComparison.Ordinal);
+               || string.Equals(jobId, LegacyFreelancerJobId, StringComparison.Ordinal)
+               || string.Equals(jobId, StationJobsSystem.ShipFreelancerInterviewJobId, StringComparison.Ordinal);
     }
 }
