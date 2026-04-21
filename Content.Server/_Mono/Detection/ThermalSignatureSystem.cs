@@ -130,17 +130,22 @@ public sealed class ThermalSignatureSystem : EntitySystem
 
             sigComp.TotalHeat = sigComp.StoredHeat;
 
-            if (sigComp.StoredHeat == 0f || xform.GridUid == null)
+            if (sigComp.StoredHeat == 0f || xform.GridUid == null || !_gridQuery.TryComp(xform.GridUid.Value, out _))
                 continue;
 
-            if (_gridHeatAccumulator.TryGetValue(xform.GridUid.Value, out var accumulated))
-                _gridHeatAccumulator[xform.GridUid.Value] = accumulated + sigComp.StoredHeat;
+            var gridUid = xform.GridUid.Value;
+
+            if (_gridHeatAccumulator.TryGetValue(gridUid, out var accumulated))
+                _gridHeatAccumulator[gridUid] = accumulated + sigComp.StoredHeat;
             else
-                _gridHeatAccumulator[xform.GridUid.Value] = sigComp.StoredHeat;
+                _gridHeatAccumulator[gridUid] = sigComp.StoredHeat;
         }
 
         foreach (var (gridUid, totalHeat) in _gridHeatAccumulator)
         {
+            if (!_gridQuery.TryComp(gridUid, out _))
+                continue;
+
             var sigComp = EnsureComp<ThermalSignatureComponent>(gridUid);
             sigComp.TotalHeat += totalHeat;
             _dirtyGrids.Add(gridUid);
