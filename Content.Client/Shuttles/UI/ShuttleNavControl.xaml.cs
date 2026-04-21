@@ -95,9 +95,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
     // Poll at the same cadence as the shared client request throttle to avoid per-frame spam.
     protected static readonly float RadarRequestInterval = (float) RadarBlipsSystem.RequestThrottle.TotalSeconds;
-    protected static readonly float RadarSweepInterval = 0.5f;
     protected float _requestAccumulator = 0f;
-    protected float _sweepAccumulator = 0f;
 
     private bool _wasPanned = false;
     private EntityCoordinates? _oldCoordinates;
@@ -150,7 +148,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         _consoleEntity = consoleEntity;
         _requestAccumulator = 0f;
-        _sweepAccumulator = 0f;
 
         if (_consoleEntity != null)
             _blips.RequestBlips(_consoleEntity.Value, force: true);
@@ -220,10 +217,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         base.FrameUpdate(args);
 
         _requestAccumulator += args.DeltaSeconds;
-        _sweepAccumulator += args.DeltaSeconds;
-
-        if (_sweepAccumulator >= RadarSweepInterval)
-            _sweepAccumulator %= RadarSweepInterval;
 
         if (_requestAccumulator >= RadarRequestInterval)
         {
@@ -621,13 +614,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         }
 
         #region Mono
-        // Draw radar line
-        // First, figure out which angle to draw.
-        var updateRatio = _sweepAccumulator / RadarSweepInterval;
-
-        Angle angle = updateRatio * Math.Tau;
-        var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));
-        handle.DrawLine(origin, origin + angle.ToVec() * ScaledMinimapRadius * 1.42f, Color.Red.WithAlpha(0.1f));
 
         // Get blips
         var rawBlips = _blips.GetCurrentBlips();

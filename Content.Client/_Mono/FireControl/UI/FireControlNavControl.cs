@@ -50,9 +50,7 @@ public sealed class FireControlNavControl : BaseShuttleControl
     #region Mono
 
     private static readonly float RadarRequestInterval = (float) RadarBlipsSystem.RequestThrottle.TotalSeconds;
-    private static readonly float RadarSweepInterval = 0.5f;
     private float _requestAccumulator = 0f;
-    private float _sweepAccumulator = 0f;
     #endregion
 
     private bool _isMouseDown;
@@ -129,10 +127,6 @@ public sealed class FireControlNavControl : BaseShuttleControl
         base.FrameUpdate(args);
 
         _requestAccumulator += args.DeltaSeconds;
-        _sweepAccumulator += args.DeltaSeconds;
-
-        if (_sweepAccumulator >= RadarSweepInterval)
-            _sweepAccumulator %= RadarSweepInterval;
 
         if (_requestAccumulator >= RadarRequestInterval)
         {
@@ -183,7 +177,6 @@ public sealed class FireControlNavControl : BaseShuttleControl
 
         _consoleEntity = consoleEntity;
         _requestAccumulator = 0f;
-        _sweepAccumulator = 0f;
 
         if (_consoleEntity != null)
             _blips.RequestBlips(_consoleEntity.Value, force: true);
@@ -329,12 +322,6 @@ public sealed class FireControlNavControl : BaseShuttleControl
         }
 
         #region Mono
-
-        var updateRatio = _sweepAccumulator / RadarSweepInterval;
-
-        Angle angle = updateRatio * Math.Tau;
-        var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));
-        handle.DrawLine(origin, origin + angle.ToVec() * ScaledMinimapRadius * 1.42f, Color.Red.WithAlpha(0.1f));
 
         foreach (var blipData in _blips.GetCurrentBlips())
         {
