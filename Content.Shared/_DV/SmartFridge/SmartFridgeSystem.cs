@@ -76,12 +76,18 @@ public sealed class SmartFridgeSystem : EntitySystem
             return false;
 
         _container.Insert(item, container);
-        var key = new SmartFridgeEntry(Identity.Name(item, EntityManager));
+        var name = Identity.Name(item, EntityManager);
+        var key = new SmartFridgeEntry(name);
 
         ent.Comp.Entries.Add(key);
 
-        ent.Comp.ContainedEntries.TryAdd(key, []);
-        ent.Comp.ContainedEntries[key].Add(GetNetEntity(item));
+        if (!ent.Comp.ContainedEntries.TryGetValue(name, out var set))
+        {
+            set = new HashSet<NetEntity>();
+            ent.Comp.ContainedEntries[name] = set;
+        }
+
+        set.Add(GetNetEntity(item));
 
         Dirty(ent, ent.Comp);
         return true;
@@ -121,9 +127,9 @@ public sealed class SmartFridgeSystem : EntitySystem
 
     private void OnItemRemoved(Entity<SmartFridgeComponent> ent, ref EntRemovedFromContainerMessage args)
     {
-        var key = new SmartFridgeEntry(Identity.Name(args.Entity, EntityManager));
+        var name = Identity.Name(args.Entity, EntityManager);
 
-        if (ent.Comp.ContainedEntries.TryGetValue(key, out var contained))
+        if (ent.Comp.ContainedEntries.TryGetValue(name, out var contained))
         {
             contained.Remove(GetNetEntity(args.Entity));
         }
@@ -146,7 +152,7 @@ public sealed class SmartFridgeSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted || ent.Comp.Ejecting || !Allowed(ent, args.Actor))
             return;
 
-        if (!ent.Comp.ContainedEntries.TryGetValue(args.Entry, out var contained))
+        if (!ent.Comp.ContainedEntries.TryGetValue(args.Entry.Name, out var contained))
         {
             _audio.PlayPredicted(ent.Comp.SoundDeny, ent, args.Actor);
             _popup.PopupPredicted(Loc.GetString("smart-fridge-component-try-eject-unknown-entry"), ent, args.Actor);
@@ -174,7 +180,7 @@ public sealed class SmartFridgeSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted || !Allowed(ent, args.Actor))
             return;
 
-        if (ent.Comp.ContainedEntries.TryGetValue(args.Entry, out var contained)
+        if (ent.Comp.ContainedEntries.TryGetValue(args.Entry.Name, out var contained)
             && contained.Count > 0
             || !ent.Comp.Entries.Contains(args.Entry))
             return;
