@@ -71,14 +71,12 @@ public static class ShipSaveYamlSanitizer
     private static readonly HashSet<string> FilteredPrototypes = new(StringComparer.OrdinalIgnoreCase)
     {
         // Machines & circuitboards
-        "MachineFlatpacker",
         "CommsComputerCircuitboard",
         "ComputerDNAScanner",
         "ComputerExpeditionDiskPrinter",
         "ComputerFundingAllocation",
         "ComputerPsionicsRecords",
         "ComputerRoboticsControl",
-        "ComputerShuttleRecords",
         "ComputerTabletopShuttleAntag",
         "DnaScannerConsoleComputerCircuitboard",
         "IDComputerCircuitboard",
