@@ -50,6 +50,11 @@ public sealed class BluespacePulseOnTriggerSystem : EntitySystem
 
             // Fire effects (EmitSoundOnTrigger + SpawnOnTrigger)
             _trigger.Trigger(uid);
+            Source = ent.Owner,
+            Radius = ent.Comp.Radius,
+            StunSeconds = ent.Comp.StunSeconds,
+            Performer = args.User ?? ent.Owner
+        };
 
             // Remove NullSpace and stun all detected entities
             var stunTime = TimeSpan.FromSeconds(comp.StunSeconds);
