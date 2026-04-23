@@ -159,7 +159,11 @@ public sealed partial class RadarBlipSystem : EntitySystem
 
     private void OnBlipShutdown(EntityUid blipUid, RadarBlipComponent component, ComponentShutdown args)
     {
-        _recentRadarReports.Clear();
+        // Note: do NOT Clear() the entire _recentRadarReports cache here.
+        // The 75ms ReportCacheLifetime TTL is sufficient and per-blip removals would
+        // otherwise thrash the cache continuously during combat (every projectile despawn,
+        // every torpedo expiration, etc.) and force every open radar console to redo a
+        // full AssembleBlipsReport each frame.
 
         var netBlipUid = GetNetEntity(blipUid);
         var removalEv = new BlipRemovalEvent(netBlipUid);
