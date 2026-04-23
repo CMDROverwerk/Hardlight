@@ -3,7 +3,7 @@
   name: trait-name-Vampirism
   description: trait-description-Vampirism
   category: Physical
-  cost: -1
+  cost: 4 # Whilst they can still eat everything this is literally only a positive trait.
   speciesBlacklist:
     - IPC
     - Synth
