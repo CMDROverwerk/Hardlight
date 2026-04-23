@@ -19,26 +19,26 @@ namespace Content.Server.Vampiric
         /// </summary>
         [DataField, ViewVariables(VVAccess.ReadWrite)]
         public TimeSpan Delay = TimeSpan.FromSeconds(4);
-
+// Hardlight unused - start
         // ***INJECT WHEN SUCC***
 
         /// <summary>
         /// Whether to inject chems into a chemstream when we suck something.
         /// </summary>
-        [DataField("injectWhenSucc")]
-        public bool InjectWhenSucc = false;
+        // [DataField("injectWhenSucc")]
+        // public bool InjectWhenSucc = false;
 
         /// <summary>
         /// How many units of our injected chem to inject.
         /// </summary>
-        [DataField("unitsToInject")]
-        public float UnitsToInject = 5;
+        // [DataField("unitsToInject")]
+        // public float UnitsToInject = 5;
 
         /// <summary>
         /// Which reagent to inject.
         /// </summary>
-        [DataField("injectReagent")]
-        public string InjectReagent = "";
+        // [DataField("injectReagent")]
+        // public string InjectReagent = "";
 
         /// <summary>
         /// Whether we need to web the thing up first...
@@ -50,7 +50,7 @@ namespace Content.Server.Vampiric
         ///     DEN: Used to track BloodExaminer, but only if it is added by this component.
         /// </summary>
         // public BloodExaminerComponent? AddedBloodExaminer;
-
+// Hardlight unused - end
         /// <summary>
         /// The sound made when drinking blood.
         /// </summary>

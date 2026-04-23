@@ -43,7 +43,7 @@ public sealed class VampirismSystem : EntitySystem
         AddComp(uid, new BloodSuckerComponent
         {
             Delay = uid.Comp.SuccDelay,
-            InjectWhenSucc = false, // The code for it is deprecated, might wanna make it inject something when (if?) it gets reworked
+            // InjectWhenSucc = false, // The code for it is deprecated, might wanna make it inject something when (if?) it gets reworked
             UnitsToSucc = uid.Comp.UnitsToSucc,
             // WebRequired = false
         });
