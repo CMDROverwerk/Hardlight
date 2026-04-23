@@ -39,7 +39,7 @@
   - type: AtmosExposed
   - type: Temperature
     currentTemperature: 290 # copied from meat
-    
+
 - type: entity
   id: OrganAnimalLungs
   parent: BaseAnimalOrgan
@@ -97,7 +97,7 @@
   - type: Stomach
   - type: Metabolizer
     maxReagents: 3
-    metabolizerTypes: [ Animal ]
+    metabolizerPrototypes: [ Animal ]
     groups:
     - id: Food
     - id: Drink
