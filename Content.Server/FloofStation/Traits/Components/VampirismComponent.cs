@@ -15,14 +15,18 @@ public sealed partial class VampirismComponent : Component
     [DataField]
     public HashSet<ProtoId<MetabolizerTypePrototype>> MetabolizerPrototypes = new() { "Vampiric", "Animal" };
 
-    [DataField]
-    public List<MetabolismGroupEntry> AddedMetabolismGroups = new(), RemovedMetabolismGroups = new();
+    // [DataField]
+    // public List<MetabolismGroupEntry> AddedMetabolismGroups = new(), RemovedMetabolismGroups = new();
+    // Hardlight - unused, but keep for later
 
     /// <summary>
     ///     A whitelist for what special-digestible-required foods the vampire's stomach is capable of eating.
     /// </summary>
     [DataField]
     public EntityWhitelist? SpecialDigestible = null;
+
+    [DataField]
+    public bool IsSpecialDigestibleExclusive = true;
 
     [DataField]
     public TimeSpan SuccDelay = TimeSpan.FromSeconds(1);
