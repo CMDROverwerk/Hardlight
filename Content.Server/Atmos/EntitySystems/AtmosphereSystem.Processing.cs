@@ -47,7 +47,9 @@ namespace Content.Server.Atmos.EntitySystems
         }
 
         private readonly List<Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent>> _currentRunAtmosphere = new();
-        private readonly List<MapCoordinates> _atmosDeviceActorPositions = new();
+        private readonly Dictionary<MapId, List<MapCoordinates>> _atmosDeviceActorPositionsByMap = new();
+        private readonly Stack<List<MapCoordinates>> _freeAtmosDeviceActorPositionLists = new();
+        private bool _atmosDeviceActorPositionsValid;
 
         /// <summary>
         ///     Revalidates all invalid coordinates in a grid atmosphere.
@@ -533,22 +535,9 @@ namespace Content.Server.Atmos.EntitySystems
                 }
             }
 
-            var actorPositions = _atmosDeviceActorPositions;
-            actorPositions.Clear();
-            if (ent.Comp4.MapUid is { } mapUid)
-            {
-                var actors = EntityQueryEnumerator<ActorComponent>();
-                while (actors.MoveNext(out var actorUid, out _))
-                {
-                    var actorCoords = _transformSystem.GetMapCoordinates(actorUid);
-                    if (actorCoords.MapId == MapId.Nullspace || actorCoords.MapId != ent.Comp4.MapID)
-                        continue;
+            EnsureAtmosDeviceActorPositions();
 
-                    actorPositions.Add(actorCoords);
-                }
-            }
-
-            if (actorPositions.Count == 0)
+            if (!_atmosDeviceActorPositionsByMap.TryGetValue(ent.Comp4.MapID, out var actorPositions) || actorPositions.Count == 0)
             {
                 atmosphere.CurrentRunAtmosDevices.Clear();
                 return true;
@@ -580,6 +569,40 @@ namespace Content.Server.Atmos.EntitySystems
             return true;
         }
 
+        private void EnsureAtmosDeviceActorPositions()
+        {
+            if (_atmosDeviceActorPositionsValid)
+                return;
+
+            foreach (var positions in _atmosDeviceActorPositionsByMap.Values)
+            {
+                positions.Clear();
+                _freeAtmosDeviceActorPositionLists.Push(positions);
+            }
+
+            _atmosDeviceActorPositionsByMap.Clear();
+
+            var actors = EntityQueryEnumerator<ActorComponent>();
+            while (actors.MoveNext(out var actorUid, out _))
+            {
+                var actorCoords = _transformSystem.GetMapCoordinates(actorUid);
+                if (actorCoords.MapId == MapId.Nullspace)
+                    continue;
+
+                if (!_atmosDeviceActorPositionsByMap.TryGetValue(actorCoords.MapId, out var actorPositions))
+                {
+                    actorPositions = _freeAtmosDeviceActorPositionLists.Count > 0
+                        ? _freeAtmosDeviceActorPositionLists.Pop()
+                        : new List<MapCoordinates>();
+                    _atmosDeviceActorPositionsByMap.Add(actorCoords.MapId, actorPositions);
+                }
+
+                actorPositions.Add(actorCoords);
+            }
+
+            _atmosDeviceActorPositionsValid = true;
+        }
+
         private bool HasPlayerInRange(EntityUid uid, IReadOnlyList<MapCoordinates> actorPositions, float range)
         {
             var devicePosition = _transformSystem.GetMapCoordinates(uid);
@@ -596,6 +619,7 @@ namespace Content.Server.Atmos.EntitySystems
         private void UpdateProcessing(float frameTime)
         {
             _simulationStopwatch.Restart();
+            _atmosDeviceActorPositionsValid = false;
 
             if (!_simulationPaused)
             {
