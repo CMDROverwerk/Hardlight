@@ -47,6 +47,7 @@ namespace Content.Server.Atmos.EntitySystems
         }
 
         private readonly List<Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent>> _currentRunAtmosphere = new();
+        private readonly List<MapCoordinates> _atmosDeviceActorPositions = new();
 
         /// <summary>
         ///     Revalidates all invalid coordinates in a grid atmosphere.
@@ -532,12 +533,34 @@ namespace Content.Server.Atmos.EntitySystems
                 }
             }
 
+            var actorPositions = _atmosDeviceActorPositions;
+            actorPositions.Clear();
+            if (ent.Comp4.MapUid is { } mapUid)
+            {
+                var actors = EntityQueryEnumerator<ActorComponent>();
+                while (actors.MoveNext(out var actorUid, out _))
+                {
+                    var actorCoords = _transformSystem.GetMapCoordinates(actorUid);
+                    if (actorCoords.MapId == MapId.Nullspace || actorCoords.MapId != ent.Comp4.MapID)
+                        continue;
+
+                    actorPositions.Add(actorCoords);
+                }
+            }
+
+            if (actorPositions.Count == 0)
+            {
+                atmosphere.CurrentRunAtmosDevices.Clear();
+                return true;
+            }
+
+            var range = _cfg.GetCVar(CVars.NetMaxUpdateRange) * 2f;
             var time = _gameTiming.CurTime;
             var number = 0;
             var ev = new AtmosDeviceUpdateEvent(RealAtmosTime(), (ent, ent.Comp1, ent.Comp2), map);
             while (atmosphere.CurrentRunAtmosDevices.TryDequeue(out var device))
             {
-                if (!HasPlayerInRange(device.Owner))
+                if (!HasPlayerInRange(device.Owner, actorPositions, range))
                     continue;
 
                 RaiseLocalEvent(device, ref ev);
@@ -557,17 +580,14 @@ namespace Content.Server.Atmos.EntitySystems
             return true;
         }
 
-        private bool HasPlayerInRange(EntityUid uid)
+        private bool HasPlayerInRange(EntityUid uid, IReadOnlyList<MapCoordinates> actorPositions, float range)
         {
-            var range = _cfg.GetCVar(CVars.NetMaxUpdateRange) * 2f;
-            if (!TryComp<TransformComponent>(uid, out var xform))
-                return false;
+            var devicePosition = _transformSystem.GetMapCoordinates(uid);
 
-            var coords = xform.Coordinates;
-
-            foreach (var _ in _lookup.GetEntitiesInRange<ActorComponent>(coords, range))
+            foreach (var actorPosition in actorPositions)
             {
-                return true;
+                if (actorPosition.InRange(devicePosition, range))
+                    return true;
             }
 
             return false;
