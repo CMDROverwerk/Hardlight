@@ -230,6 +230,19 @@ public sealed partial class FireControlSystem : EntitySystem
             UpdateUi(console);
     }
 
+    private void RefreshConsoles(EntityUid grid)
+    {
+        var query = EntityQueryEnumerator<FireControlConsoleComponent>();
+
+        while (query.MoveNext(out var consoleUid, out var consoleComp))
+        {
+            if (_xform.GetGrid(consoleUid) != grid || !_power.IsPowered(consoleUid))
+                continue;
+
+            TryRegisterConsole(consoleUid, consoleComp);
+        }
+    }
+
     private bool TryConnect(EntityUid server, FireControlServerComponent? component = null)
     {
         if (!Resolve(server, ref component))
@@ -261,6 +274,7 @@ public sealed partial class FireControlSystem : EntitySystem
         component.ConnectedGrid = grid;
 
         RefreshControllables((EntityUid)grid, controlGrid);
+        RefreshConsoles((EntityUid)grid);
 
         return true;
     }

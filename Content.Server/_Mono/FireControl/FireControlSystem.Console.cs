@@ -91,10 +91,10 @@ public sealed partial class FireControlSystem : EntitySystem
 
         var gridServer = TryGetGridServer(console);
 
-        if (gridServer.ServerComponent == null)
+        if (gridServer.ServerUid == null || gridServer.ServerComponent == null)
             return false;
 
-        if (gridServer.ServerComponent.Consoles.Add(console))
+        if (gridServer.ServerComponent.Consoles.Add(console) || consoleComponent.ConnectedServer != gridServer.ServerUid)
         {
             consoleComponent.ConnectedServer = gridServer.ServerUid;
             UpdateUi(console, consoleComponent);
