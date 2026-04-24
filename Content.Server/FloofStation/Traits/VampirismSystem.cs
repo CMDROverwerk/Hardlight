@@ -28,8 +28,7 @@ public sealed class VampirismSystem : EntitySystem
             if (!TryComp<StomachComponent>(organ.Owner, out var stomach))
                 continue;
 
-            // metabolizer.MetabolizerTypes = ent.Comp.MetabolizerPrototypes;
-            // Hardlight - unused, but keep for later
+            metabolizer.MetabolizerTypes = ent.Comp.MetabolizerPrototypes;
 
             if (ent.Comp.SpecialDigestible is {} whitelist)
                 stomach.SpecialDigestible = whitelist;
