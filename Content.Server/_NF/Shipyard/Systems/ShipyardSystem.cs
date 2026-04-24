@@ -11,6 +11,7 @@ using Content.Shared.GameTicking;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Content.Shared._NF.CCVar;
+using Content.Shared.HL.CCVar; // HardLight
 using Robust.Shared.Configuration;
 using System.Diagnostics.CodeAnalysis;
 using System.IO; // HardLight
@@ -245,7 +246,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             _station.AddGridToStation(stationMember.Station, grid);
         }
 
-        _shuttle.TryFTLDock(grid, shuttleComponent, targetGrid);
+        TryFTLDockForPurchase(grid, shuttleComponent, targetGrid); // HardLight: capped dock search on purchase
         QueueShipyardMapCleanupIfEmpty(); // HardLight
         shuttleEntityUid = grid;
         return true;
@@ -528,10 +529,26 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             _station.AddGridToStation(stationMember.Station, grid);
         }
 
-        _shuttle.TryFTLDock(grid, shuttleComponent, targetGrid);
+        TryFTLDockForPurchase(grid, shuttleComponent, targetGrid); // HardLight: capped dock search on purchase
         QueueShipyardMapCleanupIfEmpty(); // HardLight
         shuttleEntityUid = grid;
         return true;
+    }
+
+    // HardLight: route shipyard purchase docking through the capped variant of TryFTLDock.
+    // The full dock-pair search becomes pathological on large stations + large ships and visibly
+    // freezes the server during a purchase. The capped search samples a spatially-spread, priority-
+    // tag-preserving subset of docks per side and falls back to the full search inside the docking
+    // system if no valid config is found, so this can never fail a purchase that would have
+    // succeeded before. Disabled by setting hardlight.shipyard.purchase_dock_cap_enabled = false.
+    private bool TryFTLDockForPurchase(EntityUid shuttleUid, ShuttleComponent shuttleComponent, EntityUid targetGrid)
+    {
+        if (!_configManager.GetCVar(HLCCVars.ShipyardPurchaseDockCapEnabled))
+            return _shuttle.TryFTLDock(shuttleUid, shuttleComponent, targetGrid);
+
+        var maxShuttleDocks = _configManager.GetCVar(HLCCVars.ShipyardPurchaseDockCapShuttle);
+        var maxGridDocks = _configManager.GetCVar(HLCCVars.ShipyardPurchaseDockCapGrid);
+        return _shuttle.TryFTLDock(shuttleUid, shuttleComponent, targetGrid, maxShuttleDocks, maxGridDocks);
     }
 
     /// <summary>
