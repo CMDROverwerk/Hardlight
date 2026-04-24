@@ -23,7 +23,6 @@ namespace Content.Server.GameTicking
     public sealed partial class GameTicker
     {
         [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly JobTrackingSystem _jobTracking = default!; // HardLight
 
         private readonly Dictionary<NetUserId, System.Threading.CancellationTokenSource> _pendingMindWipes = new();
 
@@ -278,7 +277,7 @@ namespace Content.Server.GameTicking
                     && EntityManager.TryGetComponent<JobTrackingComponent>(body, out var currentTracking)
                     && currentTracking.Active)
                 {
-                    _jobTracking.OpenJob((body, currentTracking), userId);
+                    EntityManager.System<JobTrackingSystem>().OpenJob((body, currentTracking), userId);
                 }
 
                 CancelPendingJobSlotRelease(userId);

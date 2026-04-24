@@ -40,7 +40,7 @@ public sealed class JobTrackingSystem : SharedJobTrackingSystem
         SubscribeLocalEvent<JobTrackingComponent, MindAddedMessage>(OnJobMindAdded);
         SubscribeLocalEvent<JobTrackingComponent, MindRemovedMessage>(OnJobMindRemoved);
         SubscribeLocalEvent<ColcommRegistryRoundStartEvent>(OnColcommRegistryRoundStart); // HardLight
-        SubscribeLocalEvent<StationJobsComponent, ComponentShutdown>(OnStationJobsShutdown); // HardLight
+        SubscribeLocalEvent<StationJobsComponent, EntityTerminatingEvent>(OnStationJobsTerminating); // HardLight
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class JobTrackingSystem : SharedJobTrackingSystem
     /// until their body itself dies/cryos. Marks each tracked component inactive so its later
     /// MindRemovedMessage does not double-refund.
     /// </summary>
-    private void OnStationJobsShutdown(Entity<StationJobsComponent> ent, ref ComponentShutdown args)
+    private void OnStationJobsTerminating(Entity<StationJobsComponent> ent, ref EntityTerminatingEvent args)
     {
         var query = AllEntityQuery<JobTrackingComponent>();
         while (query.MoveNext(out var bodyUid, out var tracking))
