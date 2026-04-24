@@ -17,6 +17,13 @@ public sealed partial class FireControlSystem : EntitySystem
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleRefreshServerMessage>(OnRefreshServer);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleFireMessage>(OnFire);
         SubscribeLocalEvent<FireControlConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
+        SubscribeLocalEvent<FireControlConsoleComponent, ComponentStartup>(OnConsoleStartup);
+    }
+
+    private void OnConsoleStartup(EntityUid uid, FireControlConsoleComponent component, ComponentStartup args)
+    {
+        if (_power.IsPowered(uid))
+            TryRegisterConsole(uid, component);
     }
 
     private void OnPowerChanged(EntityUid uid, FireControlConsoleComponent component, PowerChangedEvent args)
