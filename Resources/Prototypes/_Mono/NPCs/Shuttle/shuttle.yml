@@ -112,7 +112,7 @@
         coordinatesKey: TargetCoordinates
 
 # Short-range shooter for derelict-style hostile ships (e.g. xenoborg
-# "byte" drones). When something with a ShipNpcTarget is within ~1200m
+# "byte" drones). When something with a ShipNpcTarget is within ~500m
 # the byte opens fire; otherwise it wanders between random waypoints in
 # an annulus around the world origin (smart patrol). Pairs with mounted
 # (non-piloting) AI turrets.
@@ -129,7 +129,7 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.4 # stupid
-        maxTargetingRange: 1200
+        maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
       - !type:UtilityService
@@ -161,10 +161,47 @@
         # operator doesn't drop the waypoint mid-flight.
         maxTargetingRange: 60000
 
-# Combined "byte" AI: stationary by default, switches to a chasing
-# attacker if the ShipAggroSystem has set the "Aggroed" blackboard key
-# (player crossed 500m or shot the ship). Aggro auto-expires after the
-# duration on ShipAggroComponent, returning the ship to passive shooter.
+# Short-range chase variant for "byte" drones. Mirrors
+# AttackerShuttleSmartCompound but uses the 500m byte target query and
+# orbits at ~300m so the ship never pursues anything past 500m.
+- type: htnCompound
+  id: AttackerShuttleByteCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: null # orbit at top velocity
+        range: 300
+        rangeTolerance: 100
+        avoidProjectiles: true
+        maxTargetingRange: 500
+        targetKey: TargetCoordinates
+        mode: Orbit
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 1
+        maxTargetingRange: 500
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
+
+# Combined "byte" AI: patrols by default, switches to the short-range
+# chase variant if the ShipAggroSystem has set the "Aggroed" blackboard
+# key (player crossed 500m or shot the ship). Aggro auto-expires after
+# the duration on ShipAggroComponent, returning the ship to patrol.
+# Both branches cap engagement and pursuit at 500m.
 - type: htnCompound
   id: ShooterShuttleByteAggroCompound
   branches:
@@ -173,7 +210,7 @@
       key: Aggroed
     tasks:
     - !type:HTNCompoundTask
-      task: AttackerShuttleSmartCompound
+      task: AttackerShuttleByteCompound
   - tasks:
     - !type:HTNCompoundTask
       task: ShooterShuttleByteCompound
@@ -182,7 +219,7 @@
   id: NearbyShuttleTargetsByte
   query:
   - !type:NearbyHostileShuttlesQuery
-    range: 1200
+    range: 500
     blacklist:
       tags:
       - ShuttleAIIgnore
