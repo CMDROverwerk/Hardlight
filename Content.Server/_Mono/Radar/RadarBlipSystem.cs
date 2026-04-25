@@ -1,10 +1,12 @@
 using System.Numerics;
 using Content.Shared.GameTicking;
 using Content.Shared._Mono.Radar;
+using Content.Shared.HL.CCVar;
 using NFRadarBlipShape = Content.Shared._NF.Radar.RadarBlipShape;
 using Content.Shared.Shuttles.Components;
 using RadarBlipComponent = Content.Server._NF.Radar.RadarBlipComponent;
 using Robust.Server.GameObjects;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
@@ -20,6 +22,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
     [Dependency] private readonly HitscanRadarSystem _hitscanRadar = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private readonly Dictionary<NetUserId, TimeSpan> _nextBlipRequestPerUser = new();
     private readonly Dictionary<EntityUid, CachedRadarReport> _recentRadarReports = new();
@@ -42,6 +45,11 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private static readonly TimeSpan MinRequestPeriod = TimeSpan.FromMilliseconds(225);
     private static readonly TimeSpan ReportCacheLifetime = TimeSpan.FromMilliseconds(75);
 
+    // HardLight: live-tunable overrides via CVars (HLCCVars.RadarMinRequestMs / RadarReportCacheTtlMs).
+    // Defaults below are fallbacks if the CVars are not yet bound at first request.
+    private TimeSpan _minRequestPeriod = MinRequestPeriod;
+    private TimeSpan _reportCacheLifetime = ReportCacheLifetime;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -52,6 +60,11 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _blipQuery = GetEntityQuery<RadarBlipComponent>();
         _transformQuery = GetEntityQuery<TransformComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
+
+        Subs.CVar(_cfg, HLCCVars.RadarMinRequestMs,
+            v => _minRequestPeriod = TimeSpan.FromMilliseconds(Math.Max(0, v)), true);
+        Subs.CVar(_cfg, HLCCVars.RadarReportCacheTtlMs,
+            v => _reportCacheLifetime = TimeSpan.FromMilliseconds(Math.Max(0, v)), true);
     }
 
     private void OnBlipsRequested(RequestBlipsEvent ev, EntitySessionEventArgs args)
@@ -65,12 +78,12 @@ public sealed partial class RadarBlipSystem : EntitySystem
         if (_nextBlipRequestPerUser.TryGetValue(args.SenderSession.UserId, out var requestTime) && now < requestTime)
             return;
 
-        _nextBlipRequestPerUser[args.SenderSession.UserId] = now + MinRequestPeriod;
+        _nextBlipRequestPerUser[args.SenderSession.UserId] = now + _minRequestPeriod;
 
         PrepareRadarSources(radarUid.Value);
 
         if (_recentRadarReports.TryGetValue(radarUid.Value, out var cachedReport)
-            && now - cachedReport.CreatedAt <= ReportCacheLifetime)
+            && now - cachedReport.CreatedAt <= _reportCacheLifetime)
         {
             _hitscanRadar.CopyVisibleHitscans(_tempSourcePositionsCache, radar.MaxRange, _tempHitscansCache);
             RaiseNetworkEvent(new GiveBlipsEvent(cachedReport.ConfigPalette, cachedReport.Blips, new List<HitscanNetData>(_tempHitscansCache)), args.SenderSession);
