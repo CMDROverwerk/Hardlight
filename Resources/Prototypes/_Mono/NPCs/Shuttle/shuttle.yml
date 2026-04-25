@@ -111,6 +111,64 @@
         key: Target
         coordinatesKey: TargetCoordinates
 
+# Short-range stationary shooter for derelict-style hostile ships
+# (e.g. xenoborg "byte" drones). Doesn't move, doesn't pursue. Only opens
+# fire when something with a ShipNpcTarget enters ~1200m, and drops the
+# target if it leaves. Pairs with mounted (non-piloting) AI turrets.
+- type: htnCompound
+  id: ShooterShuttleByteCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 0.4 # stupid
+        maxTargetingRange: 1200
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
+
+# Combined "byte" AI: stationary by default, switches to a chasing
+# attacker if the ShipAggroSystem has set the "Aggroed" blackboard key
+# (player crossed 500m or shot the ship). Aggro auto-expires after the
+# duration on ShipAggroComponent, returning the ship to passive shooter.
+- type: htnCompound
+  id: ShooterShuttleByteAggroCompound
+  branches:
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: Aggroed
+    tasks:
+    - !type:HTNCompoundTask
+      task: AttackerShuttleSmartCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: ShooterShuttleByteCompound
+
+- type: utilityQuery
+  id: NearbyShuttleTargetsByte
+  query:
+  - !type:NearbyHostileShuttlesQuery
+    range: 1200
+    blacklist:
+      tags:
+      - ShuttleAIIgnore
+  considerations:
+  - !type:TargetInverseDistanceCon
+    curve: !type:QuadraticCurve
+      slope: 1
+      exponent: 1
+      yOffset: 0
+      xOffset: 0
+
 - type: utilityQuery
   id: NearbyShuttleTargets
   query:
