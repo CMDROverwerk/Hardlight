@@ -111,7 +111,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         Ring,
     }
 
-    private LayoutContainer? _radarOverlay;
     private BoxContainer? _radarModeButtons;
     private RadarModeButton? _radarAzimuthButton;
     private RadarModeButton? _radarRotationButton;
@@ -1019,15 +1018,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         if (_radarModeButtons != null)
             return;
 
-        // Host the buttons inside a LayoutContainer overlay parented to this control.
-        // This avoids requiring callers to wrap ShuttleNavControl inside a LayoutContainer.
-        _radarOverlay = new LayoutContainer
-        {
-            HorizontalExpand = true,
-            VerticalExpand = true,
-            MouseFilter = MouseFilterMode.Pass,
-        };
-        AddChild(_radarOverlay);
+        // ShuttleNavControl extends LayoutContainer (via MapGridControl), so the buttons
+        // can be added directly with a LayoutPreset to anchor them to the radar corner.
 
         _radarModeButtons = new BoxContainer
         {
@@ -1087,7 +1079,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         _radarModeButtons.AddChild(_radarAnchorButton);
         _radarModeButtons.AddChild(_radarResetButton);
 
-        _radarOverlay.AddChild(_radarModeButtons);
+        AddChild(_radarModeButtons);
         LayoutContainer.SetAnchorAndMarginPreset(_radarModeButtons, LayoutContainer.LayoutPreset.BottomLeft, margin: 10);
     }
 
