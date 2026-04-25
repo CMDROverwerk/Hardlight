@@ -16,7 +16,6 @@ namespace Content.Server._Mono.Radar;
 public sealed partial class RadarBlipSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly HitscanRadarSystem _hitscanRadar = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
@@ -32,11 +31,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private readonly List<Vector2> _tempSourcePositionsCache = new();
     private readonly HashSet<EntityUid> _tempSourceGridsCache = new();
     private readonly List<BlipConfig> _tempPaletteCache = new();
-    private readonly HashSet<EntityUid> _tempCandidateEntities = new();
     private readonly Dictionary<BlipConfig, ushort> _paletteIndex = new();
-    private EntityQuery<RadarBlipComponent> _blipQuery;
-    private EntityQuery<TransformComponent> _transformQuery;
-    private EntityQuery<PhysicsComponent> _physicsQuery;
     private bool _hasGridlessSource;
 
     private static readonly TimeSpan MinRequestPeriod = TimeSpan.FromMilliseconds(225);
@@ -48,10 +43,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
         SubscribeNetworkEvent<RequestBlipsEvent>(OnBlipsRequested);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<RadarBlipComponent, ComponentShutdown>(OnBlipShutdown);
-
-        _blipQuery = GetEntityQuery<RadarBlipComponent>();
-        _transformQuery = GetEntityQuery<TransformComponent>();
-        _physicsQuery = GetEntityQuery<PhysicsComponent>();
     }
 
     private void OnBlipsRequested(RequestBlipsEvent ev, EntitySessionEventArgs args)
@@ -77,8 +68,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
             ClearTemporaryState();
             return;
         }
-
-        CollectRadarCandidates(radar.MaxRange);
 
         AssembleBlipsReport((EntityUid)radarUid, _tempSourcePositionsCache, radar);
         _hitscanRadar.CopyVisibleHitscans(_tempSourcePositionsCache, radar.MaxRange, _tempHitscansCache);
@@ -111,7 +100,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _tempSourceMapCoordinatesCache.Clear();
         _tempSourceGridsCache.Clear();
         _hasGridlessSource = false;
-        _tempCandidateEntities.Clear();
         var radarMapId = Transform(radarUid).MapID;
 
         foreach (var source in _tempSourcesCache)
@@ -133,16 +121,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
         }
     }
 
-    private void CollectRadarCandidates(float radarRange)
-    {
-        _tempCandidateEntities.Clear();
-
-        foreach (var sourceMap in _tempSourceMapCoordinatesCache)
-        {
-            _lookup.GetEntitiesInRange(sourceMap.MapId, sourceMap.Position, radarRange, _tempCandidateEntities);
-        }
-    }
-
     private void ClearTemporaryState()
     {
         _tempBlipsCache.Clear();
@@ -152,7 +130,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _tempSourcePositionsCache.Clear();
         _tempSourceGridsCache.Clear();
         _hasGridlessSource = false;
-        _tempCandidateEntities.Clear();
         _tempPaletteCache.Clear();
         _paletteIndex.Clear();
     }
@@ -188,7 +165,6 @@ public sealed partial class RadarBlipSystem : EntitySystem
     {
         _nextBlipRequestPerUser.Clear();
         _recentRadarReports.Clear();
-        _tempCandidateEntities.Clear();
         _tempSourceGridsCache.Clear();
         _hasGridlessSource = false;
     }
@@ -201,13 +177,13 @@ public sealed partial class RadarBlipSystem : EntitySystem
         var radarXform = Transform(uid);
         var radarMapId = radarXform.MapID;
 
-        foreach (var blipUid in _tempCandidateEntities)
+        // Walk only entities tagged with RadarBlipComponent rather than gathering every entity
+        // in radar range via broadphase. Blip count is small (projectiles + a few tagged things);
+        // broadphase cost scaled with grids × fixtures, which made server tick time grow with
+        // the number of ships loaded into a map regardless of how many were actually emitting blips.
+        var blipEnumerator = EntityQueryEnumerator<RadarBlipComponent, TransformComponent, PhysicsComponent>();
+        while (blipEnumerator.MoveNext(out var blipUid, out var blip, out var blipXform, out var blipPhysics))
         {
-            if (!_blipQuery.TryComp(blipUid, out var blip)
-                || !_transformQuery.TryComp(blipUid, out var blipXform)
-                || !_physicsQuery.TryComp(blipUid, out var blipPhysics))
-                continue;
-
             if (!blip.Enabled
                 || blipXform.MapID != radarMapId
                 || !NearAnySources(_xform.GetWorldPosition(blipXform), sourcePositions, component.MaxRange)
