@@ -2,155 +2,204 @@
               HorizontalExpand="True"
               xmlns:controls="https://spacestation14.io"
               xmlns:ui="clr-namespace:Content.Client.Shuttles.UI"
-              xmlns:controls1="clr-namespace:Content.Client.UserInterface.Controls">
-                <ui:ShuttleNavControl Name="NavRadar"
-                                 MouseFilter="Stop"
-                                 VerticalAlignment="Stretch"
-                                 VerticalExpand="True"
-                                 HorizontalExpand="True"
-                                 Margin="5 4 10 5"/>
-                <!-- Nav controls -->
-                <controls:BoxContainer Name="RightDisplayNav"
-                      VerticalAlignment="Top"
-                      HorizontalAlignment="Right"
-                      VerticalExpand="True"
-                      MinWidth="256"
-                      MaxWidth="256"
-                      Margin="5 0 5 5"
-                      Orientation="Vertical">
-                    <controls1:StripeBack
-                        MinSize="48 48">
-                        <controls:Label Name="NavDisplayLabel" Text="{controls:Loc 'shuttle-console-display-label'}"
-                               VerticalExpand="True"
-                               HorizontalAlignment="Center"/>
-                    </controls1:StripeBack>
-                    <controls:GridContainer Columns="2"
-                                   HorizontalAlignment="Stretch"
+              xmlns:controls1="clr-namespace:Content.Client.UserInterface.Controls"
+              xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
+    <!-- Mono - radar wrapped in LayoutContainer so radar mode buttons can overlay -->
+    <controls:LayoutContainer Margin="5 4 10 5" HorizontalExpand="True" VerticalExpand="True">
+        <ui:ShuttleNavControl Name="NavRadar"
+                              MouseFilter="Stop"
+                              VerticalAlignment="Stretch"
+                              VerticalExpand="True"
+                              HorizontalExpand="True"/>
+    </controls:LayoutContainer>
+    <!-- Mono - right sidebar wrapped in nested panel borders to match gunnery look -->
+    <controls:PanelContainer VerticalExpand="True" HorizontalExpand="False" Margin="4 4 4 4">
+        <controls:PanelContainer.PanelOverride>
+            <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#525252" BackgroundColor="#3d474d"/>
+        </controls:PanelContainer.PanelOverride>
+        <controls:PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="2 2 2 2">
+            <controls:PanelContainer.PanelOverride>
+                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+            </controls:PanelContainer.PanelOverride>
+            <controls:BoxContainer Name="RightDisplayNav"
                                    VerticalAlignment="Top"
-                                   HorizontalExpand="True"
-                                   Margin="3"
-                                   Name="ReadonlyDisplay">
-                        <controls:Label Text="{controls:Loc 'shuttle-console-designation'}"/>
-                        <controls:Label Name="ShuttleDesignation"
-                               Text="{controls:Loc 'shuttle-console-designation-unknown'}"
-                               HorizontalExpand="True"
-                               Align="Right"/>
-                        <controls:Label Text="{controls:Loc 'shuttle-console-position'}"/>
-                        <controls:Label Name="GridPosition"
-                               Text="0.0, 0.0"
-                               HorizontalExpand="True"
-                               Align="Right"/>
-                        <controls:Label Text="{controls:Loc 'shuttle-console-orientation'}"/>
-                        <controls:Label Name="GridOrientation"
-                               Text="0.0"
-                               HorizontalExpand="True"
-                               Align="Right"/>
-                        <controls:Label Text="{controls:Loc 'shuttle-console-linear-velocity'}"/>
-                        <controls:Label Name="GridLinearVelocity"
-                               Text="0.0, 0.0"
-                               HorizontalExpand="True"
-                               Align="Right"/>
-                        <controls:Label Text="{controls:Loc 'shuttle-console-angular-velocity'}"/>
-                        <controls:Label Name="GridAngularVelocity"
-                               Text="0.0"
-                               HorizontalExpand="True"
-                               Align="Right"/>
-                    </controls:GridContainer>
-                    <controls1:StripeBack
-                        MinSize="48 48">
-                        <controls:Label Name="NavSettingsLabel" Text="{controls:Loc 'shuttle-console-nav-settings'}"
-                               VerticalExpand="True"
-                               HorizontalAlignment="Center"/>
-                    </controls1:StripeBack>
-                    <controls1:StripeBack
-                        MinSize="48 48">
-                        <controls:Label Name="ExpeditionDiskLabel" Text="{controls:Loc 'shuttle-console-expedition-disk-label'}"
-                               VerticalExpand="True"
-                               HorizontalAlignment="Center"/>
-                    </controls1:StripeBack>
-                    <controls:Label Name="ExpeditionDiskDetails"
-                           Text="{controls:Loc 'shuttle-console-expedition-disk-none'}"
-                           HorizontalAlignment="Left"
-                           Margin="4 2 4 6"/>
-                    <controls:Button Name="ExpeditionDiskActivate"
-                            Text="{controls:Loc 'shuttle-console-expedition-disk-activate'}"
-                            TextAlign="Center"
-                            Disabled="True"/>
-                  <controls:Button Name="ExpeditionEnd"
-                         Text="{controls:Loc 'shuttle-console-expedition-end'}"
-                         TextAlign="Center"
-                         Disabled="True"/>
-                    <!-- HL - WEP / IFF / Dampener 3x3 grid -->
+                                   HorizontalAlignment="Center"
+                                   VerticalExpand="True"
+                                   MinWidth="256"
+                                   MaxWidth="256"
+                                   Margin="5 5 5 5"
+                                   Orientation="Vertical">
+                <!-- Mono - Display readout -->
+                <controls1:StripeBack MinSize="48 48">
+                    <controls:Label Name="NavDisplayLabel" Text="{controls:Loc 'shuttle-console-display-label'}"
+                                    VerticalExpand="True"
+                                    HorizontalAlignment="Center"/>
+                </controls1:StripeBack>
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="4" BorderColor="#333333" BackgroundColor="#141414"/>
+                    </controls:PanelContainer.PanelOverride>
+                    <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="8 8 8 8">
+                        <controls:PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#151515" BackgroundColor="#050505"/>
+                        </controls:PanelContainer.PanelOverride>
+                        <controls:GridContainer Columns="2"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Top"
+                                                HorizontalExpand="True"
+                                                Margin="6 6 6 6"
+                                                Name="ReadonlyDisplay">
+                            <controls:Label Text="{controls:Loc 'shuttle-console-designation'}" FontColorOverride="#00ff2a"/>
+                            <controls:Label Name="ShuttleDesignation"
+                                            Text="{controls:Loc 'shuttle-console-designation-unknown'}"
+                                            HorizontalExpand="True"
+                                            Align="Right"
+                                            FontColorOverride="#00ff2a"/>
+                            <controls:Label Text="{controls:Loc 'shuttle-console-position'}" FontColorOverride="#00ff2a"/>
+                            <controls:Label Name="GridPosition"
+                                            Text="0.0, 0.0"
+                                            HorizontalExpand="True"
+                                            Align="Right"
+                                            FontColorOverride="#00ff2a"/>
+                            <controls:Label Text="{controls:Loc 'shuttle-console-orientation'}" FontColorOverride="#00ff2a"/>
+                            <controls:Label Name="GridOrientation"
+                                            Text="0.0"
+                                            HorizontalExpand="True"
+                                            Align="Right"
+                                            FontColorOverride="#00ff2a"/>
+                            <controls:Label Text="{controls:Loc 'shuttle-console-linear-velocity'}" FontColorOverride="#00ff2a"/>
+                            <controls:Label Name="GridLinearVelocity"
+                                            Text="0.0, 0.0"
+                                            HorizontalExpand="True"
+                                            Align="Right"
+                                            FontColorOverride="#00ff2a"/>
+                            <controls:Label Text="{controls:Loc 'shuttle-console-angular-velocity'}" FontColorOverride="#00ff2a"/>
+                            <controls:Label Name="GridAngularVelocity"
+                                            Text="0.0"
+                                            HorizontalExpand="True"
+                                            Align="Right"
+                                            FontColorOverride="#00ff2a"/>
+                        </controls:GridContainer>
+                    </controls:PanelContainer>
+                </controls:PanelContainer>
+                <!-- Settings header -->
+                <controls1:StripeBack MinSize="48 48">
+                    <controls:Label Name="NavSettingsLabel" Text="{controls:Loc 'shuttle-console-nav-settings'}"
+                                    VerticalExpand="True"
+                                    HorizontalAlignment="Center"/>
+                </controls1:StripeBack>
+                <!-- HL - Expedition disk section -->
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                    </controls:PanelContainer.PanelOverride>
+                    <controls:BoxContainer Orientation="Vertical" Margin="4 4 4 4">
+                        <controls1:StripeBack MinSize="32 32">
+                            <controls:Label Name="ExpeditionDiskLabel"
+                                            Text="{controls:Loc 'shuttle-console-expedition-disk-label'}"
+                                            VerticalExpand="True"
+                                            HorizontalAlignment="Center"/>
+                        </controls1:StripeBack>
+                        <controls:Label Name="ExpeditionDiskDetails"
+                                        Text="{controls:Loc 'shuttle-console-expedition-disk-none'}"
+                                        HorizontalAlignment="Left"
+                                        Margin="4 2 4 6"/>
+                        <controls:Button Name="ExpeditionDiskActivate"
+                                         Text="{controls:Loc 'shuttle-console-expedition-disk-activate'}"
+                                         TextAlign="Center"
+                                         StyleClasses="ButtonSquare"
+                                         Disabled="True"/>
+                        <controls:Button Name="ExpeditionEnd"
+                                         Text="{controls:Loc 'shuttle-console-expedition-end'}"
+                                         TextAlign="Center"
+                                         StyleClasses="ButtonSquare"
+                                         Disabled="True"/>
+                    </controls:BoxContainer>
+                </controls:PanelContainer>
+                <!-- End HL - Expedition disk section -->
+                <!-- HL - WEP / IFF / Dampener 3x3 grid wrapped in panel -->
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                    </controls:PanelContainer.PanelOverride>
                     <controls:GridContainer Columns="3"
-                                           HorizontalAlignment="Stretch"
-                                           HorizontalExpand="True"
-                                           Margin="0 0 0 0">
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalExpand="True"
+                                            Margin="2 2 2 2">
                         <!-- Row 1: _ _ WEP -->
                         <controls:Control HorizontalExpand="True"/>
                         <controls:Control HorizontalExpand="True"/>
                         <controls:Button Name="WEPButton"
-                                Text="{controls:Loc 'shuttle-console-wep-activate'}"
-                                TextAlign="Center"
-                                HorizontalExpand="True"
-                                ToolTip="{controls:Loc 'shuttle-console-wep-tooltip'}"
-                                Margin="0"/>
+                                         Text="{controls:Loc 'shuttle-console-wep-activate'}"
+                                         TextAlign="Center"
+                                         HorizontalExpand="True"
+                                         ToolTip="{controls:Loc 'shuttle-console-wep-tooltip'}"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
                         <!-- Row 2: Show IFF | Shuttles | Docks -->
                         <controls:Button Name="IFFToggle"
-                                Text="{controls:Loc 'shuttle-console-iff-toggle'}"
-                                TextAlign="Center"
-                                ToggleMode="True"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenRight"
-                                Margin="0"/>
-                        <!-- Frontier: hide player shuttles -->
+                                         Text="{controls:Loc 'shuttle-console-iff-toggle'}"
+                                         TextAlign="Center"
+                                         ToggleMode="True"
+                                         HorizontalExpand="True"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
                         <controls:Button Name="IFFShuttleToggle"
-                                Text="{controls:Loc 'shuttle-console-iffshuttles-toggle'}"
-                                TextAlign="Center"
-                                ToggleMode="True"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenBoth"
-                                Margin="0"/>
-                        <!-- End Frontier: hide player shuttles -->
+                                         Text="{controls:Loc 'shuttle-console-iffshuttles-toggle'}"
+                                         TextAlign="Center"
+                                         ToggleMode="True"
+                                         HorizontalExpand="True"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
                         <controls:Button Name="DockToggle"
-                                Text="{controls:Loc 'shuttle-console-dock-toggle'}"
-                                TextAlign="Center"
-                                ToggleMode="True"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenLeft"
-                                Margin="0"/>
-                        <!-- Row 3: Cruise | Drive | Park -->
+                                         Text="{controls:Loc 'shuttle-console-dock-toggle'}"
+                                         TextAlign="Center"
+                                         ToggleMode="True"
+                                         HorizontalExpand="True"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
+                        <!-- Row 3: Off | Dampen | Anchor (HL inertia dampener) -->
                         <controls:Button Name="DampenerOff"
-                                Text="{controls:Loc 'shuttle-console-inertia-dampener-off'}"
-                                TextAlign="Center"
-                                ToggleMode="True"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenRight"
-                                Margin="0"/>
+                                         Text="{controls:Loc 'shuttle-console-inertia-dampener-off'}"
+                                         TextAlign="Center"
+                                         ToggleMode="True"
+                                         HorizontalExpand="True"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
                         <controls:Button Name="DampenerOn"
-                                Text="{controls:Loc 'shuttle-console-inertia-dampener-dampen'}"
-                                TextAlign="Center"
-                                ToggleMode="True"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenBoth"
-                                Margin="0"/>
+                                         Text="{controls:Loc 'shuttle-console-inertia-dampener-dampen'}"
+                                         TextAlign="Center"
+                                         ToggleMode="True"
+                                         HorizontalExpand="True"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
                         <controls:Button Name="AnchorOn"
-                                Text="{controls:Loc 'shuttle-console-inertia-dampener-anchor'}"
-                                TextAlign="Center"
-                                ToggleMode="True"
-                                HorizontalExpand="True"
-                                StyleClasses="OpenLeft"
-                                Margin="0"/>
+                                         Text="{controls:Loc 'shuttle-console-inertia-dampener-anchor'}"
+                                         TextAlign="Center"
+                                         ToggleMode="True"
+                                         HorizontalExpand="True"
+                                         StyleClasses="ButtonSquare"
+                                         Margin="0"/>
                     </controls:GridContainer>
-                    <!-- End HL - WEP / IFF / Dampener 3x3 grid -->
-                    <!-- Frontier - IFF search -->
-                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="IffSearchBox">
+                </controls:PanelContainer>
+                <!-- End HL - WEP / IFF / Dampener 3x3 grid -->
+                <!-- Frontier - IFF search -->
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                    </controls:PanelContainer.PanelOverride>
+                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="IffSearchBox" Margin="4 4 4 4">
                         <controls:Label Text="{controls:Loc 'shuttle-console-iff-search'}"/>
                         <controls:LineEdit Name="IffSearchCriteria" Access="Public" HorizontalExpand="True"/>
                     </controls:BoxContainer>
-                    <!-- End Frontier - IFF search -->
-
-                    <!-- Frontier - Maximum IFF Distance -->
-                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="MaximumIFFDistanceBox">
+                </controls:PanelContainer>
+                <!-- End Frontier - IFF search -->
+                <!-- Frontier - Maximum IFF Distance (HL keeps 7500 cap) -->
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                    </controls:PanelContainer.PanelOverride>
+                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="MaximumIFFDistanceBox" Margin="4 4 4 4">
                         <controls:Label Text="{controls:Loc 'shuttle-console-maximum-iff-distance'}"/>
                         <controls:SliderIntInput Name="MaximumIFFDistanceValue"
                                                  Access="Public"
@@ -159,10 +208,14 @@
                                                  Value="7500"
                                                  HorizontalExpand="True"/>
                     </controls:BoxContainer>
-                    <!-- End Frontier - Maximum IFF Distance -->
-
-                    <!-- Frontier - Service Flags -->
-                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="ServiceFlagsBox">
+                </controls:PanelContainer>
+                <!-- End Frontier - Maximum IFF Distance -->
+                <!-- Frontier - Service Flags (HL feature, not in Triad) -->
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                    </controls:PanelContainer.PanelOverride>
+                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="ServiceFlagsBox" Margin="4 4 4 4">
                         <controls:Label Text="{controls:Loc 'shuttle-console-service-flags'}"/>
                         <controls:BoxContainer Orientation="Horizontal"
                                                HorizontalExpand="True"
@@ -174,7 +227,7 @@
                                              ToggleMode="True"
                                              MinWidth="30"
                                              ToolTip="{controls:Loc 'shuttle-console-service-flag-Services-description'}"
-                                             StyleClasses="OpenRight"
+                                             StyleClasses="ButtonSquare"
                                              Margin="0"/>
                             <controls:Button Name="ServiceFlagTrade"
                                              Text="{controls:Loc 'shuttle-console-service-flag-Trade-label'}"
@@ -182,7 +235,7 @@
                                              ToggleMode="True"
                                              MinWidth="30"
                                              ToolTip="{controls:Loc 'shuttle-console-service-flag-Trade-description'}"
-                                             StyleClasses="OpenBoth"
+                                             StyleClasses="ButtonSquare"
                                              Margin="0"/>
                             <controls:Button Name="ServiceFlagSocial"
                                              Text="{controls:Loc 'shuttle-console-service-flag-Social-label'}"
@@ -190,13 +243,17 @@
                                              ToggleMode="True"
                                              MinWidth="30"
                                              ToolTip="{controls:Loc 'shuttle-console-service-flag-Social-description'}"
-                                             StyleClasses="OpenLeft"
+                                             StyleClasses="ButtonSquare"
                                              Margin="0"/>
                         </controls:BoxContainer>
                     </controls:BoxContainer>
-                    <!-- End Frontier - Service Flags -->
-
-                    <!-- Frontier - Maximum Shuttle Speed -->
+                </controls:PanelContainer>
+                <!-- End Frontier - Service Flags -->
+                <!-- Frontier - Maximum Shuttle Speed -->
+                <controls:PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="4 4 4 4">
+                    <controls:PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+                    </controls:PanelContainer.PanelOverride>
                     <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True" Name="MaximumShuttleSpeedBox" Margin="4 4 4 4">
                         <controls:Label Text="{controls:Loc 'shuttle-console-maximum-speed'}"/>
                         <controls:SliderIntInput Name="MaximumShuttleSpeedValue"
@@ -206,5 +263,9 @@
                                                  Value="140"
                                                  HorizontalExpand="True"/>
                     </controls:BoxContainer>
-                </controls:BoxContainer>
+                </controls:PanelContainer>
+                <!-- End Frontier - Maximum Shuttle Speed -->
+            </controls:BoxContainer>
+        </controls:PanelContainer>
+    </controls:PanelContainer>
 </controls:BoxContainer>
