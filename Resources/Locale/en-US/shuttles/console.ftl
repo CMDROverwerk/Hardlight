@@ -69,3 +69,9 @@ shuttle-console-expedition-end = End expedition early
 
 shuttle-console-undock-fail = Undocking failed
 shuttle-console-dock-fail = Docking failed
+
+# Mono - radar mode buttons (ported from Triad-Sector/Triad_Sector)
+shuttle-console-button-azimuth = Toggle the azimuth display
+shuttle-console-button-rotation = Toggle whether the radar rotates with the shuttle
+shuttle-console-button-anchor = Toggle whether the radar follows the shuttle
+shuttle-console-button-reset = Reset the radar view to its defaults
