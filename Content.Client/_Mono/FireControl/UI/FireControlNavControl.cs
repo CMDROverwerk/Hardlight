@@ -18,6 +18,7 @@ using Content.Shared._Crescent.ShipShields;
 using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -25,6 +26,8 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
+using Robust.Shared.Utility;
 
 namespace Content.Client._Mono.FireControl.UI;
 
@@ -65,6 +68,22 @@ public sealed class FireControlNavControl : BaseShuttleControl
     public bool ShowIFF { get; set; } = true;
     public bool RotateWithEntity { get; set; } = true;
 
+    // Begin Mono - radar mode buttons (port from Triad-Sector). Mirrors ShuttleNavControl's overlay.
+    private enum RadarAzimuthMode : byte
+    {
+        Off,
+        Edge,
+        Ring,
+    }
+
+    private BoxContainer? _radarModeButtons;
+    private ShuttleNavControl.RadarModeButton? _radarAzimuthButton;
+    private ShuttleNavControl.RadarModeButton? _radarRotationButton;
+    private ShuttleNavControl.RadarModeButton? _radarAnchorButton;
+    private ShuttleNavControl.RadarModeButton? _radarResetButton;
+    private RadarAzimuthMode _azimuthMode;
+    // End Mono - radar mode buttons
+
     public FireControlNavControl() : base(64f, 512f, 512f)
     {
         IoCManager.InjectDependencies(this);
@@ -75,6 +94,8 @@ public sealed class FireControlNavControl : BaseShuttleControl
 
         OnMouseEntered += HandleMouseEntered;
         OnMouseExited += HandleMouseExited;
+
+        EnsureRadarModeButtons(); // Mono - radar mode buttons (port from Triad-Sector)
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
@@ -221,6 +242,23 @@ public sealed class FireControlNavControl : BaseShuttleControl
         var shuttleToView = Matrix3x2.CreateScale(new Vector2(MinimapScale, -MinimapScale)) * Matrix3x2.CreateTranslation(MidPointVector);
         var worldToView = worldToShuttle * shuttleToView;
         Matrix3x2.Invert(worldToView, out var viewToWorld);
+
+        // Mono - radar mode azimuth display (port from Triad-Sector)
+        var azimuthRot = ourEntRot + _rotation.Value;
+        switch (_azimuthMode)
+        {
+            case RadarAzimuthMode.Edge:
+                DrawAzimuthScale(handle, azimuthRot);
+                break;
+            case RadarAzimuthMode.Ring:
+                DrawAzimuthRing(handle, azimuthRot);
+                break;
+        }
+        if (_azimuthMode != RadarAzimuthMode.Off && azimuthRot != Angle.Zero)
+        {
+            DrawCompassOverlay(handle, _transform.GetWorldRotation(xform));
+        }
+        // End Mono
 
         var ourGridId = xform.GridUid;
         if (EntManager.TryGetComponent<MapGridComponent>(ourGridId, out var ourGrid) &&
@@ -597,4 +635,72 @@ public sealed class FireControlNavControl : BaseShuttleControl
     /// Returns true if the mouse button is currently pressed down
     /// </summary>
     public bool IsMouseDown() => _isMouseDown;
+
+    // Begin Mono - radar mode buttons (port from Triad-Sector). Mirrors ShuttleNavControl overlay.
+    private void EnsureRadarModeButtons()
+    {
+        if (_radarModeButtons != null)
+            return;
+
+        _radarModeButtons = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 2,
+            HorizontalExpand = false,
+            VerticalExpand = false,
+            MouseFilter = MouseFilterMode.Stop,
+        };
+
+        _radarAzimuthButton = CreateRadarModeButton(ShuttleNavControl.RadarModeButtonIcon.Azimuth);
+        _radarAzimuthButton.ToolTip = Loc.GetString("shuttle-console-button-azimuth");
+        _radarAzimuthButton.OnPressed += _ =>
+        {
+            _azimuthMode = _azimuthMode switch
+            {
+                RadarAzimuthMode.Edge => RadarAzimuthMode.Ring,
+                RadarAzimuthMode.Ring => RadarAzimuthMode.Off,
+                _ => RadarAzimuthMode.Edge,
+            };
+        };
+
+        _radarRotationButton = CreateRadarModeButton(ShuttleNavControl.RadarModeButtonIcon.Rotation);
+        _radarRotationButton.ToolTip = Loc.GetString("shuttle-console-button-rotation");
+        _radarRotationButton.OnPressed += _ => RotateWithEntity = !RotateWithEntity;
+
+        _radarAnchorButton = CreateRadarModeButton(ShuttleNavControl.RadarModeButtonIcon.Anchor);
+        _radarAnchorButton.ToolTip = Loc.GetString("shuttle-console-button-anchor");
+        _radarAnchorButton.OnPressed += _ => Offset = Vector2.Zero;
+
+        _radarResetButton = CreateRadarModeButton(ShuttleNavControl.RadarModeButtonIcon.Reset);
+        _radarResetButton.ToolTip = Loc.GetString("shuttle-console-button-reset");
+        _radarResetButton.OnPressed += _ =>
+        {
+            _azimuthMode = RadarAzimuthMode.Off;
+            RotateWithEntity = true;
+            Offset = Vector2.Zero;
+        };
+
+        _radarModeButtons.AddChild(_radarAzimuthButton);
+        _radarModeButtons.AddChild(_radarRotationButton);
+        _radarModeButtons.AddChild(_radarAnchorButton);
+        _radarModeButtons.AddChild(_radarResetButton);
+
+        AddChild(_radarModeButtons);
+        LayoutContainer.SetAnchorAndMarginPreset(_radarModeButtons, LayoutContainer.LayoutPreset.BottomLeft, margin: 10);
+    }
+
+    private static ShuttleNavControl.RadarModeButton CreateRadarModeButton(ShuttleNavControl.RadarModeButtonIcon icon)
+    {
+        return new ShuttleNavControl.RadarModeButton(icon)
+        {
+            MinWidth = 16f,
+            MaxWidth = 16f,
+            MinHeight = 16f,
+            MaxHeight = 16f,
+            HorizontalExpand = false,
+            VerticalExpand = false,
+            ModulateSelfOverride = Color.White.WithAlpha(0.55f),
+        };
+    }
+    // End Mono - radar mode buttons
 }
