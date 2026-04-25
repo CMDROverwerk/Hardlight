@@ -18,7 +18,6 @@ namespace Content.Server._Mono.NPC.HTN.Operators;
 public sealed partial class PickRandomMapWaypointOperator : HTNOperator
 {
     [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
     /// <summary>
@@ -48,12 +47,8 @@ public sealed partial class PickRandomMapWaypointOperator : HTNOperator
         if (!_entManager.TryGetComponent<TransformComponent>(owner, out var xform))
             return (false, null);
 
-        var mapId = xform.MapID;
-        if (mapId == MapId.Nullspace)
-            return (false, null);
-
-        var mapUid = _mapManager.GetMapEntityId(mapId);
-        if (!mapUid.IsValid())
+        var mapUid = xform.MapUid;
+        if (mapUid == null || !mapUid.Value.IsValid())
             return (false, null);
 
         // Uniform sample in an annulus: angle uniform, radius weighted by sqrt
@@ -64,7 +59,7 @@ public sealed partial class PickRandomMapWaypointOperator : HTNOperator
         var radius = MathF.Sqrt(_random.NextFloat(minSq, maxSq));
         var pos = new Vector2(MathF.Cos(angle) * radius, MathF.Sin(angle) * radius);
 
-        var coords = new EntityCoordinates(mapUid, pos);
+        var coords = new EntityCoordinates(mapUid.Value, pos);
 
         return (true, new Dictionary<string, object>
         {

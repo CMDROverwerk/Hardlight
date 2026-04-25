@@ -156,7 +156,10 @@
         avoidProjectiles: false
         leadingEnabled: false
         requireAnchored: false
-        maxTargetingRange: 25000
+        # Waypoints can be up to ~40 km away from the ship's current
+        # position; keep MaxTargetingRange well above that so the
+        # operator doesn't drop the waypoint mid-flight.
+        maxTargetingRange: 60000
 
 # Combined "byte" AI: stationary by default, switches to a chasing
 # attacker if the ShipAggroSystem has set the "Aggroed" blackboard key
