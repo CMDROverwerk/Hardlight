@@ -267,7 +267,7 @@
         avoidProjectiles: false
         leadingEnabled: false
         requireAnchored: false
-        # Flee waypoint sits ~5.5 km from the station; clamp the
+        # Flee waypoint sits ~6 km from the station; clamp the
         # operator's drop range well above that.
         maxTargetingRange: 60000
   - preconditions:
