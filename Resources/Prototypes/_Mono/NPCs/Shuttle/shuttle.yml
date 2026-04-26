@@ -215,10 +215,10 @@
         coordinatesKey: TargetCoordinates
   # Close pursuit: target inside 500m, full chase + orbit + fire.
   # Orbit at ~200m so even short-range hitscan turrets are well inside
-  # their effective firing line on the player. Low InRangeMaxSpeed
-  # (3 m/s) makes the byte brake hard once it reaches the orbit band so
-  # it slows down to aim while shooting instead of whipping around the
-  # target at full burn.
+  # their effective firing line on the player. Moderate InRangeMaxSpeed
+  # (8 m/s) keeps the byte moving around the orbit ring so it isn't a
+  # static target, but slow enough that its guns track instead of
+  # whipping past the aim solution.
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
@@ -228,7 +228,7 @@
         shutdownState: PlanFinished
         removeKeyOnFinish: false
         alwaysFaceTarget: true
-        inRangeMaxSpeed: 3 # brake to ~3 m/s in the orbit band to aim
+        inRangeMaxSpeed: 8 # cruise the orbit ring slow enough to aim
         range: 200
         rangeTolerance: 50
         avoidProjectiles: true
