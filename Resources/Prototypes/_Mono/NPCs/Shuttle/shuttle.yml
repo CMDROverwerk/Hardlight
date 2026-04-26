@@ -175,6 +175,44 @@
 - type: htnCompound
   id: AttackerShuttleByteCompound
   branches:
+  # Hit-and-run: ~30% chance per replan, when a target is inside the
+  # close band, to break off to ~500m and keep firing while creating
+  # distance. Reads as "byte makes an attack run, then peels away,
+  # then comes back in" instead of static orbiting. RandomChancePrecondition
+  # is evaluated only at plan time (not per-tick) so this is free at
+  # runtime.
+  - preconditions:
+    - !type:RandomChancePrecondition
+      chance: 0.3
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: null # commit to the disengage at full burn
+        range: 500
+        rangeTolerance: 50
+        avoidProjectiles: true
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+        mode: GoToRange
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 1
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
   # Close pursuit: target inside 500m, full chase + orbit + fire.
   # Orbit at ~200m so even short-range hitscan turrets are well inside
   # their effective firing line on the player.
