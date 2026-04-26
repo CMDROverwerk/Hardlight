@@ -176,6 +176,8 @@
   id: AttackerShuttleByteCompound
   branches:
   # Close pursuit: target inside 500m, full chase + orbit + fire.
+  # Orbit at ~200m so even short-range hitscan turrets are well inside
+  # their effective firing line on the player.
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
@@ -186,8 +188,8 @@
         removeKeyOnFinish: false
         alwaysFaceTarget: true
         inRangeMaxSpeed: null # orbit at top velocity
-        range: 300
-        rangeTolerance: 100
+        range: 200
+        rangeTolerance: 50
         avoidProjectiles: true
         maxTargetingRange: 500
         targetKey: TargetCoordinates
