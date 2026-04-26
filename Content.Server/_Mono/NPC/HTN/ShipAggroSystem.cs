@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Server.NPC.HTN;
 using Content.Server.Station.Components;
 using Robust.Shared.Map;
@@ -20,7 +21,12 @@ public sealed class ShipAggroSystem : EntitySystem
 
     // Throttle proximity scans (cheap query but no need to do it every tick).
     private static readonly TimeSpan ProximityScanInterval = TimeSpan.FromSeconds(1);
+    // Stations almost never move; cache their positions aggressively and
+    // refresh infrequently.
+    private static readonly TimeSpan StationCacheRefreshInterval = TimeSpan.FromSeconds(60);
     private TimeSpan _nextProximityScan = TimeSpan.Zero;
+    private TimeSpan _nextStationCacheRefresh = TimeSpan.Zero;
+    private readonly Dictionary<MapId, List<(EntityUid MapUid, Vector2 Position)>> _stationPositionsByMap = new();
 
     /// <summary>
     /// Aggro any AI cores on the grid that just took ship-weapon fire.
@@ -54,7 +60,7 @@ public sealed class ShipAggroSystem : EntitySystem
         {
             _nextProximityScan = now + ProximityScanInterval;
             ScanProximity(now);
-            ScanStationAvoidance();
+            ScanStationAvoidance(now);
         }
 
         // Sync blackboard state on every aggro core (cheap; small population).
@@ -139,8 +145,10 @@ public sealed class ShipAggroSystem : EntitySystem
     /// waypoint set on its blackboard, pointing directly away from the
     /// nearest station to a point just outside the avoidance border.
     /// </summary>
-    private void ScanStationAvoidance()
+    private void ScanStationAvoidance(TimeSpan now)
     {
+        var cacheReady = false;
+
         var query = EntityQueryEnumerator<ShipAggroComponent, TransformComponent>();
         while (query.MoveNext(out var coreUid, out var aggro, out var coreXform))
         {
@@ -157,35 +165,44 @@ public sealed class ShipAggroSystem : EntitySystem
                 continue;
             }
 
+            // Lazily refresh only when we actually need station positions.
+            if (!cacheReady)
+            {
+                if (_stationPositionsByMap.Count == 0 || now >= _nextStationCacheRefresh)
+                {
+                    _nextStationCacheRefresh = now + StationCacheRefreshInterval;
+                    RebuildStationPositionCache();
+                }
+
+                cacheReady = true;
+            }
+
+            if (!_stationPositionsByMap.TryGetValue(coreMap, out var stationPositions) || stationPositions.Count == 0)
+            {
+                aggro.PendingAvoidStationCoordinates = null;
+                continue;
+            }
+
             var corePos = _xform.GetMapCoordinates(coreUid, coreXform).Position;
+            var avoidRangeSq = aggro.AvoidStationRange * aggro.AvoidStationRange;
 
             // Find the nearest station grid on the same map.
             var bestDistSq = float.MaxValue;
-            var bestStationPos = System.Numerics.Vector2.Zero;
+            var bestStationPos = Vector2.Zero;
             EntityUid? bestMapUid = null;
 
-            var stations = EntityQueryEnumerator<StationDataComponent>();
-            while (stations.MoveNext(out _, out var station))
+            foreach (var (mapUid, pos) in stationPositions)
             {
-                foreach (var grid in station.Grids)
+                var d = (pos - corePos).LengthSquared();
+                if (d < bestDistSq)
                 {
-                    if (!TryComp<TransformComponent>(grid, out var gridXform))
-                        continue;
-                    if (gridXform.MapID != coreMap)
-                        continue;
-
-                    var gridMap = _xform.GetMapCoordinates(grid, gridXform);
-                    var d = (gridMap.Position - corePos).LengthSquared();
-                    if (d < bestDistSq)
-                    {
-                        bestDistSq = d;
-                        bestStationPos = gridMap.Position;
-                        bestMapUid = gridXform.MapUid;
-                    }
+                    bestDistSq = d;
+                    bestStationPos = pos;
+                    bestMapUid = mapUid;
                 }
             }
 
-            if (bestMapUid == null || bestDistSq >= aggro.AvoidStationRange * aggro.AvoidStationRange)
+            if (bestMapUid == null || bestDistSq >= avoidRangeSq)
             {
                 aggro.PendingAvoidStationCoordinates = null;
                 continue;
@@ -199,12 +216,41 @@ public sealed class ShipAggroSystem : EntitySystem
             // Degenerate: AI sitting on top of station; pick a stable arbitrary heading.
             var unit = awayLen > 0.001f
                 ? awayDir / awayLen
-                : new System.Numerics.Vector2(1f, 0f);
+                : new Vector2(1f, 0f);
 
             var fleeOffset = aggro.AvoidStationRange + aggro.AvoidStationBuffer;
             var fleePos = bestStationPos + unit * fleeOffset;
 
             aggro.PendingAvoidStationCoordinates = new EntityCoordinates(bestMapUid.Value, fleePos);
+        }
+    }
+
+    private void RebuildStationPositionCache()
+    {
+        _stationPositionsByMap.Clear();
+
+        var stations = EntityQueryEnumerator<StationDataComponent>();
+        while (stations.MoveNext(out _, out var station))
+        {
+            foreach (var grid in station.Grids)
+            {
+                if (!TryComp<TransformComponent>(grid, out var gridXform))
+                    continue;
+
+                var stationMapId = gridXform.MapID;
+                var stationMapUid = gridXform.MapUid;
+                if (stationMapId == MapId.Nullspace || stationMapUid == null)
+                    continue;
+
+                var gridPos = _xform.GetMapCoordinates(grid, gridXform).Position;
+                if (!_stationPositionsByMap.TryGetValue(stationMapId, out var positions))
+                {
+                    positions = new List<(EntityUid MapUid, Vector2 Position)>();
+                    _stationPositionsByMap[stationMapId] = positions;
+                }
+
+                positions.Add((stationMapUid.Value, gridPos));
+            }
         }
     }
 }
