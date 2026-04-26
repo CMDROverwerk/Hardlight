@@ -69,6 +69,9 @@ public sealed class FireControlNavControl : BaseShuttleControl
     private EntityUid? _lockedGrid;
     // Hit-test radius (pixels) when right-clicking a blip on the radar.
     private const float LockHitRadiusPx = 14f;
+    // Cap for the world-space hit radius so a far zoom-out doesn't grab
+    // distant blips the player didn't visually click on.
+    private const float LockHitRadiusWorldMax = 8f;
 
     public Action<EntityCoordinates>? OnRadarClick;
     public Action? OnLockChanged;
@@ -116,6 +119,11 @@ public sealed class FireControlNavControl : BaseShuttleControl
 
         if (args.Function == EngineKeyFunctions.UIRightClick)
         {
+            // Only intercept the click if we're actually wired up to a console;
+            // otherwise let it propagate (e.g. for a context menu elsewhere).
+            if (_consoleEntity == null || _coordinates == null || _rotation == null)
+                return;
+
             TryToggleLockAtPosition(args.RelativePosition);
             args.Handle();
             return;
@@ -208,15 +216,23 @@ public sealed class FireControlNavControl : BaseShuttleControl
         if (clickMap == null)
             return;
 
-        // Use the world-space hit radius derived from the on-screen radius.
-        var worldHitRadius = LockHitRadiusPx / Math.Max(MinimapScale, 0.0001f);
+        // Resolve our own grid up-front so we can exclude self from both passes.
+        var ourGrid = _coordinates?.EntityId is { } ent && EntManager.TryGetComponent<TransformComponent>(ent, out var ourXform)
+            ? ourXform.GridUid
+            : null;
+
+        // Use the world-space hit radius derived from the on-screen radius,
+        // clamped so far-zoom right-clicks stay "near the cursor".
+        var worldHitRadius = Math.Min(LockHitRadiusPx / Math.Max(MinimapScale, 0.0001f), LockHitRadiusWorldMax);
         var worldHitRadiusSq = worldHitRadius * worldHitRadius;
 
-        // 1) Closest tagged blip within hit radius.
+        // 1) Closest tagged blip within hit radius (excluding our own grid).
         NetEntity? bestBlip = null;
         var bestDistSq = worldHitRadiusSq;
         foreach (var blip in _blips.GetCurrentBlips())
         {
+            if (ourGrid != null && blip.GridUid == ourGrid)
+                continue;
             var blipMap = _transform.ToMapCoordinates(blip.Position);
             if (blipMap.MapId != clickMap.Value.MapId)
                 continue;
@@ -235,9 +251,6 @@ public sealed class FireControlNavControl : BaseShuttleControl
         }
 
         // 2) Otherwise try an enemy grid under the cursor.
-        var ourGrid = _coordinates?.EntityId is { } ent && EntManager.TryGetComponent<TransformComponent>(ent, out var ourXform)
-            ? ourXform.GridUid
-            : null;
         var grids = new List<Entity<MapGridComponent>>();
         var pad = new Vector2(0.5f, 0.5f);
         _mapManager.FindGridsIntersecting(clickMap.Value.MapId, new Box2(clickMap.Value.Position - pad, clickMap.Value.Position + pad), ref grids, approx: true, includeMap: false);
@@ -671,12 +684,53 @@ public sealed class FireControlNavControl : BaseShuttleControl
         var avgIntercept = sumIntercept / solved;
         var leadView = Vector2.Transform(avgIntercept, worldToView);
 
-        // Connect target -> lead point with a faint dashed-style line and
-        // draw a small diamond marker at the predicted aim point.
-        handle.DrawLine(targetView, leadView, leadColor.WithAlpha(0.5f));
-        DrawDiamondOutline(handle, leadView, 8f, leadColor, 2f);
-        // Inner dot at the precise aim point.
-        handle.DrawCircle(leadView, 2f, leadColor);
+        // Clip the lead indicator to the radar viewport so a far-future
+        // intercept doesn't draw across (or way outside of) the control.
+        var viewBox = new Box2(0f, 0f, Size.X, Size.Y);
+        var leadInside = viewBox.Contains(leadView);
+        var lineEnd = leadInside ? leadView : ClipSegmentToBox(targetView, leadView, viewBox);
+
+        // Connect target -> lead point with a faint line.
+        handle.DrawLine(targetView, lineEnd, leadColor.WithAlpha(0.5f));
+
+        if (leadInside)
+        {
+            // Diamond marker + inner dot at the precise aim point.
+            DrawDiamondOutline(handle, leadView, 8f, leadColor, 2f);
+            handle.DrawCircle(leadView, 2f, leadColor);
+        }
+        else
+        {
+            // Off-screen: small arrow-style marker at the edge so the player
+            // still has a directional cue toward where to aim.
+            handle.DrawCircle(lineEnd, 3f, leadColor);
+        }
+    }
+
+    /// <summary>
+    /// Returns the point where the segment <paramref name="from"/> -> <paramref name="to"/>
+    /// exits <paramref name="box"/>. Assumes <paramref name="from"/> is inside (or at worst on)
+    /// the box; if not, returns <paramref name="to"/> clamped to the box.
+    /// </summary>
+    private static Vector2 ClipSegmentToBox(Vector2 from, Vector2 to, Box2 box)
+    {
+        var dir = to - from;
+        if (dir.LengthSquared() < 1e-6f)
+            return Vector2.Clamp(to, new Vector2(box.Left, box.Bottom), new Vector2(box.Right, box.Top));
+
+        var tMax = 1f;
+        if (dir.X > 0f)
+            tMax = MathF.Min(tMax, (box.Right - from.X) / dir.X);
+        else if (dir.X < 0f)
+            tMax = MathF.Min(tMax, (box.Left - from.X) / dir.X);
+
+        if (dir.Y > 0f)
+            tMax = MathF.Min(tMax, (box.Top - from.Y) / dir.Y);
+        else if (dir.Y < 0f)
+            tMax = MathF.Min(tMax, (box.Bottom - from.Y) / dir.Y);
+
+        tMax = Math.Clamp(tMax, 0f, 1f);
+        return from + dir * tMax;
     }
 
     private static void DrawDiamondOutline(DrawingHandleScreen handle, Vector2 center, float size, Color color, float thickness)

@@ -13,7 +13,7 @@
                        StyleClasses="LabelKeyText" HorizontalAlignment="Center"/>
             </controls:StripeBack>
             <controls:StripeBack MinSize="48 32" Margin="0 2 0 0">
-                <Label Name="LockStatus" Text="Not Locked"
+                <Label Name="LockStatus" Text="{Loc 'gunnery-window-lock-status-unlocked'}"
                        StyleClasses="LabelKeyText" HorizontalAlignment="Center"/>
             </controls:StripeBack>
             <Button Name="RefreshButton" Access="Public" Text="{Loc admin-logs-refresh}"

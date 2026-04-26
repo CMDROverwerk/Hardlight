@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 HardLight contributors
+//
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
@@ -52,11 +54,13 @@ public static class FireControlLeadSolver
         var normVel = dir * Vector2.Dot(relVel, dir);
         var tgVel = relVel - normVel;
 
-        // Tangential component too fast to ever catch.
-        if (tgVel.Length() > projectileSpeed)
+        // Tangential component too fast to ever catch (>= so the sqrt below stays > 0).
+        var projSpeedSq = projectileSpeed * projectileSpeed;
+        var tgVelLenSq = tgVel.LengthSquared();
+        if (tgVelLenSq >= projSpeedSq)
             return false;
 
-        var normTarget = dir * MathF.Sqrt(projectileSpeed * projectileSpeed - tgVel.LengthSquared());
+        var normTarget = dir * MathF.Sqrt(projSpeedSq - tgVelLenSq);
 
         // Target receding faster than we can chase.
         if (Vector2.Dot(normTarget, normVel) > 0f && normVel.Length() > normTarget.Length())

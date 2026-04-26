@@ -38,13 +38,23 @@ public sealed partial class FireControlWindow : FancyWindow
         UpdateLockStatus();
     }
 
+    // Bright "weapons hot" red; readable on the dark gunnery panel background.
+    private static readonly Color LockedColor = new(1f, 0.32f, 0.32f);
+
     private void UpdateLockStatus()
     {
         var hasLock = NavRadar.LockedBlip != null || NavRadar.LockedGrid != null;
-        LockStatus.Text = hasLock ? "Locked On" : "Not Locked";
-        LockStatus.FontColorOverride = hasLock
-            ? new Color(0.45f, 0.0f, 0.0f)
-            : Color.LightGray;
+        LockStatus.Text = Loc.GetString(hasLock
+            ? "gunnery-window-lock-status-locked"
+            : "gunnery-window-lock-status-unlocked");
+        LockStatus.FontColorOverride = hasLock ? LockedColor : Color.LightGray;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            NavRadar.OnLockChanged -= UpdateLockStatus;
+        base.Dispose(disposing);
     }
 
     private void SelectAllWeapons(BaseButton.ButtonEventArgs args)
