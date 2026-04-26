@@ -250,7 +250,9 @@
   branches:
   # 0. Station avoidance: if the ShipAggroSystem detected we wandered
   #    inside the no-go radius around a player station, drop aggro and
-  #    burn back outside before doing anything else.
+  #    burn back outside before doing anything else. Once outside the
+  #    border, fall straight into the normal patrol compound so the
+  #    ship doesn't sit idle at the flee waypoint waiting to replan.
   - preconditions:
     - !type:KeyExistsPrecondition
       key: AvoidStationCoordinates
@@ -259,7 +261,7 @@
       operator: !type:ShipMoveToOperator
         targetKey: AvoidStationCoordinates
         removeKeyOnFinish: false
-        shutdownState: PlanFinished
+        shutdownState: TaskFinished
         mode: GoToRange
         range: 200
         rangeTolerance: 100
@@ -270,6 +272,12 @@
         # Flee waypoint sits ~6 km from the station; clamp the
         # operator's drop range well above that.
         maxTargetingRange: 60000
+    # After the flee maneuver completes, immediately resume patrol
+    # behavior. ShipAggroSystem will have cleared the Aggroed key
+    # while inside the no-go zone, so the byte returns to wandering
+    # the 7-20 km annulus rather than idling at the border.
+    - !type:HTNCompoundTask
+      task: ShooterShuttleByteCompound
   - preconditions:
     - !type:KeyExistsPrecondition
       key: Aggroed
