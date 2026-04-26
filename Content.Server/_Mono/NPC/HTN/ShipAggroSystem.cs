@@ -1,4 +1,6 @@
 using Content.Server.NPC.HTN;
+using Content.Server.Station.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.NPC.HTN;
@@ -52,6 +54,7 @@ public sealed class ShipAggroSystem : EntitySystem
         {
             _nextProximityScan = now + ProximityScanInterval;
             ScanProximity(now);
+            ScanStationAvoidance();
         }
 
         // Sync blackboard state on every aggro core (cheap; small population).
@@ -64,6 +67,17 @@ public sealed class ShipAggroSystem : EntitySystem
                 htn.Blackboard.SetValue(aggro.BlackboardKey, true);
             else if (!aggroed && hasKey)
                 htn.Blackboard.Remove<bool>(aggro.BlackboardKey);
+
+            // Mirror station-avoidance flee waypoint onto blackboard.
+            var hasAvoid = htn.Blackboard.ContainsKey(aggro.AvoidStationBlackboardKey);
+            if (aggro.PendingAvoidStationCoordinates is { } flee)
+            {
+                htn.Blackboard.SetValue(aggro.AvoidStationBlackboardKey, flee);
+            }
+            else if (hasAvoid)
+            {
+                htn.Blackboard.Remove<EntityCoordinates>(aggro.AvoidStationBlackboardKey);
+            }
         }
     }
 
@@ -115,6 +129,82 @@ public sealed class ShipAggroSystem : EntitySystem
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Pushes AI cores away from player stations: any aggro core whose
+    /// grid is closer than <see cref="ShipAggroComponent.AvoidStationRange"/>
+    /// to a station grid has its aggro force-cleared and gets a flee
+    /// waypoint set on its blackboard, pointing directly away from the
+    /// nearest station to a point just outside the avoidance border.
+    /// </summary>
+    private void ScanStationAvoidance()
+    {
+        var query = EntityQueryEnumerator<ShipAggroComponent, TransformComponent>();
+        while (query.MoveNext(out var coreUid, out var aggro, out var coreXform))
+        {
+            if (aggro.AvoidStationRange <= 0f)
+            {
+                aggro.PendingAvoidStationCoordinates = null;
+                continue;
+            }
+
+            var coreMap = coreXform.MapID;
+            if (coreMap == MapId.Nullspace)
+            {
+                aggro.PendingAvoidStationCoordinates = null;
+                continue;
+            }
+
+            var corePos = _xform.GetMapCoordinates(coreUid, coreXform).Position;
+
+            // Find the nearest station grid on the same map.
+            var bestDistSq = float.MaxValue;
+            var bestStationPos = System.Numerics.Vector2.Zero;
+            EntityUid? bestMapUid = null;
+
+            var stations = EntityQueryEnumerator<StationDataComponent>();
+            while (stations.MoveNext(out _, out var station))
+            {
+                foreach (var grid in station.Grids)
+                {
+                    if (!TryComp<TransformComponent>(grid, out var gridXform))
+                        continue;
+                    if (gridXform.MapID != coreMap)
+                        continue;
+
+                    var gridMap = _xform.GetMapCoordinates(grid, gridXform);
+                    var d = (gridMap.Position - corePos).LengthSquared();
+                    if (d < bestDistSq)
+                    {
+                        bestDistSq = d;
+                        bestStationPos = gridMap.Position;
+                        bestMapUid = gridXform.MapUid;
+                    }
+                }
+            }
+
+            if (bestMapUid == null || bestDistSq >= aggro.AvoidStationRange * aggro.AvoidStationRange)
+            {
+                aggro.PendingAvoidStationCoordinates = null;
+                continue;
+            }
+
+            // Inside the no-go zone: drop aggro and aim outward.
+            aggro.AggroEndTime = TimeSpan.Zero;
+
+            var awayDir = corePos - bestStationPos;
+            var awayLen = awayDir.Length();
+            // Degenerate: AI sitting on top of station; pick a stable arbitrary heading.
+            var unit = awayLen > 0.001f
+                ? awayDir / awayLen
+                : new System.Numerics.Vector2(1f, 0f);
+
+            var fleeOffset = aggro.AvoidStationRange + aggro.AvoidStationBuffer;
+            var fleePos = bestStationPos + unit * fleeOffset;
+
+            aggro.PendingAvoidStationCoordinates = new EntityCoordinates(bestMapUid.Value, fleePos);
         }
     }
 }

@@ -182,6 +182,10 @@
     aggroProximityRange: 500
     aggroLeashRange: 1000
     aggroDuration: 10
+    # Keep byte ships at least 5km away from any player station: they
+    # disengage and steer outward whenever they cross the border.
+    avoidStationRange: 5000
+    avoidStationBuffer: 500
 
 #region Drone AIs
 

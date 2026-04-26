@@ -248,6 +248,28 @@
 - type: htnCompound
   id: ShooterShuttleByteAggroCompound
   branches:
+  # 0. Station avoidance: if the ShipAggroSystem detected we wandered
+  #    inside the no-go radius around a player station, drop aggro and
+  #    burn back outside before doing anything else.
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: AvoidStationCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        targetKey: AvoidStationCoordinates
+        removeKeyOnFinish: false
+        shutdownState: PlanFinished
+        mode: GoToRange
+        range: 200
+        rangeTolerance: 100
+        avoidCollisions: true
+        avoidProjectiles: false
+        leadingEnabled: false
+        requireAnchored: false
+        # Flee waypoint sits ~5.5 km from the station; clamp the
+        # operator's drop range well above that.
+        maxTargetingRange: 60000
   - preconditions:
     - !type:KeyExistsPrecondition
       key: Aggroed
