@@ -301,6 +301,234 @@
     - !type:HTNCompoundTask
       task: ShooterShuttleByteCompound
 
+# Rank-scaled byte chase variants. The "byte" drone family has three
+# physical sizes (s/m/l prefix on the spawner names). Larger drones
+# are tougher AND smarter; smaller drones are slower in the orbit ring
+# AND lead targets less accurately, so they spray and miss more often.
+# AttackerShuttleByteCompound (above) stays as the medium-rank baseline;
+# these two only override inRangeMaxSpeed (cruise speed in orbit) and
+# leadingAccuracy (how well guns predict target velocity). Disengage
+# branch chance also scales: small bytes break off more often (timid),
+# large bytes commit harder (aggressive).
+
+# Small byte (s prefix, e.g. sgbyte): slow, sloppy aim, often disengages.
+- type: htnCompound
+  id: AttackerShuttleByteSmallCompound
+  branches:
+  - preconditions:
+    - !type:RandomChancePrecondition
+      chance: 0.4 # timid - peels off more often
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: null
+        range: 500
+        rangeTolerance: 50
+        avoidProjectiles: true
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+        mode: GoToRange
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 0.4 # bad shot
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: 4 # noticeably slower than medium
+        range: 200
+        rangeTolerance: 50
+        avoidProjectiles: true
+        maxTargetingRange: 500
+        targetKey: TargetCoordinates
+        mode: Orbit
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 0.4 # bad shot
+        maxTargetingRange: 500
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByteFar
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: 3
+        range: 700
+        rangeTolerance: 100
+        avoidProjectiles: true
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+        mode: GoToRange
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 0.4
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByteFar
+        key: Target
+        coordinatesKey: TargetCoordinates
+
+# Large byte (l prefix, e.g. lbyte/lgbyte): fast in orbit, accurate guns,
+# rarely disengages.
+- type: htnCompound
+  id: AttackerShuttleByteLargeCompound
+  branches:
+  - preconditions:
+    - !type:RandomChancePrecondition
+      chance: 0.15 # aggressive - rarely peels off
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: null
+        range: 500
+        rangeTolerance: 50
+        avoidProjectiles: true
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+        mode: GoToRange
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 1
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByte
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: 12 # faster orbit
+        range: 200
+        rangeTolerance: 50
+        avoidProjectiles: true
+        maxTargetingRange: 500
+        targetKey: TargetCoordinates
+        mode: Orbit
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 1 # perfect lead
+        maxTargetingRange: 500
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByte
+        key: Target
+        coordinatesKey: TargetCoordinates
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: NearbyShuttleTargetsByteFar
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        alwaysFaceTarget: true
+        inRangeMaxSpeed: 8
+        range: 700
+        rangeTolerance: 100
+        avoidProjectiles: true
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+        mode: GoToRange
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipFireGunsOperator
+        shutdownState: TaskFinished
+        removeKeyOnFinish: false
+        leadingAccuracy: 1
+        maxTargetingRange: 1000
+        targetKey: TargetCoordinates
+      services:
+      - !type:UtilityService
+        id: TargetsService
+        proto: NearbyShuttleTargetsByteFar
+        key: Target
+        coordinatesKey: TargetCoordinates
+
+# Aggro wrappers for the rank-scaled variants.
+- type: htnCompound
+  id: ShooterShuttleByteSmallAggroCompound
+  branches:
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: Aggroed
+    tasks:
+    - !type:HTNCompoundTask
+      task: AttackerShuttleByteSmallCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: ShooterShuttleByteCompound
+
+- type: htnCompound
+  id: ShooterShuttleByteLargeAggroCompound
+  branches:
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: Aggroed
+    tasks:
+    - !type:HTNCompoundTask
+      task: AttackerShuttleByteLargeCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: ShooterShuttleByteCompound
+
 - type: utilityQuery
   id: NearbyShuttleTargetsByte
   query:
