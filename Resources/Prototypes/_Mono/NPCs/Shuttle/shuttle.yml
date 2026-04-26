@@ -204,7 +204,7 @@
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 1
+        leadingAccuracy: 0.7 # medium-rank: imperfect target leading
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -239,7 +239,7 @@
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 1
+        leadingAccuracy: 0.7 # medium-rank: imperfect target leading
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -272,7 +272,7 @@
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 1
+        leadingAccuracy: 0.7 # medium-rank: imperfect target leading
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
