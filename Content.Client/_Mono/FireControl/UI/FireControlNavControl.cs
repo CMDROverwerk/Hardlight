@@ -15,6 +15,7 @@ using Content.Shared.Shuttles.Systems;
 using Content.Client._Mono.Radar;
 using Content.Shared._Mono.Radar;
 using Content.Shared._Crescent.ShipShields;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -61,7 +62,16 @@ public sealed class FireControlNavControl : BaseShuttleControl
     private float _lastCursorUpdateTime;
     private const float CursorUpdateInterval = 0.05f;
 
+    // Lock-on state. A locked target is either a single tagged radar blip
+    // (entity-level lock, e.g. an individual cannon / thruster / generator if
+    // it carries a RadarBlipComponent) or a whole enemy grid.
+    private NetEntity? _lockedBlip;
+    private EntityUid? _lockedGrid;
+    // Hit-test radius (pixels) when right-clicking a blip on the radar.
+    private const float LockHitRadiusPx = 14f;
+
     public Action<EntityCoordinates>? OnRadarClick;
+    public Action? OnLockChanged;
     public bool ShowIFF { get; set; } = true;
     public bool RotateWithEntity { get; set; } = true;
 
@@ -103,6 +113,13 @@ public sealed class FireControlNavControl : BaseShuttleControl
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
+
+        if (args.Function == EngineKeyFunctions.UIRightClick)
+        {
+            TryToggleLockAtPosition(args.RelativePosition);
+            args.Handle();
+            return;
+        }
 
         if (args.Function != EngineKeyFunctions.UIClick)
             return;
@@ -164,6 +181,103 @@ public sealed class FireControlNavControl : BaseShuttleControl
         OnRadarClick?.Invoke(coords);
     }
 
+    /// <summary>
+    /// Convert a UI-relative mouse position to map coordinates using the
+    /// same transform as <see cref="TryFireAtPosition"/>.
+    /// </summary>
+    private MapCoordinates? RelativeToMapCoords(Vector2 relativePosition)
+    {
+        if (_coordinates == null || _rotation == null)
+            return null;
+
+        var a = InverseScalePosition(relativePosition);
+        var relativeWorldPos = new Vector2(a.X, -a.Y);
+        relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
+        var coords = _coordinates.Value.Offset(relativeWorldPos);
+        return _transform.ToMapCoordinates(coords);
+    }
+
+    /// <summary>
+    /// Right-click handler. Tries to lock onto whatever's under the cursor
+    /// (preferring a tagged radar blip, then an enemy grid). Right-clicking
+    /// empty space clears any existing lock.
+    /// </summary>
+    private void TryToggleLockAtPosition(Vector2 relativePosition)
+    {
+        var clickMap = RelativeToMapCoords(relativePosition);
+        if (clickMap == null)
+            return;
+
+        // Use the world-space hit radius derived from the on-screen radius.
+        var worldHitRadius = LockHitRadiusPx / Math.Max(MinimapScale, 0.0001f);
+        var worldHitRadiusSq = worldHitRadius * worldHitRadius;
+
+        // 1) Closest tagged blip within hit radius.
+        NetEntity? bestBlip = null;
+        var bestDistSq = worldHitRadiusSq;
+        foreach (var blip in _blips.GetCurrentBlips())
+        {
+            var blipMap = _transform.ToMapCoordinates(blip.Position);
+            if (blipMap.MapId != clickMap.Value.MapId)
+                continue;
+            var dSq = Vector2.DistanceSquared(blipMap.Position, clickMap.Value.Position);
+            if (dSq < bestDistSq)
+            {
+                bestDistSq = dSq;
+                bestBlip = blip.NetUid;
+            }
+        }
+
+        if (bestBlip != null)
+        {
+            SetLock(bestBlip, null);
+            return;
+        }
+
+        // 2) Otherwise try an enemy grid under the cursor.
+        var ourGrid = _coordinates?.EntityId is { } ent && EntManager.TryGetComponent<TransformComponent>(ent, out var ourXform)
+            ? ourXform.GridUid
+            : null;
+        var grids = new List<Entity<MapGridComponent>>();
+        var pad = new Vector2(0.5f, 0.5f);
+        _mapManager.FindGridsIntersecting(clickMap.Value.MapId, new Box2(clickMap.Value.Position - pad, clickMap.Value.Position + pad), ref grids, approx: true, includeMap: false);
+        foreach (var grid in grids)
+        {
+            if (grid.Owner == ourGrid)
+                continue;
+            SetLock(null, grid.Owner);
+            return;
+        }
+
+        // 3) Empty space -> clear lock.
+        ClearLock();
+    }
+
+    private void SetLock(NetEntity? blip, EntityUid? grid)
+    {
+        if (_lockedBlip == blip && _lockedGrid == grid)
+            return;
+
+        _lockedBlip = blip;
+        _lockedGrid = grid;
+        OnLockChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Currently locked target (blip uid, or null if grid/none).
+    /// </summary>
+    public NetEntity? LockedBlip => _lockedBlip;
+
+    /// <summary>
+    /// Currently locked grid (or null if blip/none).
+    /// </summary>
+    public EntityUid? LockedGrid => _lockedGrid;
+
+    public void ClearLock()
+    {
+        SetLock(null, null);
+    }
+
     public void SetMatrix(EntityCoordinates? coordinates, Angle? angle)
     {
         _coordinates = coordinates;
@@ -176,6 +290,7 @@ public sealed class FireControlNavControl : BaseShuttleControl
             return;
 
         _consoleEntity = consoleEntity;
+        ClearLock();
         _requestAccumulator = 0f;
 
         if (_consoleEntity != null)
@@ -422,8 +537,173 @@ public sealed class FireControlNavControl : BaseShuttleControl
             }
         }
 
+        // Lock-on reticle + lead indicator (drawn last so it sits on top).
+        DrawLockOn(handle, xform, worldToView);
+
         ClearShader(handle);
         #endregion
+    }
+
+    /// <summary>
+    /// Draw a red diamond reticle around the locked target and a "shoot here"
+    /// marker at the predicted lead intercept point, computed from the
+    /// currently selected weapons' projectile speeds.
+    /// </summary>
+    private void DrawLockOn(DrawingHandleScreen handle, TransformComponent ourXform, Matrix3x2 worldToView)
+    {
+        if (_lockedBlip == null && _lockedGrid == null)
+            return;
+
+        // Resolve target world position, velocity, and bounding radius.
+        Vector2 targetWorldPos;
+        Vector2 targetVel;
+        float targetWorldRadius;
+        EntityUid? targetGrid = null;
+
+        if (_lockedBlip is { } blipUid)
+        {
+            BlipData? found = null;
+            foreach (var b in _blips.GetCurrentBlips())
+            {
+                if (b.NetUid == blipUid)
+                {
+                    found = b;
+                    break;
+                }
+            }
+
+            if (found == null)
+            {
+                ClearLock();
+                return;
+            }
+
+            var blipMap = _transform.ToMapCoordinates(found.Value.Position);
+            if (blipMap.MapId != ourXform.MapID)
+            {
+                ClearLock();
+                return;
+            }
+
+            targetWorldPos = blipMap.Position;
+            targetGrid = found.Value.GridUid;
+            targetVel = targetGrid != null
+                ? _physics.GetMapLinearVelocity(targetGrid.Value)
+                : Vector2.Zero;
+            // Tagged blips are usually point-like; pick a small reticle.
+            var cfg = found.Value.Config;
+            targetWorldRadius = MathF.Max(0.6f, (cfg.Bounds.Width + cfg.Bounds.Height) * 0.5f);
+        }
+        else
+        {
+            var gridUid = _lockedGrid!.Value;
+            if (!EntManager.TryGetComponent<TransformComponent>(gridUid, out var gxform)
+                || gxform.MapID != ourXform.MapID
+                || !EntManager.TryGetComponent<MapGridComponent>(gridUid, out var gridComp))
+            {
+                // Target gone or out of map -> drop lock.
+                ClearLock();
+                return;
+            }
+
+            targetWorldPos = _transform.GetWorldPosition(gxform);
+            targetVel = _physics.GetMapLinearVelocity(gridUid);
+            targetGrid = gridUid;
+            var aabb = gridComp.LocalAABB;
+            targetWorldRadius = MathF.Max(aabb.Width, aabb.Height) * 0.5f;
+        }
+
+        var ourGridUid = ourXform.GridUid;
+        var ourVel = ourGridUid != null
+            ? _physics.GetMapLinearVelocity(ourGridUid.Value)
+            : Vector2.Zero;
+
+        var lockColor = Color.Red;
+        var leadColor = new Color(1f, 0.45f, 0.1f);
+
+        // Red diamond reticle around the target.
+        var targetView = Vector2.Transform(targetWorldPos, worldToView);
+        var reticlePx = MathF.Max(targetWorldRadius * MinimapScale + 6f, 14f);
+        DrawDiamondOutline(handle, targetView, reticlePx, lockColor, 2f);
+
+        // Compute average lead point across selected weapons.
+        if (_controllables == null || _selectedWeapons.Count == 0)
+            return;
+
+        var sumIntercept = Vector2.Zero;
+        var solved = 0;
+        var gunQuery = EntManager.GetEntityQuery<GunComponent>();
+
+        foreach (var ctrl in _controllables)
+        {
+            if (!_selectedWeapons.Contains(ctrl.NetEntity))
+                continue;
+
+            var gunEnt = EntManager.GetEntity(ctrl.NetEntity);
+            if (!gunQuery.TryGetComponent(gunEnt, out var gun))
+                continue;
+
+            // Don't try to lead hitscan weapons; they hit instantly.
+            if (EntManager.HasComponent<Content.Shared.Weapons.Hitscan.Components.HitscanBasicRaycastComponent>(gunEnt))
+            {
+                sumIntercept += targetWorldPos;
+                solved++;
+                continue;
+            }
+
+            var projSpeed = gun.ProjectileSpeedModified > 0f ? gun.ProjectileSpeedModified : gun.ProjectileSpeed;
+            var gunCoords = EntManager.GetCoordinates(ctrl.Coordinates);
+            var gunMap = _transform.ToMapCoordinates(gunCoords);
+            if (gunMap.MapId != ourXform.MapID)
+                continue;
+
+            if (FireControlLeadSolver.TrySolve(gunMap.Position, targetWorldPos, targetVel, ourVel, projSpeed,
+                    out var intercept, out _, out _))
+            {
+                sumIntercept += intercept;
+                solved++;
+            }
+        }
+
+        if (solved == 0)
+            return;
+
+        var avgIntercept = sumIntercept / solved;
+        var leadView = Vector2.Transform(avgIntercept, worldToView);
+
+        // Connect target -> lead point with a faint dashed-style line and
+        // draw a small diamond marker at the predicted aim point.
+        handle.DrawLine(targetView, leadView, leadColor.WithAlpha(0.5f));
+        DrawDiamondOutline(handle, leadView, 8f, leadColor, 2f);
+        // Inner dot at the precise aim point.
+        handle.DrawCircle(leadView, 2f, leadColor);
+    }
+
+    private static void DrawDiamondOutline(DrawingHandleScreen handle, Vector2 center, float size, Color color, float thickness)
+    {
+        var top = center + new Vector2(0, -size);
+        var right = center + new Vector2(size, 0);
+        var bottom = center + new Vector2(0, size);
+        var left = center + new Vector2(-size, 0);
+
+        handle.DrawLine(top, right, color);
+        handle.DrawLine(right, bottom, color);
+        handle.DrawLine(bottom, left, color);
+        handle.DrawLine(left, top, color);
+
+        // Cheap "thickness": draw a second concentric diamond one pixel out.
+        if (thickness > 1f)
+        {
+            var s2 = size + 1f;
+            var top2 = center + new Vector2(0, -s2);
+            var right2 = center + new Vector2(s2, 0);
+            var bottom2 = center + new Vector2(0, s2);
+            var left2 = center + new Vector2(-s2, 0);
+            handle.DrawLine(top2, right2, color);
+            handle.DrawLine(right2, bottom2, color);
+            handle.DrawLine(bottom2, left2, color);
+            handle.DrawLine(left2, top2, color);
+        }
     }
 
     private void ClearShader(DrawingHandleScreen handle)

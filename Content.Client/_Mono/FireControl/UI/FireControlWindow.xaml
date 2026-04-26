@@ -12,6 +12,10 @@
                 <Label Name="ServerStatus" Text="{Loc 'gunnery-window-disconnected'}"
                        StyleClasses="LabelKeyText" HorizontalAlignment="Center"/>
             </controls:StripeBack>
+            <controls:StripeBack MinSize="48 32" Margin="0 2 0 0">
+                <Label Name="LockStatus" Text="Not Locked"
+                       StyleClasses="LabelKeyText" HorizontalAlignment="Center"/>
+            </controls:StripeBack>
             <Button Name="RefreshButton" Access="Public" Text="{Loc admin-logs-refresh}"
                     StyleClasses="ButtonSquare OpenRight" Margin="0 0"/>
 

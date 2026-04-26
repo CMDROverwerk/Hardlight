@@ -28,12 +28,23 @@ public sealed partial class FireControlWindow : FancyWindow
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        NavRadar.OnLockChanged += UpdateLockStatus;
         RefreshButton.OnPressed += _ => OnServerRefresh?.Invoke();
         SelectAllButton.OnPressed += SelectAllWeapons;
         UnselectAllButton.OnPressed += UnselectAllWeapons;
         SelectBallisticButton.OnPressed += SelectBallisticWeapons;
         SelectEnergyButton.OnPressed += SelectEnergyWeapons;
         SelectMissileButton.OnPressed += SelectMissileWeapons;
+        UpdateLockStatus();
+    }
+
+    private void UpdateLockStatus()
+    {
+        var hasLock = NavRadar.LockedBlip != null || NavRadar.LockedGrid != null;
+        LockStatus.Text = hasLock ? "Locked On" : "Not Locked";
+        LockStatus.FontColorOverride = hasLock
+            ? new Color(0.45f, 0.0f, 0.0f)
+            : Color.LightGray;
     }
 
     private void SelectAllWeapons(BaseButton.ButtonEventArgs args)
@@ -128,6 +139,7 @@ public sealed partial class FireControlWindow : FancyWindow
     public void UpdateStatus(FireControlConsoleBoundInterfaceState state)
     {
         NavRadar.UpdateState(state.NavState);
+        UpdateLockStatus();
 
         if (state.Connected)
         {
