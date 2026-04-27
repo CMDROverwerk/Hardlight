@@ -11,6 +11,7 @@ using Content.Server.Afk;
 using Content.Server.Database;
 using Content.Server.Discord;
 using Content.Server.GameTicking;
+using Content.Server.Station.Systems;
 using Content.Server.Players.RateLimiting;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Administration;
@@ -30,6 +31,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -50,6 +52,9 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly IAfkManager _afkManager = default!;
         [Dependency] private readonly IServerDbManager _dbManager = default!;
         [Dependency] private readonly PlayerRateLimitManager _rateLimit = default!;
+        [Dependency] private readonly StationSystem _station = default!;
+        [Dependency] private readonly StationJobsSystem _stationJobs = default!;
+        [Dependency] private readonly IPrototypeManager _prototype = default!;
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -188,6 +193,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<SetAhelpCategoryTriageEnabledMessage>(OnSetAhelpCategoryTriageEnabled);
             SubscribeNetworkEvent<RequestPlayerShipInspectionMessage>(OnRequestPlayerShipInspection);
             SubscribeNetworkEvent<RequestPlayerSnapshotMessage>(OnRequestPlayerSnapshot);
+            SubscribeNetworkEvent<RequestAdminStatisticsMessage>(OnRequestAdminStatistics);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -1513,6 +1519,151 @@ namespace Content.Server.Administration.Systems
             if (uid is not { } u || !TryComp<MetaDataComponent>(u, out var meta))
                 return string.Empty;
             return meta.EntityName;
+        }
+
+        private void OnRequestAdminStatistics(RequestAdminStatisticsMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new AdminStatisticsResponseMessage(null, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var snapshot = BuildAdminStatisticsSnapshot();
+            RaiseNetworkEvent(new AdminStatisticsResponseMessage(snapshot), session.Channel);
+        }
+
+        private AdminStatisticsSnapshot BuildAdminStatisticsSnapshot()
+        {
+            var connectedSessions = _playerManager.Sessions
+                .Where(session => session.Status is SessionStatus.Connected or SessionStatus.InGame)
+                .ToArray();
+
+            var onlinePlayers = connectedSessions.Length;
+            var averagePingMs = onlinePlayers == 0
+                ? 0
+                : (int) Math.Round(connectedSessions.Average(session => (double) session.Ping));
+            var maxPingMs = onlinePlayers == 0 ? 0 : connectedSessions.Max(session => (int) session.Ping);
+            var highPingPlayers = connectedSessions.Count(session => session.Ping >= 200);
+
+            var roleSlots = BuildRoleSlotStatistics();
+            var antags = BuildAntagList(connectedSessions);
+
+            return new AdminStatisticsSnapshot(
+                onlinePlayers,
+                averagePingMs,
+                maxPingMs,
+                highPingPlayers,
+                _gameTicker.RoundId,
+                _gameTicker.RunLevel.ToString(),
+                _gameTicker.RoundDuration(),
+                _timing.CurTime,
+                roleSlots,
+                antags);
+        }
+
+        private AdminStatisticsRoleInfo[] BuildRoleSlotStatistics()
+        {
+            var totals = new Dictionary<ProtoId<JobPrototype>, (int Taken, int? Open)>();
+
+            foreach (var stationUid in _station.GetStations())
+            {
+                var currentJobs = _stationJobs.GetJobs(stationUid);
+                var roundStartJobs = _stationJobs.GetRoundStartJobs(stationUid);
+
+                foreach (var (jobId, maxSlots) in roundStartJobs)
+                {
+                    if (!currentJobs.TryGetValue(jobId, out var currentOpen))
+                        continue;
+
+                    var trackedTaken = CountTrackedAssignments(stationUid, jobId);
+
+                    int taken;
+                    int? open;
+
+                    if (maxSlots == null || currentOpen == null)
+                    {
+                        taken = trackedTaken;
+                        open = null;
+                    }
+                    else
+                    {
+                        open = Math.Max(currentOpen.Value, 0);
+                        taken = Math.Max(maxSlots.Value - open.Value, 0);
+                    }
+
+                    if (!totals.TryGetValue(jobId, out var existing))
+                    {
+                        totals[jobId] = (taken, open);
+                        continue;
+                    }
+
+                    totals[jobId] = (
+                        existing.Taken + taken,
+                        existing.Open == null || open == null ? null : existing.Open.Value + open.Value);
+                }
+            }
+
+            return totals
+                .Select(pair => new AdminStatisticsRoleInfo(
+                    GetRoleName(pair.Key),
+                    pair.Value.Taken,
+                    pair.Value.Open))
+                .OrderBy(role => role.RoleName, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
+
+        private int CountTrackedAssignments(EntityUid station, ProtoId<JobPrototype> jobId)
+        {
+            var total = 0;
+
+            foreach (var session in _playerManager.Sessions)
+            {
+                if (!_stationJobs.TryGetPlayerJobs(station, session.UserId, out var assignedJobs))
+                    continue;
+
+                total += assignedJobs.Count(role => role == jobId);
+            }
+
+            return total;
+        }
+
+        private string GetRoleName(ProtoId<JobPrototype> jobId)
+        {
+            if (_prototype.TryIndex<JobPrototype>(jobId, out var prototype))
+                return prototype.LocalizedName;
+
+            return jobId;
+        }
+
+        private string[] BuildAntagList(ICommonSession[] connectedSessions)
+        {
+            var roleSystem = EntityManager.System<SharedRoleSystem>();
+            var antags = new List<string>();
+
+            foreach (var session in connectedSessions)
+            {
+                if (!_minds.TryGetMind(session, out var mindId, out _))
+                    continue;
+
+                if (!roleSystem.MindIsAntagonist(mindId))
+                    continue;
+
+                var characterName = _minds.GetCharacterName(session.UserId);
+                var displayName = string.IsNullOrWhiteSpace(characterName) ||
+                                  string.Equals(characterName, session.Name, StringComparison.OrdinalIgnoreCase)
+                    ? session.Name
+                    : $"{session.Name} ({characterName})";
+
+                antags.Add(displayName);
+            }
+
+            antags.Sort(StringComparer.OrdinalIgnoreCase);
+            return antags.ToArray();
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)

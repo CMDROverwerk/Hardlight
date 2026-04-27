@@ -268,5 +268,35 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Statistics ===== -->
+        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+            <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
+                <Label Text="{Loc admin-tools-section-statistics-desc}" StyleClasses="LabelSubText" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                    <Button Name="RefreshStatisticsButton" Text="{Loc admin-tools-statistics-refresh}" />
+                    <Label Name="StatisticsUpdatedLabel"
+                           Text="{Loc admin-tools-statistics-updated-never}"
+                           StyleClasses="LabelSubText"
+                           HorizontalExpand="True" />
+                </BoxContainer>
+
+                <cc:HSeparator Margin="0 8 0 4" />
+
+                <Label Name="StatisticsOnlineLabel" Text="{Loc admin-tools-statistics-online-loading}" />
+                <Label Name="StatisticsLagLabel" Text="{Loc admin-tools-statistics-lag-loading}" />
+                <Label Name="StatisticsRoundLabel" Text="{Loc admin-tools-statistics-round-loading}" />
+                <Label Name="StatisticsUptimeLabel" Text="{Loc admin-tools-statistics-uptime-loading}" />
+
+                <cc:HSeparator Margin="0 8 0 4" />
+
+                <Label Text="{Loc admin-tools-statistics-roles-header}" />
+                <LineEdit Name="RolesSearchBox" PlaceHolder="{Loc admin-tools-statistics-roles-search}" />
+                <ItemList Name="StatisticsRolesList" MinSize="220 140" />
+
+                <Label Text="{Loc admin-tools-statistics-antags-header}" />
+                <ItemList Name="StatisticsAntagsList" MinSize="220 100" />
+            </BoxContainer>
+        </ScrollContainer>
+
     </TabContainer>
 </Control>

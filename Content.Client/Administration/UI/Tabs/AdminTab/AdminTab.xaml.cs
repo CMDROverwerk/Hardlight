@@ -35,6 +35,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             Atmos,
             Players,
             Objects,
+            Statistics,
         }
 
         private readonly IClientConsoleHost _console;
@@ -44,6 +45,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         private readonly List<SavedCommandEntry> _savedCommands = new();
         private readonly List<AhelpAdminCategoryState> _ahelpCategories = new();
         private string _currentAutoReplyBotName = string.Empty;
+        private AdminStatisticsRoleInfo[] _allRoleSlots = Array.Empty<AdminStatisticsRoleInfo>();
 
         private static readonly ResPath SavedCommandsPath = new("admin_saved_commands.json");
 
@@ -68,6 +70,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 SubTabs.SetTabTitle((int) SubTabIndex.Atmos, Loc.GetString("admin-menu-atmos-tab"));
                 SubTabs.SetTabTitle((int) SubTabIndex.Players, Loc.GetString("admin-menu-players-tab"));
                 SubTabs.SetTabTitle((int) SubTabIndex.Objects, Loc.GetString("admin-menu-objects-tab"));
+                SubTabs.SetTabTitle((int) SubTabIndex.Statistics, Loc.GetString("admin-tools-tab-statistics"));
                 SubTabs.OnTabChanged += OnSubTabChanged;
                 LoadSavedCommands();
                 RefreshSavedCommandsList();
@@ -97,6 +100,10 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 TriageRuleDisableButton.OnPressed += _ => SetTriageRuleEnabled(false);
                 TriageSaveButton.OnPressed += _ => SaveTriageKeywords();
                 TriageResetButton.OnPressed += _ => ResetTriageKeywords();
+
+                RefreshStatisticsButton.OnPressed += _ => RefreshStatistics();
+                RolesSearchBox.OnTextChanged += _ => ApplyRolesFilter();
+                _bwoinkSystem.AdminStatisticsReceived += UpdateStatistics;
 
                 SavedCommandRunButton.OnPressed += _ => RunSavedCommand();
                 SavedCommandSaveButton.OnPressed += _ => SaveSavedCommand();
@@ -143,6 +150,8 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             {
                 SubTabs.OnTabChanged -= OnSubTabChanged;
                 _bwoinkSystem.AhelpAdminConfigUpdated -= UpdateAhelpConfig;
+                _bwoinkSystem.AdminStatisticsReceived -= UpdateStatistics;
+                RolesSearchBox.OnTextChanged -= _ => ApplyRolesFilter();
             }
         }
 
@@ -150,6 +159,9 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         {
             if ((SubTabIndex) tabIndex == SubTabIndex.Objects)
                 ObjectsTabControl.RefreshObjectList();
+
+            if ((SubTabIndex) tabIndex == SubTabIndex.Statistics)
+                RefreshStatistics();
         }
 
         private void UpdateSavedCommandButtons()
@@ -709,6 +721,97 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 return;
 
             _console.ExecuteCommand(_savedCommands[index].Command);
+        }
+
+        private void RefreshStatistics()
+        {
+            StatisticsUpdatedLabel.Text = Loc.GetString("admin-tools-statistics-updated-loading");
+            _bwoinkSystem.RequestAdminStatistics();
+        }
+
+        private void UpdateStatistics(AdminStatisticsResponseMessage message)
+        {
+            if (!string.IsNullOrEmpty(message.Error) || message.Snapshot == null)
+            {
+                StatisticsOnlineLabel.Text = Loc.GetString("admin-tools-statistics-error");
+                StatisticsLagLabel.Text = string.Empty;
+                StatisticsRoundLabel.Text = string.Empty;
+                StatisticsUptimeLabel.Text = string.Empty;
+                StatisticsRolesList.Clear();
+                StatisticsAntagsList.Clear();
+                StatisticsUpdatedLabel.Text = Loc.GetString("admin-tools-statistics-updated-error");
+                return;
+            }
+
+            var snapshot = message.Snapshot;
+            StatisticsOnlineLabel.Text = Loc.GetString("admin-tools-statistics-online-value", ("count", snapshot.OnlinePlayers));
+            StatisticsLagLabel.Text = Loc.GetString(
+                "admin-tools-statistics-lag-value",
+                ("avg", snapshot.AveragePingMs),
+                ("max", snapshot.MaxPingMs),
+                ("high", snapshot.HighPingPlayers));
+            StatisticsRoundLabel.Text = Loc.GetString(
+                "admin-tools-statistics-round-value",
+                ("roundId", snapshot.RoundId),
+                ("runLevel", snapshot.RunLevel),
+                ("duration", FormatDuration(snapshot.RoundDuration)));
+            StatisticsUptimeLabel.Text = Loc.GetString(
+                "admin-tools-statistics-uptime-value",
+                ("uptime", FormatDuration(snapshot.ServerUptime)));
+
+            _allRoleSlots = snapshot.RoleSlots;
+            RolesSearchBox.Clear();
+            ApplyRolesFilter();
+
+            StatisticsAntagsList.Clear();
+            if (snapshot.Antags.Length == 0)
+            {
+                StatisticsAntagsList.AddItem(Loc.GetString("admin-tools-statistics-antags-none"));
+            }
+            else
+            {
+                foreach (var antag in snapshot.Antags)
+                {
+                    StatisticsAntagsList.AddItem(antag);
+                }
+            }
+
+            StatisticsUpdatedLabel.Text = Loc.GetString(
+                "admin-tools-statistics-updated-now",
+                ("time", DateTime.Now.ToString("HH:mm:ss")));
+        }
+
+        private void ApplyRolesFilter()
+        {
+            var searchText = RolesSearchBox.Text.Trim().ToLowerInvariant();
+            StatisticsRolesList.Clear();
+
+            foreach (var role in _allRoleSlots)
+            {
+                // Filter by search text
+                if (!string.IsNullOrEmpty(searchText) && 
+                    !role.RoleName.ToLowerInvariant().Contains(searchText))
+                    continue;
+
+                var roleText = role.OpenSlots == null
+                    ? Loc.GetString(
+                        "admin-tools-statistics-role-unlimited",
+                        ("name", role.RoleName),
+                        ("taken", role.TakenSlots))
+                    : Loc.GetString(
+                        "admin-tools-statistics-role-finite",
+                        ("name", role.RoleName),
+                        ("taken", role.TakenSlots),
+                        ("open", role.OpenSlots.Value));
+
+                StatisticsRolesList.AddItem(roleText);
+            }
+        }
+
+        private static string FormatDuration(TimeSpan duration)
+        {
+            var totalHours = (int) duration.TotalHours;
+            return $"{totalHours:00}:{duration.Minutes:00}:{duration.Seconds:00}";
         }
     }
 }

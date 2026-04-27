@@ -122,3 +122,26 @@ admin-tools-subsection-cancel-vote = Cancel Active Vote
 # AHelp shared category selector
 admin-tools-ahelp-shared-category = AHelp Category
 admin-tools-ahelp-shared-category-desc = Select a category. Used by both Auto-Reply and Triage sections below.
+
+admin-tools-section-statistics-desc = Live server and round overview for admins.
+admin-tools-tab-statistics = Statistics
+admin-tools-statistics-refresh = Refresh Statistics
+admin-tools-statistics-updated-never = Last updated: never
+admin-tools-statistics-updated-loading = Last updated: loading...
+admin-tools-statistics-updated-error = Last updated: failed
+admin-tools-statistics-updated-now = Last updated: {$time}
+admin-tools-statistics-online-loading = Online players: loading...
+admin-tools-statistics-lag-loading = Lag info: loading...
+admin-tools-statistics-round-loading = Round info: loading...
+admin-tools-statistics-uptime-loading = Server uptime: loading...
+admin-tools-statistics-online-value = Online players: {$count}
+admin-tools-statistics-lag-value = Lag: avg {$avg} ms, max {$max} ms, high-ping players {$high}
+admin-tools-statistics-round-value = Round: #{$roundId}, {$runLevel}, duration {$duration}
+admin-tools-statistics-uptime-value = Server uptime: {$uptime}
+admin-tools-statistics-roles-header = Role Slots (Taken / Open)
+admin-tools-statistics-roles-search = Search roles...
+admin-tools-statistics-role-finite = {$name}: {$taken} taken, {$open} open
+admin-tools-statistics-role-unlimited = {$name}: {$taken} taken, unlimited open
+admin-tools-statistics-antags-header = Current Antagonists
+admin-tools-statistics-antags-none = None
+admin-tools-statistics-error = Statistics unavailable.

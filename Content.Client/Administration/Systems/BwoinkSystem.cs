@@ -15,6 +15,7 @@ namespace Content.Client.Administration.Systems
         public event Action<AhelpAdminConfigState>? AhelpAdminConfigUpdated;
         public event Action<PlayerShipInspectionResponseMessage>? PlayerShipInspectionReceived;
         public event Action<PlayerSnapshotResponseMessage>? PlayerSnapshotReceived;
+        public event Action<AdminStatisticsResponseMessage>? AdminStatisticsReceived;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
@@ -25,6 +26,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<AhelpAdminConfigStateMessage>(OnAhelpAdminConfigState);
             SubscribeNetworkEvent<PlayerShipInspectionResponseMessage>(OnPlayerShipInspection);
             SubscribeNetworkEvent<PlayerSnapshotResponseMessage>(OnPlayerSnapshot);
+            SubscribeNetworkEvent<AdminStatisticsResponseMessage>(OnAdminStatistics);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -48,6 +50,11 @@ namespace Content.Client.Administration.Systems
             PlayerSnapshotReceived?.Invoke(message);
         }
 
+        private void OnAdminStatistics(AdminStatisticsResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            AdminStatisticsReceived?.Invoke(message);
+        }
+
         public void RequestPlayerShipInspection(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerShipInspectionMessage(player.UserId.ToString()));
@@ -56,6 +63,11 @@ namespace Content.Client.Administration.Systems
         public void RequestPlayerSnapshot(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerSnapshotMessage(player.UserId.ToString()));
+        }
+
+        public void RequestAdminStatistics()
+        {
+            RaiseNetworkEvent(new RequestAdminStatisticsMessage());
         }
 
         public void RequestAhelpAdminConfig()
