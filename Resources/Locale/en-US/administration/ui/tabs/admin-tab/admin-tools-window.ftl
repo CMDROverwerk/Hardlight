@@ -35,12 +35,13 @@ admin-tools-ship-save = Save Ship
 
 admin-tools-ahelp-enable = Enable Auto-AHelp
 admin-tools-ahelp-disable = Disable Auto-AHelp
-admin-tools-ahelp-status = Show Status
-admin-tools-ahelp-categories = List Categories
 admin-tools-ahelp-category = Category
 admin-tools-ahelp-template = Reply Template
 admin-tools-ahelp-template-placeholder = Enter override text for selected category
-admin-tools-ahelp-load = Show Current Template
+admin-tools-ahelp-template-format =
+    Format: plain text, sent verbatim and prefixed with "<Bot Name>: ".
+    Rich-text tags supported: [color=red]…[/color], [bold]…[/bold], [italic]…[/italic], [head=2]…[/head], [bullet]…
+    No placeholders are substituted — write the literal message you want the player to see.
 admin-tools-ahelp-save = Save Override
 admin-tools-ahelp-reset = Reset To Default
 admin-tools-ahelp-note = Categories are edited live for this server runtime. Use Reset To Default to clear an override.
@@ -67,11 +68,8 @@ admin-tools-ahelp-disabled-tag =  [off]
 admin-tools-section-triage = AHelp Triage Rules
 admin-tools-triage-enable = Enable Triage
 admin-tools-triage-disable = Disable Triage
-admin-tools-triage-status = Show Triage Status
-admin-tools-triage-categories = List Triage Categories
 admin-tools-triage-keywords = Rule Keywords
 admin-tools-triage-keywords-placeholder = failed to save, cant load, duplicate ship
-admin-tools-triage-load = Show Active Rule
 admin-tools-triage-save = Save Rule Override
 admin-tools-triage-reset = Reset Rule To Default
 admin-tools-triage-note = Triage keyword rules are edited live for this server runtime. Separate keywords with commas or semicolons.
@@ -114,6 +112,7 @@ admin-tools-tab-votes = Votes
 admin-tools-tab-ships = Ships
 admin-tools-tab-ahelp = AHelp
 admin-tools-tab-macros = Macros
+admin-tools-tab-statistics = Statistics
 
 # Vote sub-sections
 admin-tools-subsection-custom-vote = Custom Vote
@@ -124,7 +123,6 @@ admin-tools-ahelp-shared-category = AHelp Category
 admin-tools-ahelp-shared-category-desc = Select a category. Used by both Auto-Reply and Triage sections below.
 
 admin-tools-section-statistics-desc = Live server and round overview for admins.
-admin-tools-tab-statistics = Statistics
 admin-tools-statistics-refresh = Refresh Statistics
 admin-tools-statistics-updated-never = Last updated: never
 admin-tools-statistics-updated-loading = Last updated: loading...

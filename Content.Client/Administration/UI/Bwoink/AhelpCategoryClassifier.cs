@@ -53,18 +53,21 @@ public static class AhelpCategoryClassifier
     private static int ScoreKeywords(string normalizedMessage, string keywordList)
     {
         var score = 0;
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Note: we deliberately avoid System.StringComparer here — the client
+        // sandbox does not allow access to that type. Keywords are lowered
+        // inline so a plain HashSet<string> with default ordinal comparison works.
+        var seen = new HashSet<string>();
 
         foreach (var raw in keywordList.Split(KeywordSeparators, StringSplitOptions.RemoveEmptyEntries))
         {
-            var keyword = raw.Trim();
+            var keyword = raw.Trim().ToLowerInvariant();
             if (keyword.Length == 0)
                 continue;
 
             if (!seen.Add(keyword))
                 continue;
 
-            if (!normalizedMessage.Contains(keyword, StringComparison.Ordinal))
+            if (!normalizedMessage.Contains(keyword))
                 continue;
 
             score += keyword.Contains(' ') ? 2 : 1;

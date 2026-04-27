@@ -59,7 +59,12 @@ namespace Content.Client.Administration.UI.Bwoink
             UpdateTypingIndicator();
 
             if (_adminChannelId is { } channel)
+            {
                 WireTriageBar(channel);
+                // Show the always-on shortcuts (Player Panel / Inspect Ships / Snapshot)
+                // immediately so admins don't have to wait for a classified message.
+                ShowAlwaysOnShortcuts(channel);
+            }
         }
 
         private void Input_OnTextEntered(LineEdit.LineEditEventArgs args)
@@ -86,16 +91,9 @@ namespace Content.Client.Administration.UI.Bwoink
             TextOutput.AddMessage(formatted);
             LastMessage = message.SentAt;
 
-            // Triage bar updates only on admin-side panels and only when the player
-            // (the channel owner) is the one who actually sent this message — admin
-            // replies and system notifications do not retrigger classification.
-            if (_adminChannelId is { } channel
-                && message.UserId == channel
-                && message.TrueSender == channel
-                && !message.AdminOnly)
-            {
+            // Only classify regular player messages for this admin panel's channel.
+            if (_adminChannelId != null && message.TrueSender == message.UserId)
                 UpdateTriageBar(message.Text);
-            }
         }
 
         private void UpdateTypingIndicator()
@@ -144,11 +142,20 @@ namespace Content.Client.Administration.UI.Bwoink
 
         private void WireTriageBar(NetUserId channel)
         {
-            var bwoinkSystem = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
-            bwoinkSystem.AhelpAdminConfigUpdated += _ => RefreshTriageFromCache();
-            bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
-            bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
-            bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
+            try
+            {
+                var bwoinkSystem = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                bwoinkSystem.AhelpAdminConfigUpdated += _ => RefreshTriageFromCache();
+                bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
+                bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
+                bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
+            }
+            catch
+            {
+                // If system initialization fails, silently continue. The panel will still work,
+                // just without the triage bar features. This is safe since the triage bar
+                // initialization is not critical to the basic bwoink functionality.
+            }
         }
 
         private void OnPlayerShipInspectionReceived(PlayerShipInspectionResponseMessage response)
@@ -160,28 +167,26 @@ namespace Content.Client.Administration.UI.Bwoink
             if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
                 return;
 
-            var formatted = new FormattedMessage(1);
+            var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-ships-title"));
+
             if (!string.IsNullOrEmpty(response.Error))
             {
-                formatted.AddMarkupOrThrow($"[color=salmon]{Loc.GetString("bwoink-triage-ship-inspect-error")}[/color]");
-                TextOutput.AddMessage(formatted);
+                window.AddMarkup($"[color=salmon]{Loc.GetString("bwoink-triage-ship-inspect-error")}[/color]");
+                window.OpenCentered();
                 return;
             }
 
             if (response.Ships.Length == 0)
             {
-                formatted.AddMarkupOrThrow($"[color=lightgray]{Loc.GetString("bwoink-triage-ship-inspect-none")}[/color]");
-                TextOutput.AddMessage(formatted);
+                window.AddMarkup($"[color=lightgray]{Loc.GetString("bwoink-triage-ship-inspect-none")}[/color]");
+                window.OpenCentered();
                 return;
             }
 
-            var header = new FormattedMessage(1);
-            header.AddMarkupOrThrow($"[color=goldenrod]{Loc.GetString("bwoink-triage-ship-inspect-header", ("count", response.Ships.Length))}[/color]");
-            TextOutput.AddMessage(header);
+            window.AddMarkup($"[color=goldenrod]{Loc.GetString("bwoink-triage-ship-inspect-header", ("count", response.Ships.Length))}[/color]");
 
             foreach (var ship in response.Ships)
             {
-                var line = new FormattedMessage(1);
                 var displayName = string.IsNullOrEmpty(ship.Suffix) ? ship.Name : $"{ship.Name} ({ship.Suffix})";
                 var ftlChip = ship.InFtl
                     ? $"[color=orange]FTL: {ship.FtlState}[/color]"
@@ -190,10 +195,11 @@ namespace Content.Client.Administration.UI.Bwoink
                     ? "[color=lightgreen]online[/color]"
                     : "[color=salmon]offline[/color]";
                 var voucherChip = ship.PurchasedWithVoucher ? " [color=cyan](voucher)[/color]" : string.Empty;
-                line.AddMarkupOrThrow(
+                window.AddMarkup(
                     $"  [color=white]{displayName}[/color]{voucherChip} — {ship.MapName} @ ({ship.WorldPosition.X:F0}, {ship.WorldPosition.Y:F0}) — {ftlChip} — owner {onlineChip}");
-                TextOutput.AddMessage(line);
             }
+
+            window.OpenCentered();
         }
 
         private void RefreshTriageFromCache()
@@ -221,20 +227,68 @@ namespace Content.Client.Administration.UI.Bwoink
 
             if (category is null)
             {
-                _lastClassifiedCategory = null;
-                TriageBar.Visible = false;
+                if (_lastClassifiedCategory != null)
+                {
+                    _lastClassifiedCategory = null;
+                    ShowAlwaysOnShortcuts(channel);
+                }
                 return;
             }
 
             // Skip rebuilding buttons if the category didn't change.
             if (_lastClassifiedCategory == category)
-            {
-                TriageBar.Visible = true;
                 return;
-            }
 
             _lastClassifiedCategory = category;
             RenderTriageBar(channel, category);
+        }
+
+        private void ShowAlwaysOnShortcuts(NetUserId channel)
+        {
+            // Neutral label when no message has classified yet.
+            var label = new FormattedMessage();
+            label.PushColor(Color.LightGray);
+            label.AddText(Loc.GetString("bwoink-triage-suggested-prefix"));
+            label.Pop();
+            TriageCategoryLabel.SetMessage(label);
+
+            TriageActionContainer.RemoveAllChildren();
+            AddAlwaysOnShortcuts(channel);
+            TriageBar.Visible = true;
+        }
+
+        private void AddAlwaysOnShortcuts(NetUserId channel)
+        {
+            var console = IoCManager.Resolve<IClientConsoleHost>();
+            var channelArg = $"\"{channel}\"";
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-player-panel"),
+                () => console.ExecuteCommand($"playerpanel {channelArg}")));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-inspect-ships"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestPlayerShipInspection(channel);
+                }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-snapshot"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestPlayerSnapshot(channel);
+                }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-banking"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestPlayerBankInfo(channel);
+                }));
         }
 
         private void RenderTriageBar(NetUserId channel, string category)
@@ -252,41 +306,10 @@ namespace Content.Client.Administration.UI.Bwoink
 
             // Buttons
             TriageActionContainer.RemoveAllChildren();
+            AddAlwaysOnShortcuts(channel);
 
             var console = IoCManager.Resolve<IClientConsoleHost>();
             var channelArg = $"\"{channel}\"";
-
-            // Always-on shortcut: open Player Panel for the ahelped user.
-            TriageActionContainer.AddChild(MakeShortcutButton(
-                Loc.GetString("bwoink-triage-action-player-panel"),
-                () => console.ExecuteCommand($"playerpanel {channelArg}")));
-
-            // Always-on shortcut: inspect this player's owned ships (on-demand server query).
-            TriageActionContainer.AddChild(MakeShortcutButton(
-                Loc.GetString("bwoink-triage-action-inspect-ships"),
-                () =>
-                {
-                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
-                    system.RequestPlayerShipInspection(channel);
-                }));
-
-            // Always-on shortcut: snapshot the player's current state (on-demand server query).
-            TriageActionContainer.AddChild(MakeShortcutButton(
-                Loc.GetString("bwoink-triage-action-snapshot"),
-                () =>
-                {
-                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
-                    system.RequestPlayerSnapshot(channel);
-                }));
-
-            // Always-on shortcut: manage player bank account.
-            TriageActionContainer.AddChild(MakeShortcutButton(
-                Loc.GetString("bwoink-triage-action-banking"),
-                () =>
-                {
-                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
-                    system.RequestPlayerBankInfo(channel);
-                }));
 
             // Category-specific shortcuts. Mapping is intentionally conservative;
             // each shortcut points to a command that is known to exist server-side.
@@ -297,6 +320,8 @@ namespace Content.Client.Administration.UI.Bwoink
                 TriageActionContainer.AddChild(MakeShortcutButton(localized,
                     () => console.ExecuteCommand(command)));
             }
+
+            TriageBar.Visible = true;
         }
 
         private static Button MakeShortcutButton(string text, Action onPressed)
@@ -320,44 +345,31 @@ namespace Content.Client.Administration.UI.Bwoink
             if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
                 return;
 
+            var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-snapshot-title"));
+
             if (!string.IsNullOrEmpty(response.Error) || response.Snapshot is null)
             {
-                var err = new FormattedMessage(1);
-                err.AddMarkupOrThrow($"[color=salmon]{Loc.GetString("bwoink-triage-snapshot-error")}[/color]");
-                TextOutput.AddMessage(err);
+                window.AddMarkup($"[color=salmon]{Loc.GetString("bwoink-triage-snapshot-error")}[/color]");
+                window.OpenCentered();
                 return;
             }
 
             var s = response.Snapshot;
-            var header = new FormattedMessage(1);
-            header.AddMarkupOrThrow($"[color=goldenrod]{Loc.GetString("bwoink-triage-snapshot-header")}[/color]");
-            TextOutput.AddMessage(header);
+            window.AddMarkup($"[color=goldenrod]{Loc.GetString("bwoink-triage-snapshot-header")}[/color]");
 
             var statusChip = s.Online ? "[color=lightgreen]online[/color]" : "[color=salmon]offline[/color]";
             var mindChip = s.HasMind ? "[color=lightgreen]has mind[/color]" : "[color=salmon]no mind[/color]";
             var detachedChip = s.DetachedFromBody ? " [color=orange](detached from body)[/color]" : string.Empty;
-
             var attachedDisplay = string.IsNullOrEmpty(s.AttachedEntityName) ? "—" : s.AttachedEntityName;
-            var ownedDisplay = string.IsNullOrEmpty(s.OwnedEntityName) ? "—" : s.OwnedEntityName;
 
-            var line1 = new FormattedMessage(1);
-            line1.AddMarkupOrThrow($"  status: {statusChip}, {mindChip}{detachedChip}");
-            TextOutput.AddMessage(line1);
-
-            var line2 = new FormattedMessage(1);
-            line2.AddMarkupOrThrow($"  attached: [color=white]{attachedDisplay}[/color]   body: [color=white]{ownedDisplay}[/color]");
-            TextOutput.AddMessage(line2);
-
-            var line3 = new FormattedMessage(1);
-            line3.AddMarkupOrThrow($"  location: {s.MapName} @ ({s.WorldPosition.X:F0}, {s.WorldPosition.Y:F0})");
-            TextOutput.AddMessage(line3);
+            window.AddMarkup($"  status: {statusChip}, {mindChip}{detachedChip}");
+            window.AddMarkup($"  attached: [color=white]{attachedDisplay}[/color]");
+            window.AddMarkup($"  location: {s.MapName} @ ({s.WorldPosition.X:F0}, {s.WorldPosition.Y:F0})");
 
             if (s.Roles.Length > 0)
-            {
-                var line4 = new FormattedMessage(1);
-                line4.AddMarkupOrThrow($"  roles: [color=cyan]{string.Join(", ", s.Roles)}[/color]");
-                TextOutput.AddMessage(line4);
-            }
+                window.AddMarkup($"  roles: [color=cyan]{string.Join(", ", s.Roles)}[/color]");
+
+            window.OpenCentered();
         }
 
         private static IEnumerable<TriageShortcut> GetCategoryShortcuts(string category)

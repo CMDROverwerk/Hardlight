@@ -1,6 +1,7 @@
 <Control
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
     xmlns:at="clr-namespace:Content.Client.Administration.UI.Tabs.AdminTab"
     xmlns:adminbus="clr-namespace:Content.Client.Administration.UI.Tabs.AdminbusTab"
@@ -14,6 +15,7 @@
     MinSize="480 300">
     <TabContainer Name="SubTabs" HorizontalExpand="True" VerticalExpand="True">
 
+        <!-- ===== Quick Tools ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-tools-section-quick-desc}" StyleClasses="LabelSubText" />
@@ -33,6 +35,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Votes ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-tools-section-votes-desc}" StyleClasses="LabelSubText" />
@@ -78,6 +81,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Ships ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-tools-section-ships-desc}" StyleClasses="LabelSubText" />
@@ -92,6 +96,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== AHelp (Auto-Reply + Triage) ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-tools-ahelp-shared-category-desc}" StyleClasses="LabelSubText" />
@@ -137,10 +142,16 @@
                                             ConfirmationText="{Loc admin-player-actions-confirm}"
                                             StyleClasses="OpenLeft" />
                 </BoxContainer>
-                <ItemList Name="AutoReplyTemplatesList" MinSize="220 120" VerticalExpand="True" />
+                <ItemList Name="AutoReplyTemplatesList" MinSize="220 120" />
                 <BoxContainer Orientation="Vertical" SeparationOverride="4">
                     <Label Text="{Loc admin-tools-ahelp-template}" />
-                    <TextEdit Name="AutoReplyTemplate" MinHeight="72" HorizontalExpand="True" />
+                    <PanelContainer MinHeight="96" HorizontalExpand="True">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#14171A" BorderThickness="1" BorderColor="#5A6572" />
+                        </PanelContainer.PanelOverride>
+                        <TextEdit Name="AutoReplyTemplate" MinHeight="72" HorizontalExpand="True" Margin="4" />
+                    </PanelContainer>
+                    <Label Text="{Loc admin-tools-ahelp-template-format}" StyleClasses="LabelSubText" />
                 </BoxContainer>
                 <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                     <Button Name="AutoReplySaveButton" Text="{Loc admin-tools-ahelp-save}" />
@@ -170,10 +181,15 @@
                                             ConfirmationText="{Loc admin-player-actions-confirm}"
                                             StyleClasses="OpenLeft" />
                 </BoxContainer>
-                <ItemList Name="TriageRulesList" MinSize="220 120" VerticalExpand="True" />
+                <ItemList Name="TriageRulesList" MinSize="220 120" />
                 <BoxContainer Orientation="Vertical" SeparationOverride="4">
                     <Label Text="{Loc admin-tools-triage-keywords}" />
-                    <TextEdit Name="TriageKeywords" MinHeight="72" HorizontalExpand="True" />
+                    <PanelContainer MinHeight="96" HorizontalExpand="True">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#14171A" BorderThickness="1" BorderColor="#5A6572" />
+                        </PanelContainer.PanelOverride>
+                        <TextEdit Name="TriageKeywords" MinHeight="72" HorizontalExpand="True" Margin="4" />
+                    </PanelContainer>
                 </BoxContainer>
                 <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                     <Button Name="TriageSaveButton" Text="{Loc admin-tools-triage-save}" />
@@ -186,6 +202,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Macros (Saved Commands) ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-tools-section-saved-desc}" StyleClasses="LabelSubText" />
@@ -219,6 +236,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Round ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-menu-round-desc}" StyleClasses="LabelSubText" />
@@ -226,6 +244,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Server ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-menu-server-desc}" StyleClasses="LabelSubText" />
@@ -233,6 +252,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Panic Bunker ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-menu-panic-bunker-desc}" StyleClasses="LabelSubText" />
@@ -240,6 +260,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Adminbus ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-menu-world-desc}" StyleClasses="LabelSubText" />
@@ -247,6 +268,7 @@
             </BoxContainer>
         </ScrollContainer>
 
+        <!-- ===== Atmos ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
                 <Label Text="{Loc admin-menu-world-desc}" StyleClasses="LabelSubText" />
@@ -254,19 +276,17 @@
             </BoxContainer>
         </ScrollContainer>
 
-        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
-            <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
-                <Label Text="{Loc admin-menu-players-desc}" StyleClasses="LabelSubText" />
-                <player:PlayerTab Name="PlayerTabControl" Access="Public" />
-            </BoxContainer>
-        </ScrollContainer>
+        <!-- ===== Players ===== -->
+        <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6" HorizontalExpand="True" VerticalExpand="True">
+            <Label Text="{Loc admin-menu-players-desc}" StyleClasses="LabelSubText" />
+            <player:PlayerTab Name="PlayerTabControl" Access="Public" VerticalExpand="True" />
+        </BoxContainer>
 
-        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
-            <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
-                <Label Text="{Loc admin-menu-world-desc}" StyleClasses="LabelSubText" />
-                <objects:ObjectsTab Name="ObjectsTabControl" Access="Public" />
-            </BoxContainer>
-        </ScrollContainer>
+        <!-- ===== Objects ===== -->
+        <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6" HorizontalExpand="True" VerticalExpand="True">
+            <Label Text="{Loc admin-menu-world-desc}" StyleClasses="LabelSubText" />
+            <objects:ObjectsTab Name="ObjectsTabControl" Access="Public" VerticalExpand="True" />
+        </BoxContainer>
 
         <!-- ===== Statistics ===== -->
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True">

@@ -14,7 +14,6 @@ using Content.Server.GameTicking;
 using Content.Server._NF.Bank;
 using Content.Server.Station.Systems;
 using Content.Server.Players.RateLimiting;
-using Content.Server.Shuttles.Components;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -23,6 +22,7 @@ using Content.Shared.Players.RateLimiting;
 using Content.Shared.Roles;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Shuttles.Components;
+using Content.Server.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using JetBrains.Annotations;
 using Robust.Server.Player;
@@ -115,27 +115,10 @@ namespace Content.Server.Administration.Systems
             ["Time Transfer"] = new[] { "transfer my playtime", "time transfer", "playtime transfer" },
         };
 
-        private static readonly Dictionary<string, string> AhelpAutoReplyLocKeysByCategory = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Ship Saving / Loading"] = "bwoink-auto-reply-ship-saving-loading",
-            ["Ship Knotting / Collision / Spawn"] = "bwoink-auto-reply-ship-knotting-collision-spawn",
-            ["Lost Items / Gear"] = "bwoink-auto-reply-lost-items-gear",
-            ["Lag / Server Performance"] = "bwoink-auto-reply-lag-server-performance",
-            ["Flatpack / Unpacking"] = "bwoink-auto-reply-flatpack-unpacking",
-            ["Ship FTL / Movement"] = "bwoink-auto-reply-ship-ftl-movement",
-            ["Admin Spawn / Custom Request"] = "bwoink-auto-reply-admin-spawn-custom-request",
-            ["Chemistry / Reagents"] = "bwoink-auto-reply-chemistry-reagents",
-            ["Expedition"] = "bwoink-auto-reply-expedition",
-            ["Spawn Location"] = "bwoink-auto-reply-spawn-location",
-            ["Ship Deed / ID"] = "bwoink-auto-reply-ship-deed-id",
-            ["Trait / Loadout"] = "bwoink-auto-reply-trait-loadout",
-            ["Protogen / Borg Surgery"] = "bwoink-auto-reply-protogen-borg-surgery",
-            ["UI / Hotkey / Action Bar"] = "bwoink-auto-reply-ui-hotkey-action-bar",
-            ["NPC / Vent Critter / Monster"] = "bwoink-auto-reply-npc-vent-critter-monster",
-            ["Self-Antag / Rule"] = "bwoink-auto-reply-self-antag-rule",
-            ["Antag Objective"] = "bwoink-auto-reply-antag-objective",
-            ["Time Transfer"] = "bwoink-auto-reply-time-transfer",
-        };
+        // Auto-reply templates are admin-defined. The dictionary stays so legacy
+        // helpers compile; admins populate _customAutoReplyTemplates via the AHelp
+        // editor (Add Category / Set Template).
+        private static readonly Dictionary<string, string> AhelpAutoReplyLocKeysByCategory = new(StringComparer.OrdinalIgnoreCase);
 
         private int _maxAdditionalChars;
         private readonly Dictionary<NetUserId, DateTime> _activeConversations = new();
@@ -1128,28 +1111,26 @@ namespace Content.Server.Administration.Systems
             if (category.Length == 0)
                 return false;
 
-            if (_customAutoReplyTemplates.ContainsKey(category))
-            {
-                if (string.IsNullOrWhiteSpace(template))
-                {
-                    _customAutoReplyTemplates.Remove(category);
-                    return true;
-                }
-
-                _customAutoReplyTemplates[category] = template.Trim();
-                return true;
-            }
-
-            if (!AhelpAutoReplyLocKeysByCategory.ContainsKey(category) || _removedAutoReplyCategories.Contains(category))
-                return false;
-
+            // Empty template clears any existing custom/override entry.
             if (string.IsNullOrWhiteSpace(template))
             {
-                _autoReplyOverrides.Remove(category);
+                var removed = _customAutoReplyTemplates.Remove(category);
+                removed |= _autoReplyOverrides.Remove(category);
+                return removed;
+            }
+
+            template = template.Trim();
+
+            // Default-backed categories use the override slot so reset works.
+            if (AhelpAutoReplyLocKeysByCategory.ContainsKey(category) && !_removedAutoReplyCategories.Contains(category))
+            {
+                _autoReplyOverrides[category] = template;
                 return true;
             }
 
-            _autoReplyOverrides[category] = template.Trim();
+            // Otherwise store as a fully custom entry. Categories that only
+            // exist as triage rules (or are brand new) land here.
+            _customAutoReplyTemplates[category] = template;
             return true;
         }
 
@@ -1766,6 +1747,7 @@ namespace Content.Server.Administration.Systems
             }
             else
             {
+                // For withdrawals, only deduct what's available unless they have at least the requested amount.
                 var withdrawAmount = -message.Amount;
                 success = _bank.TryBankWithdraw(attached, withdrawAmount);
             }
