@@ -306,6 +306,9 @@
         - GasAnalyzer
         - SprayPainter
         - Flashlight
+        - trayScanner
+        - HolofanProjector
+        - RadiationBlockingProjector
       tags:
         - CableCoil # Hardlight end
   - type: Sprite
