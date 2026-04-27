@@ -59,3 +59,7 @@ bwoink-triage-action-player-panel = Player Panel
 bwoink-triage-action-respawn = Respawn
 bwoink-triage-action-follow = Follow
 bwoink-triage-action-notes = Notes
+bwoink-triage-action-inspect-ships = Inspect Ships
+bwoink-triage-ship-inspect-error = Ship inspection failed.
+bwoink-triage-ship-inspect-none = No ships found for this player.
+bwoink-triage-ship-inspect-header = Ships ({$count}):

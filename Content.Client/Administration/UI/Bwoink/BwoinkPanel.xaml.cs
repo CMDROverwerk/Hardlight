@@ -146,6 +146,52 @@ namespace Content.Client.Administration.UI.Bwoink
         {
             var bwoinkSystem = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
             bwoinkSystem.AhelpAdminConfigUpdated += _ => RefreshTriageFromCache();
+            bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
+        }
+
+        private void OnPlayerShipInspectionReceived(PlayerShipInspectionResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            // Match this panel's channel (server returns the OwnerUserId we sent).
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            var formatted = new FormattedMessage(1);
+            if (!string.IsNullOrEmpty(response.Error))
+            {
+                formatted.AddMarkupOrThrow($"[color=salmon]{Loc.GetString("bwoink-triage-ship-inspect-error")}[/color]");
+                TextOutput.AddMessage(formatted);
+                return;
+            }
+
+            if (response.Ships.Length == 0)
+            {
+                formatted.AddMarkupOrThrow($"[color=lightgray]{Loc.GetString("bwoink-triage-ship-inspect-none")}[/color]");
+                TextOutput.AddMessage(formatted);
+                return;
+            }
+
+            var header = new FormattedMessage(1);
+            header.AddMarkupOrThrow($"[color=goldenrod]{Loc.GetString("bwoink-triage-ship-inspect-header", ("count", response.Ships.Length))}[/color]");
+            TextOutput.AddMessage(header);
+
+            foreach (var ship in response.Ships)
+            {
+                var line = new FormattedMessage(1);
+                var displayName = string.IsNullOrEmpty(ship.Suffix) ? ship.Name : $"{ship.Name} ({ship.Suffix})";
+                var ftlChip = ship.InFtl
+                    ? $"[color=orange]FTL: {ship.FtlState}[/color]"
+                    : $"[color=lightgreen]FTL: {ship.FtlState}[/color]";
+                var onlineChip = ship.OwnerOnline
+                    ? "[color=lightgreen]online[/color]"
+                    : "[color=salmon]offline[/color]";
+                var voucherChip = ship.PurchasedWithVoucher ? " [color=cyan](voucher)[/color]" : string.Empty;
+                line.AddMarkupOrThrow(
+                    $"  [color=white]{displayName}[/color]{voucherChip} — {ship.MapName} @ ({ship.WorldPosition.X:F0}, {ship.WorldPosition.Y:F0}) — {ftlChip} — owner {onlineChip}");
+                TextOutput.AddMessage(line);
+            }
         }
 
         private void RefreshTriageFromCache()
@@ -212,6 +258,15 @@ namespace Content.Client.Administration.UI.Bwoink
             TriageActionContainer.AddChild(MakeShortcutButton(
                 Loc.GetString("bwoink-triage-action-player-panel"),
                 () => console.ExecuteCommand($"playerpanel {channelArg}")));
+
+            // Always-on shortcut: inspect this player's owned ships (on-demand server query).
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-inspect-ships"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestPlayerShipInspection(channel);
+                }));
 
             // Category-specific shortcuts. Mapping is intentionally conservative;
             // each shortcut points to a command that is known to exist server-side.

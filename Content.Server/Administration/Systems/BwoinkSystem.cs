@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Net.Http;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -11,16 +12,21 @@ using Content.Server.Database;
 using Content.Server.Discord;
 using Content.Server.GameTicking;
 using Content.Server.Players.RateLimiting;
+using Content.Server.Shuttles.Components;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Players.RateLimiting;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using JetBrains.Annotations;
 using Robust.Server.Player;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -179,6 +185,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<SetAhelpAutoReplyBotNameMessage>(OnSetAhelpAutoReplyBotName);
             SubscribeNetworkEvent<SetAhelpCategoryAutoReplyEnabledMessage>(OnSetAhelpCategoryAutoReplyEnabled);
             SubscribeNetworkEvent<SetAhelpCategoryTriageEnabledMessage>(OnSetAhelpCategoryTriageEnabled);
+            SubscribeNetworkEvent<RequestPlayerShipInspectionMessage>(OnRequestPlayerShipInspection);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -1354,6 +1361,84 @@ namespace Content.Server.Administration.Systems
                 return;
 
             SendAhelpAdminState(args.SenderSession!);
+        }
+
+        // ---------- Ship Incident Inspector (on-demand) ----------
+        // Scans owned ships once per admin click. Strict admin-flag gate, response
+        // is unicast back to the requesting session only.
+        private void OnRequestPlayerShipInspection(RequestPlayerShipInspectionMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+                return;
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey))
+            {
+                RaiseNetworkEvent(
+                    new PlayerShipInspectionResponseMessage(message.OwnerUserId ?? string.Empty, Array.Empty<PlayerShipSummary>(), "empty-owner"),
+                    session.Channel);
+                return;
+            }
+
+            var ownerOnline = TryParseUserId(ownerKey, out var ownerGuid)
+                && _playerManager.TryGetSessionById(new NetUserId(ownerGuid), out _);
+
+            var summaries = new List<PlayerShipSummary>();
+
+            // Iterate ships only — a ShuttleDeedComponent also lives on ID cards;
+            // requiring ShuttleComponent narrows to actual grids and avoids dupes.
+            var query = EntityQueryEnumerator<ShuttleDeedComponent, ShuttleComponent>();
+            var transformSystem = EntityManager.System<SharedTransformSystem>();
+            var metaQuery = GetEntityQuery<MetaDataComponent>();
+            var ftlQuery = GetEntityQuery<FTLComponent>();
+            var xformQuery = GetEntityQuery<TransformComponent>();
+
+            while (query.MoveNext(out var uid, out var deed, out _))
+            {
+                if (!string.Equals(deed.OwnerUserId, ownerKey, StringComparison.Ordinal))
+                    continue;
+
+                var inFtl = false;
+                var ftlState = "Available";
+                if (ftlQuery.TryGetComponent(uid, out var ftl))
+                {
+                    inFtl = ftl.State != FTLState.Available;
+                    ftlState = ftl.State.ToString();
+                }
+
+                var worldPos = Vector2.Zero;
+                var mapName = "Unknown";
+                if (xformQuery.TryGetComponent(uid, out var xform))
+                {
+                    worldPos = transformSystem.GetWorldPosition(xform);
+                    if (xform.MapUid is { } mapUid && metaQuery.TryGetComponent(mapUid, out var mapMeta))
+                        mapName = mapMeta.EntityName;
+                }
+
+                summaries.Add(new PlayerShipSummary(
+                    name: deed.ShuttleName ?? "Unknown",
+                    suffix: deed.ShuttleNameSuffix ?? string.Empty,
+                    gridUid: GetNetEntity(uid),
+                    worldPosition: worldPos,
+                    mapName: mapName,
+                    inFtl: inFtl,
+                    ftlState: ftlState,
+                    ownerOnline: ownerOnline,
+                    purchasedWithVoucher: deed.PurchasedWithVoucher));
+            }
+
+            RaiseNetworkEvent(
+                new PlayerShipInspectionResponseMessage(ownerKey, summaries.ToArray()),
+                session.Channel);
+        }
+
+        private static bool TryParseUserId(string raw, out Guid guid)
+        {
+            return Guid.TryParse(raw, out guid);
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)
