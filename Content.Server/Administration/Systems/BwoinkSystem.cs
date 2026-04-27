@@ -131,7 +131,7 @@ namespace Content.Server.Administration.Systems
         private readonly HashSet<string> _removedTriageCategories = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _enabledAutoReplyCategories = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _enabledTriageCategories = new(StringComparer.OrdinalIgnoreCase);
-        private bool _autoReplyEnabled = true;
+        private bool _autoReplyEnabled = false;
         private bool _triageEnabled = true;
         private string _autoReplyBotName = "Auto-Reply";
 
@@ -150,6 +150,14 @@ namespace Content.Server.Administration.Systems
             Subs.CVar(_config, CVars.GameHostName, OnServerNameChanged, true);
             Subs.CVar(_config, CCVars.AdminAhelpOverrideClientName, OnOverrideChanged, true);
             _sawmill = IoCManager.Resolve<ILogManager>().GetSawmill("AHELP");
+
+            // Default behavior: triage rules start enabled; auto-replies remain disabled
+            // until explicitly enabled by admins.
+            _enabledTriageCategories.Clear();
+            foreach (var category in DefaultAhelpTriageRules.Keys)
+            {
+                _enabledTriageCategories.Add(category);
+            }
 
             var defaultParams = new AHelpMessageParams(
                 string.Empty,
@@ -1299,6 +1307,17 @@ namespace Content.Server.Administration.Systems
                 categories)), session);
         }
 
+        private void BroadcastAhelpAdminStateToAdmins()
+        {
+            foreach (var session in _playerManager.Sessions)
+            {
+                if (!CanManageAhelpConfig(session))
+                    continue;
+
+                SendAhelpAdminState(session);
+            }
+        }
+
         private void OnAhelpAdminStateRequested(RequestAhelpAdminStateMessage message, EntitySessionEventArgs args)
         {
             if (!CanManageAhelpConfig(args.SenderSession))
@@ -1313,7 +1332,7 @@ namespace Content.Server.Administration.Systems
                 return;
 
             SetAutoReplyEnabled(message.Enabled);
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnSetAhelpTriageEnabled(SetAhelpTriageEnabledMessage message, EntitySessionEventArgs args)
@@ -1322,7 +1341,7 @@ namespace Content.Server.Administration.Systems
                 return;
 
             SetTriageEnabled(message.Enabled);
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnSetAhelpAutoReplyBotName(SetAhelpAutoReplyBotNameMessage message, EntitySessionEventArgs args)
@@ -1331,7 +1350,7 @@ namespace Content.Server.Administration.Systems
                 return;
 
             SetAutoReplyBotName(message.BotName);
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnSetAhelpCategoryAutoReplyEnabled(SetAhelpCategoryAutoReplyEnabledMessage message, EntitySessionEventArgs args)
@@ -1342,7 +1361,7 @@ namespace Content.Server.Administration.Systems
             if (!SetAutoReplyRuleEnabled(message.Category, message.Enabled))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnSetAhelpCategoryTriageEnabled(SetAhelpCategoryTriageEnabledMessage message, EntitySessionEventArgs args)
@@ -1353,7 +1372,7 @@ namespace Content.Server.Administration.Systems
             if (!SetTriageRuleEnabled(message.Category, message.Enabled))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         // ---------- Ship Incident Inspector (on-demand) ----------
@@ -1778,7 +1797,7 @@ namespace Content.Server.Administration.Systems
             if (!TryAddOrRestoreAhelpCategory(message.Category, message.Template, message.Keywords))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnRemoveAhelpCategory(RemoveAhelpCategoryMessage message, EntitySessionEventArgs args)
@@ -1789,7 +1808,7 @@ namespace Content.Server.Administration.Systems
             if (!TryRemoveAhelpCategory(message.Category))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnSetAhelpAutoReplyTemplate(SetAhelpAutoReplyTemplateMessage message, EntitySessionEventArgs args)
@@ -1800,7 +1819,7 @@ namespace Content.Server.Administration.Systems
             if (!TrySetAutoReplyTemplate(message.Category, message.Template))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnResetAhelpAutoReplyTemplate(ResetAhelpAutoReplyTemplateMessage message, EntitySessionEventArgs args)
@@ -1811,7 +1830,7 @@ namespace Content.Server.Administration.Systems
             if (!TrySetAutoReplyTemplate(message.Category, null))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnSetAhelpTriageKeywords(SetAhelpTriageKeywordsMessage message, EntitySessionEventArgs args)
@@ -1822,7 +1841,7 @@ namespace Content.Server.Administration.Systems
             if (!TrySetTriageRuleKeywords(message.Category, message.Keywords))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private void OnResetAhelpTriageKeywords(ResetAhelpTriageKeywordsMessage message, EntitySessionEventArgs args)
@@ -1833,7 +1852,7 @@ namespace Content.Server.Administration.Systems
             if (!TrySetTriageRuleKeywords(message.Category, null))
                 return;
 
-            SendAhelpAdminState(args.SenderSession!);
+            BroadcastAhelpAdminStateToAdmins();
         }
 
         private DiscordRelayedData GenerateAHelpMessage(AHelpMessageParams parameters)
