@@ -66,3 +66,23 @@ bwoink-triage-ship-inspect-header = Ships ({$count}):
 bwoink-triage-action-snapshot = Snapshot
 bwoink-triage-snapshot-error = Snapshot failed.
 bwoink-triage-snapshot-header = Player snapshot:
+
+# Banking management (admin-side)
+bwoink-triage-action-banking = Banking
+bwoink-triage-popup-banking-title = Banking Management
+bwoink-triage-banking-error = Unable to retrieve bank information.
+
+bwoink-banking-window-title = Bank Account: {$name}
+bwoink-banking-balance-label = Current Balance:
+bwoink-banking-amount-label = Amount:
+bwoink-banking-reason-label = Reason:
+bwoink-banking-reason-placeholder = Admin adjustment reason (optional)
+bwoink-banking-add-button = Add Money
+bwoink-banking-remove-button = Remove Money
+bwoink-banking-close-button = Close
+bwoink-banking-invalid-amount = Please enter a valid positive amount.
+bwoink-banking-sending = Processing...
+bwoink-banking-success = Balance updated successfully.
+bwoink-banking-error-send = Failed to send request. Please try again.
+bwoink-banking-error-result = Error: {$error}
+bwoink-banking-not-supported = Balance modifications are managed through in-game bank ATMs for game integrity.

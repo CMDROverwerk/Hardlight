@@ -194,6 +194,8 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestPlayerShipInspectionMessage>(OnRequestPlayerShipInspection);
             SubscribeNetworkEvent<RequestPlayerSnapshotMessage>(OnRequestPlayerSnapshot);
             SubscribeNetworkEvent<RequestAdminStatisticsMessage>(OnRequestAdminStatistics);
+            SubscribeNetworkEvent<RequestPlayerBankInfoMessage>(OnRequestPlayerBankInfo);
+            SubscribeNetworkEvent<RequestModifyPlayerBankMessage>(OnRequestModifyPlayerBank);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -1664,6 +1666,67 @@ namespace Content.Server.Administration.Systems
 
             antags.Sort(StringComparer.OrdinalIgnoreCase);
             return antags.ToArray();
+        }
+
+        private void OnRequestPlayerBankInfo(RequestPlayerBankInfoMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new PlayerBankInfoResponseMessage(message.OwnerUserId, 0, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var guid))
+            {
+                RaiseNetworkEvent(new PlayerBankInfoResponseMessage(message.OwnerUserId ?? string.Empty, 0, "invalid-user"), session.Channel);
+                return;
+            }
+
+            var netId = new NetUserId(guid);
+            if (!_playerManager.TryGetSessionById(netId, out var targetSession))
+            {
+                RaiseNetworkEvent(new PlayerBankInfoResponseMessage(ownerKey, 0, "user-offline"), session.Channel);
+                return;
+            }
+
+            if (!targetSession.AttachedEntity.HasValue)
+            {
+                RaiseNetworkEvent(new PlayerBankInfoResponseMessage(ownerKey, 0, "user-no-entity"), session.Channel);
+                return;
+            }
+
+            if (!TryComp<Content.Shared._NF.Bank.Components.BankAccountComponent>(targetSession.AttachedEntity.Value, out var bankAccount))
+            {
+                RaiseNetworkEvent(new PlayerBankInfoResponseMessage(ownerKey, 0, "no-bank-account"), session.Channel);
+                return;
+            }
+
+            var balance = bankAccount.Balance;
+            RaiseNetworkEvent(new PlayerBankInfoResponseMessage(ownerKey, balance), session.Channel);
+        }
+
+        private void OnRequestModifyPlayerBank(RequestModifyPlayerBankMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(message.OwnerUserId, 0, "not-authorized"), session.Channel);
+                return;
+            }
+
+            // Note: Balance modifications are restricted to the BankSystem to maintain game integrity.
+            // Admins should use in-game bank ATMs or other legitimate channels for balance adjustments.
+            // This feature currently only supports viewing balances. Direct balance admin modification
+            // would require access to player profile data and proper transaction logging.
+            RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(message.OwnerUserId, 0, "not-supported"), session.Channel);
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)

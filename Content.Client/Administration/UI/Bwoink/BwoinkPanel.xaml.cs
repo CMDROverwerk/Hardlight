@@ -148,6 +148,7 @@ namespace Content.Client.Administration.UI.Bwoink
             bwoinkSystem.AhelpAdminConfigUpdated += _ => RefreshTriageFromCache();
             bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
             bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
+            bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
         }
 
         private void OnPlayerShipInspectionReceived(PlayerShipInspectionResponseMessage response)
@@ -278,6 +279,15 @@ namespace Content.Client.Administration.UI.Bwoink
                     system.RequestPlayerSnapshot(channel);
                 }));
 
+            // Always-on shortcut: manage player bank account.
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-banking"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestPlayerBankInfo(channel);
+                }));
+
             // Category-specific shortcuts. Mapping is intentionally conservative;
             // each shortcut points to a command that is known to exist server-side.
             foreach (var extra in GetCategoryShortcuts(category))
@@ -374,6 +384,30 @@ namespace Content.Client.Administration.UI.Bwoink
                         arg => $"adminnotes {arg}");
                     break;
             }
+        }
+
+        private void OnPlayerBankInfoReceived(PlayerBankInfoResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            if (!string.IsNullOrEmpty(response.Error))
+            {
+                var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-banking-title"));
+                window.AddMarkup($"[color=salmon]{Loc.GetString("bwoink-triage-banking-error")}[/color]");
+                window.OpenCentered();
+                return;
+            }
+
+            // Create banking management window
+            var bankingWindow = new BankingManagementWindow(
+                channel.UserId.ToString(),
+                channel,
+                response.Balance);
+            bankingWindow.OpenCentered();
         }
 
         protected override void Dispose(bool disposing)

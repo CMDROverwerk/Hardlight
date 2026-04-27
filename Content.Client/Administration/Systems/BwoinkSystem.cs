@@ -16,6 +16,8 @@ namespace Content.Client.Administration.Systems
         public event Action<PlayerShipInspectionResponseMessage>? PlayerShipInspectionReceived;
         public event Action<PlayerSnapshotResponseMessage>? PlayerSnapshotReceived;
         public event Action<AdminStatisticsResponseMessage>? AdminStatisticsReceived;
+        public event Action<PlayerBankInfoResponseMessage>? PlayerBankInfoReceived;
+        public event Action<ModifyPlayerBankResponseMessage>? PlayerBankModified;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
@@ -27,6 +29,8 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<PlayerShipInspectionResponseMessage>(OnPlayerShipInspection);
             SubscribeNetworkEvent<PlayerSnapshotResponseMessage>(OnPlayerSnapshot);
             SubscribeNetworkEvent<AdminStatisticsResponseMessage>(OnAdminStatistics);
+            SubscribeNetworkEvent<PlayerBankInfoResponseMessage>(OnPlayerBankInfo);
+            SubscribeNetworkEvent<ModifyPlayerBankResponseMessage>(OnPlayerBankModified);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -55,6 +59,16 @@ namespace Content.Client.Administration.Systems
             AdminStatisticsReceived?.Invoke(message);
         }
 
+        private void OnPlayerBankInfo(PlayerBankInfoResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerBankInfoReceived?.Invoke(message);
+        }
+
+        private void OnPlayerBankModified(ModifyPlayerBankResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerBankModified?.Invoke(message);
+        }
+
         public void RequestPlayerShipInspection(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerShipInspectionMessage(player.UserId.ToString()));
@@ -68,6 +82,16 @@ namespace Content.Client.Administration.Systems
         public void RequestAdminStatistics()
         {
             RaiseNetworkEvent(new RequestAdminStatisticsMessage());
+        }
+
+        public void RequestPlayerBankInfo(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestPlayerBankInfoMessage(player.UserId.ToString()));
+        }
+
+        public void RequestModifyPlayerBank(NetUserId player, int amount, string reason)
+        {
+            RaiseNetworkEvent(new RequestModifyPlayerBankMessage(player.UserId.ToString(), amount, reason));
         }
 
         public void RequestAhelpAdminConfig()
