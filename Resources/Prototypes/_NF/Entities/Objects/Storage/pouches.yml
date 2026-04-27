@@ -306,9 +306,8 @@
         - GasAnalyzer
         - SprayPainter
         - Flashlight
-        - trayScanner
-        - HolofanProjector
-        - RadiationBlockingProjector
+        - TrayScanner
+        - HolosignProjector
       tags:
         - CableCoil # Hardlight end
   - type: Sprite
@@ -1143,6 +1142,14 @@
         - MagazineRifleM52
         - MagazineSMGPPSH
         - MagazineSMGUzi
+        - MagazineCalico
+        - Magazine635x40mmCaseless
+        - Magazine762x39mmPan
+        - Magazine635x40mmCaselessPistol
+        - Magazine12_gaugeBuckshot
+        - Magazine45_magnumSubMachineGunFMJ
+        - Magazine8x65mmSKR # mono
+        - Magazine40mm
   - type: Sprite
     layers:
     - state: base
