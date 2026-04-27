@@ -79,8 +79,60 @@ namespace Content.Server.Administration.Systems
         // Text to be used to cut off messages that are too long. Should be shorter than MessageLengthCap
         private const string TooLongText = "... **(too long)**";
 
+        private static readonly Dictionary<string, string[]> DefaultAhelpTriageRules = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Ship Saving / Loading"] = new[] { "failed to save", "save bricked", "cant load", "can't load", "backup", "duplicate ship", "ship save", "ship load" },
+            ["Ship Knotting / Collision / Spawn"] = new[] { "knotted", "collision", "inside mine", "inside another ship", "spawned inside", "ship overlap", "stuck in another ship" },
+            ["Lost Items / Gear"] = new[] { "lost", "deleted", "missing", "my bag", "hardsuit", "gear", "item vanished", "item disappeared" },
+            ["Lag / Server Performance"] = new[] { "lag", "rubberband", "rubber band", "server dying", "massive lag spike", "desync", "high ping" },
+            ["Flatpack / Unpacking"] = new[] { "flatpack", "flat pack", "unpacking", "unpack", "no space", "broken flatpack" },
+            ["Ship FTL / Movement"] = new[] { "currently in ftl", "cannot ftl", "can't ftl", "thruster", "ftl", "ship wont move", "ship won't move" },
+            ["Admin Spawn / Custom Request"] = new[] { "spawn me", "give me", "custom item", "custom suit", "change my blood", "admin spawn" },
+            ["Chemistry / Reagents"] = new[] { "nank temperature", "chem", "reagent", "beaker", "chem master", "not filling" },
+            ["Expedition"] = new[] { "exped", "expedition", "expd", "stuck on exped", "exped wont end", "exped won't end" },
+            ["Spawn Location"] = new[] { "spawned in space", "trapped in engineering", "spawned in", "wrong spawn", "bad spawn" },
+            ["Ship Deed / ID"] = new[] { "ship deed", "deed", "lost my id", "not attached to my id", "ship id" },
+            ["Trait / Loadout"] = new[] { "trait", "loadout", "spawned without", "trait not working", "synthetic trait" },
+            ["Protogen / Borg Surgery"] = new[] { "protogen", "borg", "surgery", "limb", "armour", "airloss", "stuck in a chassis" },
+            ["UI / Hotkey / Action Bar"] = new[] { "toggle helmet", "hotkey", "action bar", "ui", "button not working", "keybind" },
+            ["NPC / Vent Critter / Monster"] = new[] { "npc", "vent critter", "monster", "dreadtalon", "ai behavior", "ai behaviour" },
+            ["Self-Antag / Rule"] = new[] { "self antag", "self-antag", "rule", "no rp", "cryo cycling", "arrest" },
+            ["Antag Objective"] = new[] { "objective", "kill target cryo", "objective doesnt spawn", "objective doesn't spawn", "new objective" },
+            ["Time Transfer"] = new[] { "transfer my playtime", "time transfer", "playtime transfer" },
+        };
+
+        private static readonly Dictionary<string, string> AhelpAutoReplyLocKeysByCategory = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Ship Saving / Loading"] = "bwoink-auto-reply-ship-saving-loading",
+            ["Ship Knotting / Collision / Spawn"] = "bwoink-auto-reply-ship-knotting-collision-spawn",
+            ["Lost Items / Gear"] = "bwoink-auto-reply-lost-items-gear",
+            ["Lag / Server Performance"] = "bwoink-auto-reply-lag-server-performance",
+            ["Flatpack / Unpacking"] = "bwoink-auto-reply-flatpack-unpacking",
+            ["Ship FTL / Movement"] = "bwoink-auto-reply-ship-ftl-movement",
+            ["Admin Spawn / Custom Request"] = "bwoink-auto-reply-admin-spawn-custom-request",
+            ["Chemistry / Reagents"] = "bwoink-auto-reply-chemistry-reagents",
+            ["Expedition"] = "bwoink-auto-reply-expedition",
+            ["Spawn Location"] = "bwoink-auto-reply-spawn-location",
+            ["Ship Deed / ID"] = "bwoink-auto-reply-ship-deed-id",
+            ["Trait / Loadout"] = "bwoink-auto-reply-trait-loadout",
+            ["Protogen / Borg Surgery"] = "bwoink-auto-reply-protogen-borg-surgery",
+            ["UI / Hotkey / Action Bar"] = "bwoink-auto-reply-ui-hotkey-action-bar",
+            ["NPC / Vent Critter / Monster"] = "bwoink-auto-reply-npc-vent-critter-monster",
+            ["Self-Antag / Rule"] = "bwoink-auto-reply-self-antag-rule",
+            ["Antag Objective"] = "bwoink-auto-reply-antag-objective",
+            ["Time Transfer"] = "bwoink-auto-reply-time-transfer",
+        };
+
         private int _maxAdditionalChars;
         private readonly Dictionary<NetUserId, DateTime> _activeConversations = new();
+        private readonly Dictionary<NetUserId, HashSet<string>> _autoReplyHistory = new();
+        private readonly Dictionary<string, string> _autoReplyOverrides = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string[]> _triageRuleOverrides = new(StringComparer.OrdinalIgnoreCase);
+        private bool _autoReplyEnabled = true;
+        private bool _triageEnabled = true;
+
+        public bool AutoReplyEnabled => _autoReplyEnabled;
+        public bool TriageEnabled => _triageEnabled;
 
         public override void Initialize()
         {
@@ -108,7 +160,11 @@ namespace Content.Server.Administration.Systems
 
             SubscribeLocalEvent<GameRunLevelChangedEvent>(OnGameRunLevelChanged);
             SubscribeNetworkEvent<BwoinkClientTypingUpdated>(OnClientTypingUpdated);
-            SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _activeConversations.Clear());
+            SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+            {
+                _activeConversations.Clear();
+                _autoReplyHistory.Clear();
+            });
 
         	_rateLimit.Register(
                 RateLimitKey,
@@ -161,6 +217,8 @@ namespace Content.Server.Administration.Systems
         {
             if (e.NewStatus == SessionStatus.Disconnected)
             {
+                _autoReplyHistory.Remove(e.Session.UserId);
+
                 if (_activeConversations.TryGetValue(e.Session.UserId, out var lastMessageTime))
                 {
                     var timeSinceLastMessage = DateTime.Now - lastMessageTime;
@@ -710,6 +768,9 @@ namespace Content.Server.Administration.Systems
             var playSound = (!senderAHelpAdmin || message.PlaySound) && !message.AdminOnly;
             var msg = new BwoinkTextMessage(message.UserId, senderId, bwoinkText, playSound: playSound, adminOnly: message.AdminOnly);
 
+            var shouldTriage = _triageEnabled && !fromWebhook && senderId == message.UserId && !senderAHelpAdmin && !message.AdminOnly;
+            var triageCategory = shouldTriage ? ClassifyAHelpCategory(message.Text) : null;
+
             LogBwoink(msg);
 
             var admins = GetTargetAdmins();
@@ -769,6 +830,18 @@ namespace Content.Server.Administration.Systems
                     else
                         RaiseNetworkEvent(msg, session.Channel);
                 }
+
+                if (_autoReplyEnabled &&
+                    !string.IsNullOrWhiteSpace(triageCategory) &&
+                    TryGetAhelpAutoReply(triageCategory, out var autoReply) &&
+                    ShouldSendAutoReply(message.UserId, triageCategory))
+                {
+                    RaiseNetworkEvent(new BwoinkTextMessage(message.UserId,
+                            SystemUserId,
+                            autoReply,
+                            playSound: false),
+                        session.Channel);
+                }
             }
 
             var sendsWebhook = _webhookUrl != string.Empty;
@@ -795,7 +868,8 @@ namespace Content.Server.Administration.Systems
                     playedSound: playSound,
                     isDiscord: fromWebhook,
                     adminOnly: message.AdminOnly,
-                    noReceivers: nonAfkAdmins.Count == 0
+                    noReceivers: nonAfkAdmins.Count == 0,
+                    triageCategory: triageCategory
                 );
                 _messageQueues[msg.UserId].Enqueue(GenerateAHelpMessage(messageParams));
             }
@@ -830,6 +904,157 @@ namespace Content.Server.Administration.Systems
                 .ToList();
         }
 
+        private string? ClassifyAHelpCategory(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                return null;
+
+            var normalized = message.ToLowerInvariant();
+            var bestScore = 0;
+            string? bestCategory = null;
+
+            foreach (var category in DefaultAhelpTriageRules.Keys)
+            {
+                if (!TryGetActiveTriageKeywords(category, out var keywords))
+                    continue;
+
+                var score = 0;
+
+                foreach (var keyword in keywords)
+                {
+                    if (!normalized.Contains(keyword))
+                        continue;
+
+                    score += keyword.Contains(' ') ? 2 : 1;
+                }
+
+                if (score <= bestScore)
+                    continue;
+
+                bestScore = score;
+                bestCategory = category;
+            }
+
+            return bestScore > 0 ? bestCategory : null;
+        }
+
+        public IEnumerable<string> GetTriageCategories()
+        {
+            return DefaultAhelpTriageRules.Keys.OrderBy(k => k);
+        }
+
+        public bool TryGetTriageRuleKeywords(string category, out string keywords)
+        {
+            keywords = string.Empty;
+
+            if (!TryGetActiveTriageKeywords(category, out var activeKeywords))
+                return false;
+
+            keywords = string.Join(", ", activeKeywords);
+            return true;
+        }
+
+        public bool TrySetTriageRuleKeywords(string category, string? keywords)
+        {
+            if (!DefaultAhelpTriageRules.ContainsKey(category))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(keywords))
+            {
+                _triageRuleOverrides.Remove(category);
+                return true;
+            }
+
+            var parsed = keywords
+                .Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(k => k.Trim())
+                .Where(k => k.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            if (parsed.Length == 0)
+                return false;
+
+            _triageRuleOverrides[category] = parsed;
+            return true;
+        }
+
+        public void SetTriageEnabled(bool enabled)
+        {
+            _triageEnabled = enabled;
+        }
+
+        private bool TryGetActiveTriageKeywords(string category, out string[] keywords)
+        {
+            keywords = Array.Empty<string>();
+
+            if (_triageRuleOverrides.TryGetValue(category, out var overrideKeywords))
+            {
+                keywords = overrideKeywords;
+                return true;
+            }
+
+            if (!DefaultAhelpTriageRules.TryGetValue(category, out var defaultKeywords))
+                return false;
+
+            keywords = defaultKeywords;
+            return true;
+        }
+
+        private bool ShouldSendAutoReply(NetUserId userId, string category)
+        {
+            var sentCategories = _autoReplyHistory.GetOrNew(userId);
+            if (sentCategories.Contains(category))
+                return false;
+
+            sentCategories.Add(category);
+            return true;
+        }
+
+        public IEnumerable<string> GetAutoReplyCategories()
+        {
+            return AhelpAutoReplyLocKeysByCategory.Keys.OrderBy(k => k);
+        }
+
+        public bool TryGetAutoReplyTemplate(string category, out string template)
+        {
+            return TryGetAhelpAutoReply(category, out template);
+        }
+
+        public bool TrySetAutoReplyTemplate(string category, string? template)
+        {
+            if (!AhelpAutoReplyLocKeysByCategory.ContainsKey(category))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(template))
+            {
+                _autoReplyOverrides.Remove(category);
+                return true;
+            }
+
+            _autoReplyOverrides[category] = template.Trim();
+            return true;
+        }
+
+        public void SetAutoReplyEnabled(bool enabled)
+        {
+            _autoReplyEnabled = enabled;
+        }
+
+        private bool TryGetAhelpAutoReply(string category, out string autoReply)
+        {
+            autoReply = string.Empty;
+
+            if (_autoReplyOverrides.TryGetValue(category, out autoReply))
+                return true;
+
+            if (!AhelpAutoReplyLocKeysByCategory.TryGetValue(category, out var locKey))
+                return false;
+
+            autoReply = Loc.GetString(locKey);
+            return true;
+        }
+
         private DiscordRelayedData GenerateAHelpMessage(AHelpMessageParams parameters)
         {
             var stringbuilder = new StringBuilder();
@@ -853,6 +1078,10 @@ namespace Content.Server.Administration.Systems
                 stringbuilder.Append($" **{parameters.Username}:** ");
             else
                 stringbuilder.Append($" **{parameters.Username}** ");
+
+            if (!string.IsNullOrWhiteSpace(parameters.TriageCategory))
+                stringbuilder.Append($"**[TRIAGE: {parameters.TriageCategory}]** ");
+
             stringbuilder.Append(parameters.Message);
 
             return new DiscordRelayedData()
@@ -915,6 +1144,7 @@ namespace Content.Server.Administration.Systems
         public bool NoReceivers { get; set; }
         public bool IsDiscord { get; set; } // Frontier
         public string? Icon { get; set; }
+        public string? TriageCategory { get; set; }
 
         public AHelpMessageParams(
             string username,
@@ -926,7 +1156,8 @@ namespace Content.Server.Administration.Systems
             bool isDiscord = false, // Frontier
             bool adminOnly = false,
             bool noReceivers = false,
-            string? icon = null)
+            string? icon = null,
+            string? triageCategory = null)
         {
             Username = username;
             Message = message;
@@ -938,6 +1169,7 @@ namespace Content.Server.Administration.Systems
             AdminOnly = adminOnly;
             NoReceivers = noReceivers;
             Icon = icon;
+            TriageCategory = triageCategory;
         }
     }
 
