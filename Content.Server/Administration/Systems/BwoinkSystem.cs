@@ -11,6 +11,7 @@ using Content.Server.Afk;
 using Content.Server.Database;
 using Content.Server.Discord;
 using Content.Server.GameTicking;
+using Content.Server._NF.Bank;
 using Content.Server.Station.Systems;
 using Content.Server.Players.RateLimiting;
 using Content.Server.Shuttles.Components;
@@ -55,6 +56,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly StationSystem _station = default!;
         [Dependency] private readonly StationJobsSystem _stationJobs = default!;
         [Dependency] private readonly IPrototypeManager _prototype = default!;
+        [Dependency] private readonly BankSystem _bank = default!;
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -1722,11 +1724,68 @@ namespace Content.Server.Administration.Systems
                 return;
             }
 
-            // Note: Balance modifications are restricted to the BankSystem to maintain game integrity.
-            // Admins should use in-game bank ATMs or other legitimate channels for balance adjustments.
-            // This feature currently only supports viewing balances. Direct balance admin modification
-            // would require access to player profile data and proper transaction logging.
-            RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(message.OwnerUserId, 0, "not-supported"), session.Channel);
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var guid))
+            {
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(message.OwnerUserId ?? string.Empty, 0, "invalid-user"), session.Channel);
+                return;
+            }
+
+            var netId = new NetUserId(guid);
+            if (!_playerManager.TryGetSessionById(netId, out var targetSession))
+            {
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, 0, "user-offline"), session.Channel);
+                return;
+            }
+
+            if (!targetSession.AttachedEntity.HasValue)
+            {
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, 0, "user-no-entity"), session.Channel);
+                return;
+            }
+
+            var attached = targetSession.AttachedEntity.Value;
+            if (!TryComp<Content.Shared._NF.Bank.Components.BankAccountComponent>(attached, out var bankAccount))
+            {
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, 0, "no-bank-account"), session.Channel);
+                return;
+            }
+
+            if (message.Amount == 0)
+            {
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, bankAccount.Balance, "invalid-amount"), session.Channel);
+                return;
+            }
+
+            // Use BankSystem APIs to ensure both the component AND the player profile are updated.
+            // This is critical because bank balances are persisted via the player's character profile.
+            bool success;
+            if (message.Amount > 0)
+            {
+                success = _bank.TryBankDeposit(attached, message.Amount);
+            }
+            else
+            {
+                var withdrawAmount = -message.Amount;
+                success = _bank.TryBankWithdraw(attached, withdrawAmount);
+            }
+
+            // Re-read balance after operation
+            var newBalance = TryComp<Content.Shared._NF.Bank.Components.BankAccountComponent>(attached, out var updatedBank)
+                ? updatedBank.Balance
+                : 0;
+
+            if (!success)
+            {
+                _sawmill.Warning($"Admin {session.Name} ({session.UserId}) failed to modify {targetSession.Name}'s bank balance by {message.Amount} (reason: {message.Reason}). Current balance: {newBalance}");
+                RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, newBalance, "transaction-failed"), session.Channel);
+                return;
+            }
+
+            // Log the admin action with full audit trail
+            _sawmill.Info($"Admin {session.Name} ({session.UserId}) modified {targetSession.Name}'s bank balance by {message.Amount} (reason: {message.Reason}). New balance: {newBalance}");
+
+            RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, newBalance), session.Channel);
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)

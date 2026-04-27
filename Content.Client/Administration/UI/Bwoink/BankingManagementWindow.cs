@@ -78,29 +78,22 @@ namespace Content.Client.Administration.UI.Bwoink
                 HorizontalAlignment = HAlignment.Center,
             };
 
-            var infoLabel = new RichTextLabel();
-            var infoMsg = new FormattedMessage();
-            infoMsg.PushColor(Color.LightGray);
-            infoMsg.AddText(Loc.GetString("bwoink-banking-not-supported"));
-            infoMsg.Pop();
-            infoLabel.SetMessage(infoMsg);
-
             _addButton = new Button
             {
                 Text = Loc.GetString("bwoink-banking-add-button"),
                 MinWidth = 80,
-                Disabled = true,
                 StyleClasses = { "OpenRight" },
             };
+            _addButton.OnPressed += _ => OnAddMoney();
             buttonContainer.AddChild(_addButton);
 
             _removeButton = new Button
             {
                 Text = Loc.GetString("bwoink-banking-remove-button"),
                 MinWidth = 80,
-                Disabled = true,
                 StyleClasses = { "OpenLeft" },
             };
+            _removeButton.OnPressed += _ => OnRemoveMoney();
             buttonContainer.AddChild(_removeButton);
 
             _statusLabel = new RichTextLabel
@@ -126,9 +119,12 @@ namespace Content.Client.Administration.UI.Bwoink
 
             container.AddChild(_balanceLabel);
             container.AddChild(new BoxContainer { MinHeight = 8 });
-            container.AddChild(infoLabel);
-            container.AddChild(new BoxContainer { MinHeight = 8 });
+            container.AddChild(amountContainer);
+            container.AddChild(_reasonLabel);
+            container.AddChild(_reasonInput);
+            container.AddChild(new BoxContainer { MinHeight = 4 });
             container.AddChild(buttonContainer);
+            container.AddChild(_statusLabel);
             container.AddChild(closeButton);
 
             Contents.AddChild(container);
