@@ -12,6 +12,7 @@ using Content.Server.Database;
 using Content.Server.Discord;
 using Content.Server.GameTicking;
 using Content.Server._NF.Bank;
+using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.Players.RateLimiting;
 using Content.Shared.Administration;
@@ -1576,8 +1577,23 @@ namespace Content.Server.Administration.Systems
 
             foreach (var stationUid in _station.GetStations())
             {
-                var currentJobs = _stationJobs.GetJobs(stationUid);
-                var roundStartJobs = _stationJobs.GetRoundStartJobs(stationUid);
+                if (!TryComp<StationJobsComponent>(stationUid, out var stationJobs))
+                    continue;
+
+                IReadOnlyDictionary<ProtoId<JobPrototype>, int?> currentJobs;
+                IReadOnlyDictionary<ProtoId<JobPrototype>, int?> roundStartJobs;
+
+                try
+                {
+                    currentJobs = _stationJobs.GetJobs(stationUid, stationJobs);
+                    roundStartJobs = _stationJobs.GetRoundStartJobs(stationUid);
+                }
+                catch (ArgumentException)
+                {
+                    // Some entities can be tagged as stations without valid jobs data.
+                    // Skip them so admin stats remain available.
+                    continue;
+                }
 
                 foreach (var (jobId, maxSlots) in roundStartJobs)
                 {
