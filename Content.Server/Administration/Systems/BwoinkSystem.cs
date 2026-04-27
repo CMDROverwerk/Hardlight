@@ -18,6 +18,7 @@ using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Players.RateLimiting;
+using Content.Shared.Roles;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -186,6 +187,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<SetAhelpCategoryAutoReplyEnabledMessage>(OnSetAhelpCategoryAutoReplyEnabled);
             SubscribeNetworkEvent<SetAhelpCategoryTriageEnabledMessage>(OnSetAhelpCategoryTriageEnabled);
             SubscribeNetworkEvent<RequestPlayerShipInspectionMessage>(OnRequestPlayerShipInspection);
+            SubscribeNetworkEvent<RequestPlayerSnapshotMessage>(OnRequestPlayerSnapshot);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -1439,6 +1441,78 @@ namespace Content.Server.Administration.Systems
         private static bool TryParseUserId(string raw, out Guid guid)
         {
             return Guid.TryParse(raw, out guid);
+        }
+
+        // ---------- Player Recovery Snapshot (on-demand) ----------
+        private void OnRequestPlayerSnapshot(RequestPlayerSnapshotMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+                return;
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var guid))
+            {
+                RaiseNetworkEvent(
+                    new PlayerSnapshotResponseMessage(message.OwnerUserId ?? string.Empty, null, "invalid-owner"),
+                    session.Channel);
+                return;
+            }
+
+            var netId = new NetUserId(guid);
+            var online = _playerManager.TryGetSessionById(netId, out var targetSession);
+
+            EntityUid? attached = online ? targetSession!.AttachedEntity : null;
+            EntityUid? owned = null;
+            var hasMind = false;
+            string[] roleNames = Array.Empty<string>();
+
+            if (online && _minds.TryGetMind(targetSession!, out var mindId, out var mind))
+            {
+                hasMind = true;
+                owned = mind.OwnedEntity;
+                var roles = EntityManager.System<SharedRoleSystem>();
+                roleNames = roles.MindGetAllRoleInfo(mindId)
+                    .Select(r => r.Name ?? string.Empty)
+                    .Where(n => !string.IsNullOrEmpty(n))
+                    .ToArray();
+            }
+
+            var attachedName = TryGetEntityName(attached);
+            var ownedName = TryGetEntityName(owned);
+            var detached = attached.HasValue && owned.HasValue && attached.Value != owned.Value;
+
+            var worldPos = Vector2.Zero;
+            var mapName = "Unknown";
+            if (attached is { } a && TryComp<TransformComponent>(a, out var xform))
+            {
+                var ts = EntityManager.System<SharedTransformSystem>();
+                worldPos = ts.GetWorldPosition(xform);
+                if (xform.MapUid is { } mapUid && TryComp<MetaDataComponent>(mapUid, out var mapMeta))
+                    mapName = mapMeta.EntityName;
+            }
+
+            var snapshot = new PlayerSnapshot(
+                online: online,
+                hasMind: hasMind,
+                attachedEntityName: attachedName,
+                ownedEntityName: ownedName,
+                detachedFromBody: detached,
+                worldPosition: worldPos,
+                mapName: mapName,
+                roles: roleNames);
+
+            RaiseNetworkEvent(new PlayerSnapshotResponseMessage(ownerKey, snapshot), session.Channel);
+        }
+
+        private string TryGetEntityName(EntityUid? uid)
+        {
+            if (uid is not { } u || !TryComp<MetaDataComponent>(u, out var meta))
+                return string.Empty;
+            return meta.EntityName;
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)

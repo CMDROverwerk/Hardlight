@@ -14,6 +14,7 @@ namespace Content.Client.Administration.Systems
         public event EventHandler<BwoinkTextMessage>? OnBwoinkTextMessageRecieved;
         public event Action<AhelpAdminConfigState>? AhelpAdminConfigUpdated;
         public event Action<PlayerShipInspectionResponseMessage>? PlayerShipInspectionReceived;
+        public event Action<PlayerSnapshotResponseMessage>? PlayerSnapshotReceived;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
@@ -23,6 +24,7 @@ namespace Content.Client.Administration.Systems
             base.Initialize();
             SubscribeNetworkEvent<AhelpAdminConfigStateMessage>(OnAhelpAdminConfigState);
             SubscribeNetworkEvent<PlayerShipInspectionResponseMessage>(OnPlayerShipInspection);
+            SubscribeNetworkEvent<PlayerSnapshotResponseMessage>(OnPlayerSnapshot);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -41,9 +43,19 @@ namespace Content.Client.Administration.Systems
             PlayerShipInspectionReceived?.Invoke(message);
         }
 
+        private void OnPlayerSnapshot(PlayerSnapshotResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerSnapshotReceived?.Invoke(message);
+        }
+
         public void RequestPlayerShipInspection(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerShipInspectionMessage(player.UserId.ToString()));
+        }
+
+        public void RequestPlayerSnapshot(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestPlayerSnapshotMessage(player.UserId.ToString()));
         }
 
         public void RequestAhelpAdminConfig()

@@ -63,3 +63,6 @@ bwoink-triage-action-inspect-ships = Inspect Ships
 bwoink-triage-ship-inspect-error = Ship inspection failed.
 bwoink-triage-ship-inspect-none = No ships found for this player.
 bwoink-triage-ship-inspect-header = Ships ({$count}):
+bwoink-triage-action-snapshot = Snapshot
+bwoink-triage-snapshot-error = Snapshot failed.
+bwoink-triage-snapshot-header = Player snapshot:

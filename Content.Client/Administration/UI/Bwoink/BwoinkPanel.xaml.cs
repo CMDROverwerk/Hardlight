@@ -147,6 +147,7 @@ namespace Content.Client.Administration.UI.Bwoink
             var bwoinkSystem = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
             bwoinkSystem.AhelpAdminConfigUpdated += _ => RefreshTriageFromCache();
             bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
+            bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
         }
 
         private void OnPlayerShipInspectionReceived(PlayerShipInspectionResponseMessage response)
@@ -268,6 +269,15 @@ namespace Content.Client.Administration.UI.Bwoink
                     system.RequestPlayerShipInspection(channel);
                 }));
 
+            // Always-on shortcut: snapshot the player's current state (on-demand server query).
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-snapshot"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestPlayerSnapshot(channel);
+                }));
+
             // Category-specific shortcuts. Mapping is intentionally conservative;
             // each shortcut points to a command that is known to exist server-side.
             foreach (var extra in GetCategoryShortcuts(category))
@@ -291,6 +301,54 @@ namespace Content.Client.Administration.UI.Bwoink
         }
 
         private readonly record struct TriageShortcut(string LocaleKey, Func<string, string> CommandFactory);
+
+        private void OnPlayerSnapshotReceived(PlayerSnapshotResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            if (!string.IsNullOrEmpty(response.Error) || response.Snapshot is null)
+            {
+                var err = new FormattedMessage(1);
+                err.AddMarkupOrThrow($"[color=salmon]{Loc.GetString("bwoink-triage-snapshot-error")}[/color]");
+                TextOutput.AddMessage(err);
+                return;
+            }
+
+            var s = response.Snapshot;
+            var header = new FormattedMessage(1);
+            header.AddMarkupOrThrow($"[color=goldenrod]{Loc.GetString("bwoink-triage-snapshot-header")}[/color]");
+            TextOutput.AddMessage(header);
+
+            var statusChip = s.Online ? "[color=lightgreen]online[/color]" : "[color=salmon]offline[/color]";
+            var mindChip = s.HasMind ? "[color=lightgreen]has mind[/color]" : "[color=salmon]no mind[/color]";
+            var detachedChip = s.DetachedFromBody ? " [color=orange](detached from body)[/color]" : string.Empty;
+
+            var attachedDisplay = string.IsNullOrEmpty(s.AttachedEntityName) ? "—" : s.AttachedEntityName;
+            var ownedDisplay = string.IsNullOrEmpty(s.OwnedEntityName) ? "—" : s.OwnedEntityName;
+
+            var line1 = new FormattedMessage(1);
+            line1.AddMarkupOrThrow($"  status: {statusChip}, {mindChip}{detachedChip}");
+            TextOutput.AddMessage(line1);
+
+            var line2 = new FormattedMessage(1);
+            line2.AddMarkupOrThrow($"  attached: [color=white]{attachedDisplay}[/color]   body: [color=white]{ownedDisplay}[/color]");
+            TextOutput.AddMessage(line2);
+
+            var line3 = new FormattedMessage(1);
+            line3.AddMarkupOrThrow($"  location: {s.MapName} @ ({s.WorldPosition.X:F0}, {s.WorldPosition.Y:F0})");
+            TextOutput.AddMessage(line3);
+
+            if (s.Roles.Length > 0)
+            {
+                var line4 = new FormattedMessage(1);
+                line4.AddMarkupOrThrow($"  roles: [color=cyan]{string.Join(", ", s.Roles)}[/color]");
+                TextOutput.AddMessage(line4);
+            }
+        }
 
         private static IEnumerable<TriageShortcut> GetCategoryShortcuts(string category)
         {
