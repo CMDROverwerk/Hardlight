@@ -52,3 +52,10 @@ bwoink-auto-reply-npc-vent-critter-monster = Auto-reply: this sounds like an NPC
 bwoink-auto-reply-self-antag-rule = Auto-reply: this appears rule-related. Please include a brief timeline of events and the players involved.
 bwoink-auto-reply-antag-objective = Auto-reply: this appears to be an objective issue. Please include objective text and what part failed (spawn/update/completion).
 bwoink-auto-reply-time-transfer = Auto-reply: this looks like a time transfer request. Please include source character/account details and destination target.
+
+# Triage shortcut bar (admin-side bwoink panel).
+bwoink-triage-suggested-prefix = Suggested:
+bwoink-triage-action-player-panel = Player Panel
+bwoink-triage-action-respawn = Respawn
+bwoink-triage-action-follow = Follow
+bwoink-triage-action-notes = Notes
