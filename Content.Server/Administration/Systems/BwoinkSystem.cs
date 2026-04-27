@@ -781,6 +781,17 @@ namespace Content.Server.Administration.Systems
                 foreach (var channel in admins)
                 {
                     RaiseNetworkEvent(msg, channel);
+
+                    if (!string.IsNullOrWhiteSpace(triageCategory))
+                    {
+                        var triageText = Loc.GetString("bwoink-message-triage", ("category", triageCategory));
+                        var triageMsg = new BwoinkTextMessage(message.UserId,
+                            SystemUserId,
+                            triageText,
+                            playSound: false,
+                            adminOnly: true);
+                        RaiseNetworkEvent(triageMsg, channel);
+                    }
                 }
             }
 

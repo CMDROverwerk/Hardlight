@@ -32,6 +32,7 @@ bwoink-system-player-banned = has been banned for: {$banReason}
 
 bwoink-message-admin-only = (Admin Only)
 bwoink-message-silent = (S)
+bwoink-message-triage = Triage: {$category}
 
 bwoink-auto-reply-ship-saving-loading = Auto-reply: this looks like a ship save/load issue. Please include the ship name, location, and whether restoring from backup worked.
 bwoink-auto-reply-ship-knotting-collision-spawn = Auto-reply: this sounds like a ship collision/spawn issue. Please include both ship names, your sector/coords, and whether either ship was moving.
