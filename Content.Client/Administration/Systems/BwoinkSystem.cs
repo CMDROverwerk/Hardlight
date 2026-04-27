@@ -12,11 +12,86 @@ namespace Content.Client.Administration.Systems
         [Dependency] private readonly IGameTiming _timing = default!;
 
         public event EventHandler<BwoinkTextMessage>? OnBwoinkTextMessageRecieved;
+        public event Action<AhelpAdminConfigState>? AhelpAdminConfigUpdated;
+
+        public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
+
+        public override void Initialize()
+        {
+            base.Initialize();
+            SubscribeNetworkEvent<AhelpAdminConfigStateMessage>(OnAhelpAdminConfigState);
+        }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
         {
             OnBwoinkTextMessageRecieved?.Invoke(this, message);
+        }
+
+        private void OnAhelpAdminConfigState(AhelpAdminConfigStateMessage message, EntitySessionEventArgs eventArgs)
+        {
+            CurrentAhelpAdminConfig = message.State;
+            AhelpAdminConfigUpdated?.Invoke(message.State);
+        }
+
+        public void RequestAhelpAdminConfig()
+        {
+            RaiseNetworkEvent(new RequestAhelpAdminStateMessage());
+        }
+
+        public void SetAhelpAutoReplyEnabled(bool enabled)
+        {
+            RaiseNetworkEvent(new SetAhelpAutoReplyEnabledMessage(enabled));
+        }
+
+        public void SetAhelpTriageEnabled(bool enabled)
+        {
+            RaiseNetworkEvent(new SetAhelpTriageEnabledMessage(enabled));
+        }
+
+        public void SetAhelpAutoReplyBotName(string botName)
+        {
+            RaiseNetworkEvent(new SetAhelpAutoReplyBotNameMessage(botName));
+        }
+
+        public void SetAhelpCategoryAutoReplyEnabled(string category, bool enabled)
+        {
+            RaiseNetworkEvent(new SetAhelpCategoryAutoReplyEnabledMessage(category, enabled));
+        }
+
+        public void SetAhelpCategoryTriageEnabled(string category, bool enabled)
+        {
+            RaiseNetworkEvent(new SetAhelpCategoryTriageEnabledMessage(category, enabled));
+        }
+
+        public void AddOrRestoreAhelpCategory(string category, string template, string keywords)
+        {
+            RaiseNetworkEvent(new AddOrRestoreAhelpCategoryMessage(category, template, keywords));
+        }
+
+        public void RemoveAhelpCategory(string category)
+        {
+            RaiseNetworkEvent(new RemoveAhelpCategoryMessage(category));
+        }
+
+        public void SetAhelpAutoReplyTemplate(string category, string template)
+        {
+            RaiseNetworkEvent(new SetAhelpAutoReplyTemplateMessage(category, template));
+        }
+
+        public void ResetAhelpAutoReplyTemplate(string category)
+        {
+            RaiseNetworkEvent(new ResetAhelpAutoReplyTemplateMessage(category));
+        }
+
+        public void SetAhelpTriageKeywords(string category, string keywords)
+        {
+            RaiseNetworkEvent(new SetAhelpTriageKeywordsMessage(category, keywords));
+        }
+
+        public void ResetAhelpTriageKeywords(string category)
+        {
+            RaiseNetworkEvent(new ResetAhelpTriageKeywordsMessage(category));
         }
 
         public void Send(NetUserId channelId, string text, bool playSound, bool adminOnly)

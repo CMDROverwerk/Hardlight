@@ -44,6 +44,25 @@ admin-tools-ahelp-load = Show Current Template
 admin-tools-ahelp-save = Save Override
 admin-tools-ahelp-reset = Reset To Default
 admin-tools-ahelp-note = Categories are edited live for this server runtime. Use Reset To Default to clear an override.
+admin-tools-ahelp-refresh = Refresh
+admin-tools-ahelp-state-loading = Auto-reply state loading...
+admin-tools-ahelp-state-enabled = Auto-reply is enabled
+admin-tools-ahelp-state-disabled = Auto-reply is disabled
+admin-tools-ahelp-bot-name = Bot Display Name
+admin-tools-ahelp-bot-name-placeholder = Helper Bot
+admin-tools-ahelp-bot-name-save = Save Bot Name
+admin-tools-ahelp-rule-state-loading = Rule state loading...
+admin-tools-ahelp-rule-state-unselected = Select a category to manage this auto-reply rule.
+admin-tools-ahelp-rule-state-enabled = Selected auto-reply rule is enabled
+admin-tools-ahelp-rule-state-disabled = Selected auto-reply rule is disabled
+admin-tools-ahelp-rule-enable = Enable Rule
+admin-tools-ahelp-rule-disable = Disable Rule
+admin-tools-ahelp-new-category = Category Name
+admin-tools-ahelp-new-category-placeholder = New custom category name
+admin-tools-ahelp-add-category = Add / Restore
+admin-tools-ahelp-remove-category = Remove Selected
+admin-tools-ahelp-custom-tag =  [custom]
+admin-tools-ahelp-disabled-tag =  [off]
 
 admin-tools-section-triage = AHelp Triage Rules
 admin-tools-triage-enable = Enable Triage
@@ -56,6 +75,15 @@ admin-tools-triage-load = Show Active Rule
 admin-tools-triage-save = Save Rule Override
 admin-tools-triage-reset = Reset Rule To Default
 admin-tools-triage-note = Triage keyword rules are edited live for this server runtime. Separate keywords with commas or semicolons.
+admin-tools-triage-state-loading = Triage state loading...
+admin-tools-triage-state-enabled = Triage is enabled
+admin-tools-triage-state-disabled = Triage is disabled
+admin-tools-triage-rule-state-loading = Rule state loading...
+admin-tools-triage-rule-state-unselected = Select a category to manage this triage rule.
+admin-tools-triage-rule-state-enabled = Selected triage rule is enabled
+admin-tools-triage-rule-state-disabled = Selected triage rule is disabled
+admin-tools-triage-rule-enable = Enable Rule
+admin-tools-triage-rule-disable = Disable Rule
 
 admin-tools-vote-restart-tooltip = Starts a server-wide round restart vote. Requires confirmation.
 admin-tools-vote-preset-tooltip = Starts a vote to change the round preset. Requires confirmation.
@@ -79,3 +107,18 @@ admin-tools-saved-delete = Delete
 admin-tools-saved-delete-tooltip = Remove the selected saved command. Requires confirmation.
 admin-tools-saved-note = Saved commands persist across sessions on this client. They run with your current admin permissions, so review before using.
 admin-tools-saved-write-error = Failed to write admin saved commands file.
+
+# Sub-tab titles for the integrated Admin Tools tab
+admin-tools-tab-quick = Quick Tools
+admin-tools-tab-votes = Votes
+admin-tools-tab-ships = Ships
+admin-tools-tab-ahelp = AHelp
+admin-tools-tab-macros = Macros
+
+# Vote sub-sections
+admin-tools-subsection-custom-vote = Custom Vote
+admin-tools-subsection-cancel-vote = Cancel Active Vote
+
+# AHelp shared category selector
+admin-tools-ahelp-shared-category = AHelp Category
+admin-tools-ahelp-shared-category-desc = Select a category. Used by both Auto-Reply and Triage sections below.

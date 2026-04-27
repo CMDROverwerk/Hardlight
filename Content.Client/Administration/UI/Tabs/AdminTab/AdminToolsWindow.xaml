@@ -37,17 +37,17 @@
             </GridContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Label Text="{Loc admin-tools-custom-vote-title}" MinWidth="120" />
-                <LineEdit Name="CustomVoteTitle" HorizontalExpand="True" Placeholder="{Loc admin-tools-custom-vote-title-placeholder}" />
+                <LineEdit Name="CustomVoteTitle" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-custom-vote-title-placeholder}" />
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Label Text="{Loc admin-tools-custom-vote-options}" MinWidth="120" />
-                <LineEdit Name="CustomVoteOptions" HorizontalExpand="True" Placeholder="{Loc admin-tools-custom-vote-options-placeholder}" />
+                <LineEdit Name="CustomVoteOptions" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-custom-vote-options-placeholder}" />
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Button Name="CreateCustomVoteButton" Text="{Loc admin-tools-custom-vote-create}" />
                 <Control HorizontalExpand="True" />
                 <Label Text="{Loc admin-tools-cancel-vote-id}" />
-                <LineEdit Name="CancelVoteId" MinWidth="100" Placeholder="{Loc admin-tools-cancel-vote-id-placeholder}" />
+                <LineEdit Name="CancelVoteId" MinWidth="100" PlaceHolder="{Loc admin-tools-cancel-vote-id-placeholder}" />
                 <controls:ConfirmButton Name="CancelVoteButton"
                                         Text="{Loc admin-tools-cancel-vote}"
                                         ConfirmationText="{Loc admin-player-actions-confirm}"
@@ -61,7 +61,7 @@
             <Label Text="{Loc admin-tools-section-ships-desc}" StyleClasses="LabelSubText" />
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Label Text="{Loc admin-tools-ship-deed-id}" MinWidth="120" />
-                <LineEdit Name="ShipDeedId" MinWidth="140" Placeholder="{Loc admin-tools-ship-deed-id-placeholder}" />
+                <LineEdit Name="ShipDeedId" MinWidth="140" PlaceHolder="{Loc admin-tools-ship-deed-id-placeholder}" />
                 <controls:ConfirmButton Name="SaveShipButton"
                                         Text="{Loc admin-tools-ship-save}"
                                         ConfirmationText="{Loc admin-player-actions-confirm}"
@@ -89,7 +89,7 @@
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Label Text="{Loc admin-tools-ahelp-template}" MinWidth="120" />
-                <LineEdit Name="AutoReplyTemplate" HorizontalExpand="True" Placeholder="{Loc admin-tools-ahelp-template-placeholder}" />
+                <LineEdit Name="AutoReplyTemplate" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-ahelp-template-placeholder}" />
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Button Name="AutoReplyLoadButton" Text="{Loc admin-tools-ahelp-load}" />
@@ -118,7 +118,7 @@
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Label Text="{Loc admin-tools-triage-keywords}" MinWidth="120" />
-                <LineEdit Name="TriageKeywords" HorizontalExpand="True" Placeholder="{Loc admin-tools-triage-keywords-placeholder}" />
+                <LineEdit Name="TriageKeywords" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-triage-keywords-placeholder}" />
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                 <Button Name="TriageLoadButton" Text="{Loc admin-tools-triage-load}" />
@@ -138,11 +138,11 @@
                 <BoxContainer Orientation="Vertical" SeparationOverride="6" HorizontalExpand="True">
                     <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                         <Label Text="{Loc admin-tools-saved-name}" MinWidth="120" />
-                        <LineEdit Name="SavedCommandName" HorizontalExpand="True" Placeholder="{Loc admin-tools-saved-name-placeholder}" />
+                        <LineEdit Name="SavedCommandName" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-saved-name-placeholder}" />
                     </BoxContainer>
                     <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                         <Label Text="{Loc admin-tools-saved-command}" MinWidth="120" />
-                        <LineEdit Name="SavedCommandText" HorizontalExpand="True" Placeholder="{Loc admin-tools-saved-command-placeholder}" />
+                        <LineEdit Name="SavedCommandText" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-saved-command-placeholder}" />
                     </BoxContainer>
                     <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                         <Button Name="SavedCommandRunButton"

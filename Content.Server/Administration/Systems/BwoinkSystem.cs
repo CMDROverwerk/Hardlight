@@ -125,11 +125,18 @@ namespace Content.Server.Administration.Systems
 
         private int _maxAdditionalChars;
         private readonly Dictionary<NetUserId, DateTime> _activeConversations = new();
-        private readonly Dictionary<NetUserId, HashSet<string>> _autoReplyHistory = new();
+        private readonly HashSet<NetUserId> _automatedAhelpHistory = new();
         private readonly Dictionary<string, string> _autoReplyOverrides = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string[]> _triageRuleOverrides = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _customAutoReplyTemplates = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string[]> _customTriageRules = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _removedAutoReplyCategories = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _removedTriageCategories = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _enabledAutoReplyCategories = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _enabledTriageCategories = new(StringComparer.OrdinalIgnoreCase);
         private bool _autoReplyEnabled = true;
         private bool _triageEnabled = true;
+        private string _autoReplyBotName = "Auto-Reply";
 
         public bool AutoReplyEnabled => _autoReplyEnabled;
         public bool TriageEnabled => _triageEnabled;
@@ -160,10 +167,22 @@ namespace Content.Server.Administration.Systems
 
             SubscribeLocalEvent<GameRunLevelChangedEvent>(OnGameRunLevelChanged);
             SubscribeNetworkEvent<BwoinkClientTypingUpdated>(OnClientTypingUpdated);
+            SubscribeNetworkEvent<RequestAhelpAdminStateMessage>(OnAhelpAdminStateRequested);
+            SubscribeNetworkEvent<SetAhelpAutoReplyEnabledMessage>(OnSetAhelpAutoReplyEnabled);
+            SubscribeNetworkEvent<SetAhelpTriageEnabledMessage>(OnSetAhelpTriageEnabled);
+            SubscribeNetworkEvent<AddOrRestoreAhelpCategoryMessage>(OnAddOrRestoreAhelpCategory);
+            SubscribeNetworkEvent<RemoveAhelpCategoryMessage>(OnRemoveAhelpCategory);
+            SubscribeNetworkEvent<SetAhelpAutoReplyTemplateMessage>(OnSetAhelpAutoReplyTemplate);
+            SubscribeNetworkEvent<ResetAhelpAutoReplyTemplateMessage>(OnResetAhelpAutoReplyTemplate);
+            SubscribeNetworkEvent<SetAhelpTriageKeywordsMessage>(OnSetAhelpTriageKeywords);
+            SubscribeNetworkEvent<ResetAhelpTriageKeywordsMessage>(OnResetAhelpTriageKeywords);
+            SubscribeNetworkEvent<SetAhelpAutoReplyBotNameMessage>(OnSetAhelpAutoReplyBotName);
+            SubscribeNetworkEvent<SetAhelpCategoryAutoReplyEnabledMessage>(OnSetAhelpCategoryAutoReplyEnabled);
+            SubscribeNetworkEvent<SetAhelpCategoryTriageEnabledMessage>(OnSetAhelpCategoryTriageEnabled);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
-                _autoReplyHistory.Clear();
+                _automatedAhelpHistory.Clear();
             });
 
         	_rateLimit.Register(
@@ -217,8 +236,6 @@ namespace Content.Server.Administration.Systems
         {
             if (e.NewStatus == SessionStatus.Disconnected)
             {
-                _autoReplyHistory.Remove(e.Session.UserId);
-
                 if (_activeConversations.TryGetValue(e.Session.UserId, out var lastMessageTime))
                 {
                     var timeSinceLastMessage = DateTime.Now - lastMessageTime;
@@ -768,7 +785,8 @@ namespace Content.Server.Administration.Systems
             var playSound = (!senderAHelpAdmin || message.PlaySound) && !message.AdminOnly;
             var msg = new BwoinkTextMessage(message.UserId, senderId, bwoinkText, playSound: playSound, adminOnly: message.AdminOnly);
 
-            var shouldTriage = _triageEnabled && !fromWebhook && senderId == message.UserId && !senderAHelpAdmin && !message.AdminOnly;
+            var shouldProcessAutomatedAhelp = !fromWebhook && senderId == message.UserId && !senderAHelpAdmin && !message.AdminOnly && ShouldProcessAutomatedAhelp(message.UserId);
+            var shouldTriage = _triageEnabled && shouldProcessAutomatedAhelp;
             var triageCategory = shouldTriage ? ClassifyAHelpCategory(message.Text) : null;
 
             LogBwoink(msg);
@@ -842,14 +860,16 @@ namespace Content.Server.Administration.Systems
                         RaiseNetworkEvent(msg, session.Channel);
                 }
 
-                if (_autoReplyEnabled &&
+                if (shouldProcessAutomatedAhelp &&
+                    _autoReplyEnabled &&
                     !string.IsNullOrWhiteSpace(triageCategory) &&
-                    TryGetAhelpAutoReply(triageCategory, out var autoReply) &&
-                    ShouldSendAutoReply(message.UserId, triageCategory))
+                    TryGetAhelpAutoReply(triageCategory, out var autoReply))
                 {
+                    var escapedBotName = FormattedMessage.EscapeText(_autoReplyBotName);
+                    var autoReplyText = $"{escapedBotName}: {autoReply}";
                     RaiseNetworkEvent(new BwoinkTextMessage(message.UserId,
                             SystemUserId,
-                            autoReply,
+                            autoReplyText,
                             playSound: false),
                         session.Channel);
                 }
@@ -951,14 +971,18 @@ namespace Content.Server.Administration.Systems
 
         public IEnumerable<string> GetTriageCategories()
         {
-            return DefaultAhelpTriageRules.Keys.OrderBy(k => k);
+            return DefaultAhelpTriageRules.Keys
+                .Where(k => !_removedTriageCategories.Contains(k))
+                .Concat(_customTriageRules.Keys)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(k => k);
         }
 
         public bool TryGetTriageRuleKeywords(string category, out string keywords)
         {
             keywords = string.Empty;
 
-            if (!TryGetActiveTriageKeywords(category, out var activeKeywords))
+            if (!TryGetStoredTriageKeywords(category, out var activeKeywords))
                 return false;
 
             keywords = string.Join(", ", activeKeywords);
@@ -967,7 +991,26 @@ namespace Content.Server.Administration.Systems
 
         public bool TrySetTriageRuleKeywords(string category, string? keywords)
         {
-            if (!DefaultAhelpTriageRules.ContainsKey(category))
+            category = category.Trim();
+            if (category.Length == 0)
+                return false;
+
+            if (_customTriageRules.ContainsKey(category))
+            {
+                if (string.IsNullOrWhiteSpace(keywords))
+                {
+                    _customTriageRules.Remove(category);
+                    return true;
+                }
+
+                if (!TryParseTriageKeywords(keywords, out var customKeywords))
+                    return false;
+
+                _customTriageRules[category] = customKeywords;
+                return true;
+            }
+
+            if (!DefaultAhelpTriageRules.ContainsKey(category) || _removedTriageCategories.Contains(category))
                 return false;
 
             if (string.IsNullOrWhiteSpace(keywords))
@@ -976,14 +1019,7 @@ namespace Content.Server.Administration.Systems
                 return true;
             }
 
-            var parsed = keywords
-                .Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(k => k.Trim())
-                .Where(k => k.Length > 0)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray();
-
-            if (parsed.Length == 0)
+            if (!TryParseTriageKeywords(keywords, out var parsed))
                 return false;
 
             _triageRuleOverrides[category] = parsed;
@@ -995,9 +1031,41 @@ namespace Content.Server.Administration.Systems
             _triageEnabled = enabled;
         }
 
+        public bool SetTriageRuleEnabled(string category, bool enabled)
+        {
+            category = category.Trim();
+            if (category.Length == 0 || !TryGetStoredTriageKeywords(category, out _))
+                return false;
+
+            if (enabled)
+                return _enabledTriageCategories.Add(category);
+
+            return _enabledTriageCategories.Remove(category);
+        }
+
         private bool TryGetActiveTriageKeywords(string category, out string[] keywords)
         {
+            if (!_enabledTriageCategories.Contains(category))
+            {
+                keywords = Array.Empty<string>();
+                return false;
+            }
+
+            return TryGetStoredTriageKeywords(category, out keywords);
+        }
+
+        private bool TryGetStoredTriageKeywords(string category, out string[] keywords)
+        {
             keywords = Array.Empty<string>();
+
+            if (_customTriageRules.TryGetValue(category, out var customKeywords))
+            {
+                keywords = customKeywords;
+                return true;
+            }
+
+            if (_removedTriageCategories.Contains(category))
+                return false;
 
             if (_triageRuleOverrides.TryGetValue(category, out var overrideKeywords))
             {
@@ -1012,29 +1080,48 @@ namespace Content.Server.Administration.Systems
             return true;
         }
 
-        private bool ShouldSendAutoReply(NetUserId userId, string category)
+        private bool ShouldProcessAutomatedAhelp(NetUserId userId)
         {
-            var sentCategories = _autoReplyHistory.GetOrNew(userId);
-            if (sentCategories.Contains(category))
+            if (_automatedAhelpHistory.Contains(userId))
                 return false;
 
-            sentCategories.Add(category);
+            _automatedAhelpHistory.Add(userId);
             return true;
         }
 
         public IEnumerable<string> GetAutoReplyCategories()
         {
-            return AhelpAutoReplyLocKeysByCategory.Keys.OrderBy(k => k);
+            return AhelpAutoReplyLocKeysByCategory.Keys
+                .Where(k => !_removedAutoReplyCategories.Contains(k))
+                .Concat(_customAutoReplyTemplates.Keys)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(k => k);
         }
 
         public bool TryGetAutoReplyTemplate(string category, out string template)
         {
-            return TryGetAhelpAutoReply(category, out template);
+            return TryGetStoredAhelpAutoReply(category, out template);
         }
 
         public bool TrySetAutoReplyTemplate(string category, string? template)
         {
-            if (!AhelpAutoReplyLocKeysByCategory.ContainsKey(category))
+            category = category.Trim();
+            if (category.Length == 0)
+                return false;
+
+            if (_customAutoReplyTemplates.ContainsKey(category))
+            {
+                if (string.IsNullOrWhiteSpace(template))
+                {
+                    _customAutoReplyTemplates.Remove(category);
+                    return true;
+                }
+
+                _customAutoReplyTemplates[category] = template.Trim();
+                return true;
+            }
+
+            if (!AhelpAutoReplyLocKeysByCategory.ContainsKey(category) || _removedAutoReplyCategories.Contains(category))
                 return false;
 
             if (string.IsNullOrWhiteSpace(template))
@@ -1052,18 +1139,287 @@ namespace Content.Server.Administration.Systems
             _autoReplyEnabled = enabled;
         }
 
+        public bool SetAutoReplyRuleEnabled(string category, bool enabled)
+        {
+            category = category.Trim();
+            if (category.Length == 0 || !TryGetStoredAhelpAutoReply(category, out _))
+                return false;
+
+            if (enabled)
+                return _enabledAutoReplyCategories.Add(category);
+
+            return _enabledAutoReplyCategories.Remove(category);
+        }
+
+        public void SetAutoReplyBotName(string botName)
+        {
+            botName = botName.Trim();
+            _autoReplyBotName = string.IsNullOrWhiteSpace(botName) ? "Auto-Reply" : botName;
+        }
+
         private bool TryGetAhelpAutoReply(string category, out string autoReply)
+        {
+            if (!_enabledAutoReplyCategories.Contains(category))
+            {
+                autoReply = string.Empty;
+                return false;
+            }
+
+            return TryGetStoredAhelpAutoReply(category, out autoReply);
+        }
+
+        private bool TryGetStoredAhelpAutoReply(string category, out string autoReply)
         {
             autoReply = string.Empty;
 
-            if (_autoReplyOverrides.TryGetValue(category, out autoReply))
+            if (_customAutoReplyTemplates.TryGetValue(category, out var customReply))
+            {
+                autoReply = customReply;
                 return true;
+            }
+
+            if (_removedAutoReplyCategories.Contains(category))
+                return false;
+
+            if (_autoReplyOverrides.TryGetValue(category, out var overrideReply) && overrideReply is not null)
+            {
+                autoReply = overrideReply;
+                return true;
+            }
 
             if (!AhelpAutoReplyLocKeysByCategory.TryGetValue(category, out var locKey))
                 return false;
 
             autoReply = Loc.GetString(locKey);
             return true;
+        }
+
+        public bool TryAddOrRestoreAhelpCategory(string category, string template, string keywords)
+        {
+            category = category.Trim();
+            template = template.Trim();
+
+            if (category.Length == 0 || template.Length == 0)
+                return false;
+
+            if (!TryParseTriageKeywords(keywords, out var parsedKeywords))
+                return false;
+
+            if (AhelpAutoReplyLocKeysByCategory.ContainsKey(category))
+            {
+                _removedAutoReplyCategories.Remove(category);
+                _autoReplyOverrides[category] = template;
+            }
+            else
+            {
+                _customAutoReplyTemplates[category] = template;
+            }
+
+            if (DefaultAhelpTriageRules.ContainsKey(category))
+            {
+                _removedTriageCategories.Remove(category);
+                _triageRuleOverrides[category] = parsedKeywords;
+            }
+            else
+            {
+                _customTriageRules[category] = parsedKeywords;
+            }
+
+            return true;
+        }
+
+        public bool TryRemoveAhelpCategory(string category)
+        {
+            category = category.Trim();
+            if (category.Length == 0)
+                return false;
+
+            var changed = false;
+
+            changed |= _customAutoReplyTemplates.Remove(category);
+            changed |= _customTriageRules.Remove(category);
+            changed |= _autoReplyOverrides.Remove(category);
+            changed |= _triageRuleOverrides.Remove(category);
+            changed |= _enabledAutoReplyCategories.Remove(category);
+            changed |= _enabledTriageCategories.Remove(category);
+
+            if (AhelpAutoReplyLocKeysByCategory.ContainsKey(category))
+                changed |= _removedAutoReplyCategories.Add(category);
+
+            if (DefaultAhelpTriageRules.ContainsKey(category))
+                changed |= _removedTriageCategories.Add(category);
+
+            return changed;
+        }
+
+        private static bool TryParseTriageKeywords(string keywords, out string[] parsedKeywords)
+        {
+            parsedKeywords = keywords
+                .Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(k => k.Trim())
+                .Where(k => k.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            return parsedKeywords.Length > 0;
+        }
+
+        private bool CanManageAhelpConfig(ICommonSession? session)
+        {
+            return session != null && _adminManager.HasAdminFlag(session, AdminFlags.Admin);
+        }
+
+        private void SendAhelpAdminState(ICommonSession session)
+        {
+            var categories = GetAutoReplyCategories()
+                .Union(GetTriageCategories(), StringComparer.OrdinalIgnoreCase)
+                .OrderBy(category => category)
+                .Select(category =>
+                {
+                    var hasAutoReply = TryGetAutoReplyTemplate(category, out var template);
+                    var hasTriage = TryGetTriageRuleKeywords(category, out var keywords);
+                    var isDefault = AhelpAutoReplyLocKeysByCategory.ContainsKey(category) || DefaultAhelpTriageRules.ContainsKey(category);
+
+                    return new AhelpAdminCategoryState(
+                        category,
+                        hasAutoReply ? template : string.Empty,
+                        hasTriage ? keywords : string.Empty,
+                        isDefault,
+                        hasAutoReply,
+                        hasTriage,
+                        hasAutoReply && _enabledAutoReplyCategories.Contains(category),
+                        hasTriage && _enabledTriageCategories.Contains(category));
+                })
+                .ToArray();
+
+            RaiseNetworkEvent(new AhelpAdminConfigStateMessage(new AhelpAdminConfigState(
+                _autoReplyEnabled,
+                _triageEnabled,
+                _autoReplyBotName,
+                categories)), session);
+        }
+
+        private void OnAhelpAdminStateRequested(RequestAhelpAdminStateMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpAutoReplyEnabled(SetAhelpAutoReplyEnabledMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            SetAutoReplyEnabled(message.Enabled);
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpTriageEnabled(SetAhelpTriageEnabledMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            SetTriageEnabled(message.Enabled);
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpAutoReplyBotName(SetAhelpAutoReplyBotNameMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            SetAutoReplyBotName(message.BotName);
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpCategoryAutoReplyEnabled(SetAhelpCategoryAutoReplyEnabledMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!SetAutoReplyRuleEnabled(message.Category, message.Enabled))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpCategoryTriageEnabled(SetAhelpCategoryTriageEnabledMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!SetTriageRuleEnabled(message.Category, message.Enabled))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!TryAddOrRestoreAhelpCategory(message.Category, message.Template, message.Keywords))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnRemoveAhelpCategory(RemoveAhelpCategoryMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!TryRemoveAhelpCategory(message.Category))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpAutoReplyTemplate(SetAhelpAutoReplyTemplateMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!TrySetAutoReplyTemplate(message.Category, message.Template))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnResetAhelpAutoReplyTemplate(ResetAhelpAutoReplyTemplateMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!TrySetAutoReplyTemplate(message.Category, null))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnSetAhelpTriageKeywords(SetAhelpTriageKeywordsMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!TrySetTriageRuleKeywords(message.Category, message.Keywords))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
+        }
+
+        private void OnResetAhelpTriageKeywords(ResetAhelpTriageKeywordsMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            if (!TrySetTriageRuleKeywords(message.Category, null))
+                return;
+
+            SendAhelpAdminState(args.SenderSession!);
         }
 
         private DiscordRelayedData GenerateAHelpMessage(AHelpMessageParams parameters)
