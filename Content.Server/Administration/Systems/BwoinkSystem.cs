@@ -1821,14 +1821,55 @@ namespace Content.Server.Administration.Systems
                 else
                     auditKey = "bwoink-banking-audit-remove";
 
-                var auditText = Loc.GetString(auditKey,
+                var auditBody = Loc.GetString(auditKey,
                     ("amount", auditAmount),
                     ("balance", newBalance),
                     ("reason", auditReason));
 
-                var auditMessage = new BwoinkTextMessage(netId, session.UserId, auditText, playSound: false, adminOnly: true);
+                // Pre-styled in-game text: gold "🏦 Banking" tag + red admin name + body.
+                // We build the markup ourselves and dispatch directly to admins so the
+                // color/emoji aren't escaped by OnBwoinkInternal.
                 var senderAdmin = _adminManager.GetAdminData(session);
-                OnBwoinkInternal(auditMessage, session.UserId, senderAdmin, session.Name, session.Channel, userOnly: false, sendWebhook: true, fromWebhook: false);
+                var senderColor = senderAdmin is not null && senderAdmin.Flags == AdminFlags.Adminhelp
+                    ? "purple"
+                    : "red";
+                var adminPrefix = "";
+                if (_config.GetCVar(CCVars.AhelpAdminPrefix) && senderAdmin?.Title is not null)
+                    adminPrefix = $"[bold]\\[{senderAdmin.Title}\\][/bold] ";
+
+                var styledText =
+                    $"{Loc.GetString("bwoink-message-admin-only")} " +
+                    $"[color=gold][bold]\\[\U0001F3E6 Banking\\][/bold][/color] " +
+                    $"[color={senderColor}]{adminPrefix}{session.Name}[/color]: {auditBody}";
+
+                _activeConversations[netId] = DateTime.Now;
+
+                var auditMsg = new BwoinkTextMessage(netId, session.UserId, styledText, playSound: false, adminOnly: true);
+                LogBwoink(auditMsg);
+
+                foreach (var adminChannel in GetTargetAdmins())
+                    RaiseNetworkEvent(auditMsg, adminChannel);
+
+                // Discord relay: enqueue a plain-text variant for the webhook (admin-only).
+                if (_webhookUrl != string.Empty)
+                {
+                    if (!_messageQueues.ContainsKey(netId))
+                        _messageQueues[netId] = new Queue<DiscordRelayedData>();
+
+                    var nonAfkAdmins = GetNonAfkAdmins();
+                    var discordParams = new AHelpMessageParams(
+                        session.Name,
+                        auditBody,
+                        isAdmin: true,
+                        _gameTicker.RoundDuration().ToString("hh\\:mm\\:ss"),
+                        _gameTicker.RunLevel,
+                        playedSound: false,
+                        isDiscord: false,
+                        adminOnly: true,
+                        noReceivers: nonAfkAdmins.Count == 0,
+                        icon: ":bank:");
+                    _messageQueues[netId].Enqueue(GenerateAHelpMessage(discordParams));
+                }
             }
             catch (Exception ex)
             {
