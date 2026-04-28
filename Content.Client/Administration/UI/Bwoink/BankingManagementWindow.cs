@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Content.Client.Administration.Systems;
+using Content.Client.UserInterface.Controls;
 using Content.Shared.Administration;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -23,11 +24,14 @@ namespace Content.Client.Administration.UI.Bwoink
         private readonly LineEdit _reasonInput;
         private readonly Button _addButton;
         private readonly Button _removeButton;
+        private readonly ConfirmButton _confiscateButton;
         private readonly RichTextLabel _statusLabel;
+        private int _currentBalance;
 
         public BankingManagementWindow(string playerName, NetUserId playerUserId, int initialBalance)
         {
             _playerUserId = playerUserId;
+            _currentBalance = initialBalance;
             Title = Loc.GetString("bwoink-banking-window-title", ("name", playerName));
             MinSize = new Vector2(400, 300);
             SetSize = new Vector2(500, 350);
@@ -96,6 +100,17 @@ namespace Content.Client.Administration.UI.Bwoink
             _removeButton.OnPressed += _ => OnRemoveMoney();
             buttonContainer.AddChild(_removeButton);
 
+            _confiscateButton = new ConfirmButton
+            {
+                Text = Loc.GetString("bwoink-banking-confiscate-button"),
+                ConfirmationText = Loc.GetString("bwoink-banking-confiscate-confirm"),
+                ToolTip = Loc.GetString("bwoink-banking-confiscate-tooltip"),
+                MinWidth = 160,
+                Margin = new Thickness(8, 0, 0, 0),
+            };
+            _confiscateButton.OnPressed += _ => OnConfiscateAll();
+            buttonContainer.AddChild(_confiscateButton);
+
             _statusLabel = new RichTextLabel
             {
                 VerticalAlignment = VAlignment.Bottom,
@@ -143,6 +158,7 @@ namespace Content.Client.Administration.UI.Bwoink
 
         private void UpdateBalanceLabel(int balance)
         {
+            _currentBalance = balance;
             var msg = new FormattedMessage();
             msg.PushColor(Color.White);
             msg.AddText(Loc.GetString("bwoink-banking-balance-label") + " ");
@@ -183,11 +199,27 @@ namespace Content.Client.Administration.UI.Bwoink
             SendBankModification(-amount, reason);
         }
 
+        private void OnConfiscateAll()
+        {
+            if (_currentBalance <= 0)
+            {
+                SetStatus(Loc.GetString("bwoink-banking-confiscate-nothing"), Color.Salmon);
+                return;
+            }
+
+            var reason = string.IsNullOrWhiteSpace(_reasonInput.Text)
+                ? Loc.GetString("bwoink-banking-confiscate-reason-default")
+                : _reasonInput.Text;
+
+            SendBankModification(-_currentBalance, reason);
+        }
+
         private void SendBankModification(int amount, string reason)
         {
             SetStatus(Loc.GetString("bwoink-banking-sending"), Color.LightGray);
             _addButton.Disabled = true;
             _removeButton.Disabled = true;
+            _confiscateButton.Disabled = true;
 
             try
             {
@@ -199,6 +231,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 SetStatus(Loc.GetString("bwoink-banking-error-send"), Color.Salmon);
                 _addButton.Disabled = false;
                 _removeButton.Disabled = false;
+                _confiscateButton.Disabled = false;
             }
         }
 
@@ -209,6 +242,7 @@ namespace Content.Client.Administration.UI.Bwoink
 
             _addButton.Disabled = false;
             _removeButton.Disabled = false;
+            _confiscateButton.Disabled = false;
 
             if (!string.IsNullOrEmpty(response.Error))
             {
