@@ -34,3 +34,10 @@
   name: injector-mode-dynamic-name
   behavior: Dynamic
   transferAmounts: [5, 10, 15, 20]
+
+- type: injectorMode
+  id: InjectorModeDynamicInjectInterdyne
+  parent: InjectorModeBase
+  name: injector-mode-dynamic-name
+  behavior: Dynamic
+  transferAmounts: [5, 10, 15, 20, 30]
