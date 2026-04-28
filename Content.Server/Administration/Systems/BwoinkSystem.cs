@@ -37,6 +37,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Content.Shared.Maps;
 using Robust.Shared.Network;
+using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -69,6 +70,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly SharedMapSystem _mapSystem = default!;
         [Dependency] private readonly TurfSystem _turf = default!;
         [Dependency] private readonly ShipSaveSystem _shipSave = default!;
+        [Dependency] private readonly IMapManager _mapManager = default!;
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -1950,22 +1952,20 @@ namespace Content.Server.Administration.Systems
             var origin = transformSystem.GetWorldPosition(xform);
             var mapCoords = new MapCoordinates(origin, xform.MapID);
 
-            // Try random offsets in a ring around the ship until FTLFree accepts one.
-            // Use the ship's actual FTL range (which drops to the base 256 when power is off)
-            // so the search stays valid even for unpowered ships.
-            const int Attempts = 60;
-            var ftlRange = _shuttle.GetFTLRange(shipUid);
+            // Try random offsets around the ship — admin override ignores FTL range
+            // restrictions so this works even on unpowered ships. We do our own
+            // grid-clearance check (same logic as FTLFree) without the range gate.
+            const int Attempts = 80;
+            const float AdminMaxDist = 1000f;  // search up to 1 km
             var ftlBuffer = _shuttle.GetFTLBufferRange(shipUid);
-            var minDist = ftlBuffer + 20f;          // just past the ship's own footprint
-            var maxDist = MathF.Max(minDist + 10f, ftlRange - 10f); // stay within range
+            var minDist = ftlBuffer + 20f;     // just past the ship's own footprint
             Vector2? chosen = null;
             for (var i = 0; i < Attempts; i++)
             {
                 var angle = _random.NextFloat(0f, MathF.Tau);
-                var dist = minDist + (maxDist - minDist) * (i / (float)Attempts);
+                var dist = minDist + (AdminMaxDist - minDist) * (i / (float)Attempts);
                 var candidate = origin + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * dist;
-                var candidateCoords = new EntityCoordinates(mapUid, candidate);
-                if (_shuttle.FTLFree(shipUid, candidateCoords, Angle.Zero, null))
+                if (IsAdminFTLPositionClear(shipUid, xform.MapID, candidate, ftlBuffer))
                 {
                     chosen = candidate;
                     break;
@@ -2225,6 +2225,32 @@ namespace Content.Server.Administration.Systems
                 $"Admin {session.Name} ({session.UserId}) saved ship {shipName} ({GetNetEntity(shipUid)}) for owner {ownerKey}; evicted {evicted} player(s) to {evictDestName ?? "(no beacon)"}.");
 
             RaiseNetworkEvent(new SaveShipResponseMessage(ownerKey, true, null, shipName, evicted), session.Channel);
+        }
+
+        /// <summary>
+        ///     Admin-only FTL position check: verifies no other grid overlaps the
+        ///     candidate point (same grid-clearance logic as FTLFree) without
+        ///     enforcing the ship's powered FTL range limit.
+        /// </summary>
+        private bool IsAdminFTLPositionClear(EntityUid shuttleUid, MapId mapId, Vector2 position, float ftlBuffer)
+        {
+            var mapUid = _mapSystem.GetMap(mapId);
+            if (!mapUid.IsValid())
+                return false;
+
+            var grids = new List<Entity<MapGridComponent>>();
+            var circle = new PhysShapeCircle(ftlBuffer + SharedShuttleSystem.FTLBufferRange, position);
+            _mapManager.FindGridsIntersecting(mapId, circle, Robust.Shared.Physics.Transform.Empty,
+                ref grids, includeMap: false);
+
+            foreach (var grid in grids)
+            {
+                if (grid.Owner == shuttleUid)
+                    continue;
+                return false;
+            }
+
+            return true;
         }
 
         private bool TryFindOwnerShip(string ownerKey, out EntityUid shipUid, out EntityUid deedUid, out string shipName)
