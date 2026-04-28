@@ -78,6 +78,11 @@
                                             ConfirmationText="{Loc admin-player-actions-confirm}"
                                             ToolTip="{Loc admin-tools-cancel-vote-tooltip}" />
                 </BoxContainer>
+
+                <cc:HSeparator Margin="0 8 0 4" />
+                <Label Text="{Loc admin-tools-subsection-vote-audit}" />
+                <Label Text="{Loc admin-tools-subsection-vote-audit-desc}" StyleClasses="LabelSubText" />
+                <Button Name="VoteAuditOpenButton" Text="{Loc admin-tools-vote-audit-open}" ToolTip="{Loc admin-tools-vote-audit-open-tooltip}" />
             </BoxContainer>
         </ScrollContainer>
 

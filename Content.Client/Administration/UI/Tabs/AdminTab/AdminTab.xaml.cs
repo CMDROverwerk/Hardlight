@@ -81,6 +81,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 CreateMapVoteButton.OnPressed += _ => _console.ExecuteCommand("createvote Map");
                 CreateCustomVoteButton.OnPressed += _ => CreateCustomVote();
                 CancelVoteButton.OnPressed += _ => CancelVote();
+                VoteAuditOpenButton.OnPressed += _ => OpenVoteAudit();
 
                 SaveShipButton.OnPressed += _ => SaveShip();
 
@@ -280,6 +281,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         {
             CancelVoteButton.Disabled = CancelVoteId.Text.Trim().Length == 0;
         }
+
 
         private void UpdateSaveShipButton()
         {
@@ -514,6 +516,21 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 return;
 
             _console.ExecuteCommand($"cancelvote {voteId}");
+        }
+
+        private Content.Client.Administration.UI.Voting.VoteAuditWindow? _voteAuditWindow;
+
+        private void OpenVoteAudit()
+        {
+            if (_voteAuditWindow == null || _voteAuditWindow.Disposed)
+            {
+                _voteAuditWindow = new Content.Client.Administration.UI.Voting.VoteAuditWindow();
+                _voteAuditWindow.OpenCentered();
+            }
+            else
+            {
+                _voteAuditWindow.MoveToFront();
+            }
         }
 
         private void SaveShip()

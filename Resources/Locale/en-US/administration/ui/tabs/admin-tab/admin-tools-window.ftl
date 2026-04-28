@@ -117,6 +117,10 @@ admin-tools-tab-statistics = Statistics
 # Vote sub-sections
 admin-tools-subsection-custom-vote = Custom Vote
 admin-tools-subsection-cancel-vote = Cancel Active Vote
+admin-tools-subsection-vote-audit = Vote Audit
+admin-tools-subsection-vote-audit-desc = Browse active and recent votes, select one to see who voted for each option.
+admin-tools-vote-audit-open = Open Vote Audit
+admin-tools-vote-audit-open-tooltip = Opens the Vote Audit window – select any vote to see the per-option voter breakdown.
 
 # AHelp shared category selector
 admin-tools-ahelp-shared-category = AHelp Category
