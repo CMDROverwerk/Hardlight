@@ -102,6 +102,9 @@
     - id: PlushieSharkCaptain
     - id: PlushieSlimeVulp
     - id: PlushieThrongler
+    - id: PlushieShadekin
+    - id: PlushieSgaeyl
+    - id: PlushieVytian
 
 - type: entity
   id: CrateFunPlushie
