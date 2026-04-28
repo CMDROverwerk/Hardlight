@@ -21,6 +21,8 @@ namespace Content.Client.Administration.Systems
         public event Action<TeleportPlayerToStationResponseMessage>? PlayerTeleportedToStation;
         public event Action<UnstickPlayerShipPreviewResponseMessage>? PlayerShipUnstickPreviewReceived;
         public event Action<UnstickPlayerShipResponseMessage>? PlayerShipUnstuck;
+        public event Action<SaveShipPreviewResponseMessage>? PlayerShipSavePreviewReceived;
+        public event Action<SaveShipResponseMessage>? PlayerShipSaved;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
@@ -37,6 +39,8 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<TeleportPlayerToStationResponseMessage>(OnPlayerTeleportedToStation);
             SubscribeNetworkEvent<UnstickPlayerShipPreviewResponseMessage>(OnPlayerShipUnstickPreview);
             SubscribeNetworkEvent<UnstickPlayerShipResponseMessage>(OnPlayerShipUnstuck);
+            SubscribeNetworkEvent<SaveShipPreviewResponseMessage>(OnPlayerShipSavePreview);
+            SubscribeNetworkEvent<SaveShipResponseMessage>(OnPlayerShipSaved);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -85,6 +89,16 @@ namespace Content.Client.Administration.Systems
             PlayerShipUnstickPreviewReceived?.Invoke(message);
         }
 
+        private void OnPlayerShipSaved(SaveShipResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerShipSaved?.Invoke(message);
+        }
+
+        private void OnPlayerShipSavePreview(SaveShipPreviewResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerShipSavePreviewReceived?.Invoke(message);
+        }
+
         private void OnPlayerTeleportedToStation(TeleportPlayerToStationResponseMessage message, EntitySessionEventArgs eventArgs)
         {
             PlayerTeleportedToStation?.Invoke(message);
@@ -123,6 +137,16 @@ namespace Content.Client.Administration.Systems
         public void RequestUnstickPlayerShipPreview(NetUserId player)
         {
             RaiseNetworkEvent(new RequestUnstickPlayerShipPreviewMessage(player.UserId.ToString()));
+        }
+
+        public void RequestSaveShip(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestSaveShipMessage(player.UserId.ToString()));
+        }
+
+        public void RequestSaveShipPreview(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestSaveShipPreviewMessage(player.UserId.ToString()));
         }
 
         public void RequestTeleportPlayerToStation(NetUserId player)

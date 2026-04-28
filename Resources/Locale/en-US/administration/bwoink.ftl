@@ -107,3 +107,16 @@ bwoink-unstick-error-no-position = Ship has no valid map position.
 bwoink-unstick-error-no-clear-spot = Could not find a clear spot nearby. Try again or move the ship manually.
 bwoink-unstick-error-ftl-failed = FTL refused (see server log).
 bwoink-unstick-error-generic = Unstick failed for an unknown reason.
+
+bwoink-triage-action-save-ship = Save Ship
+bwoink-triage-popup-save-ship-title = Save Ship
+bwoink-save-ship-confirm = Are you sure you want to force-save [bold]{$ship}[/bold]? This will teleport everyone aboard to the medbay rescue beacon and deliver the ship file to the owner's client.
+bwoink-save-ship-confirm-button = Confirm Save Ship
+bwoink-save-ship-success = [color=lightgreen][bold]Saved[/bold][/color] [bold]{$ship}[/bold] — file sent to owner's client. Evicted {$evicted} player(s) to the medbay rescue beacon.
+bwoink-save-ship-error-not-authorized = You are not authorized to force-save player ships.
+bwoink-save-ship-error-empty-owner = No player owner ID provided.
+bwoink-save-ship-error-invalid-owner = Invalid player identifier for this ahelp channel.
+bwoink-save-ship-error-no-ship = No owned ship found for this player.
+bwoink-save-ship-error-owner-offline = Owner is offline — cannot deliver the ship file.
+bwoink-save-ship-error-save-failed = Ship save threw an exception (see server log).
+bwoink-save-ship-error-generic = Save Ship failed for an unknown reason.

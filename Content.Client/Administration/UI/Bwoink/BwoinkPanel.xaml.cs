@@ -27,6 +27,7 @@ namespace Content.Client.Administration.UI.Bwoink
         private string? _lastClassifiedText;
         private string? _lastClassifiedCategory;
         private string? _pendingUnstickPreviewOwner;
+        private string? _pendingSaveShipPreviewOwner;
 
         public int Unread { get; private set; } = 0;
         public DateTime LastMessage { get; private set; } = DateTime.MinValue;
@@ -153,6 +154,8 @@ namespace Content.Client.Administration.UI.Bwoink
                 bwoinkSystem.PlayerTeleportedToStation += OnPlayerTeleportedToStation;
                 bwoinkSystem.PlayerShipUnstickPreviewReceived += OnPlayerShipUnstickPreviewReceived;
                 bwoinkSystem.PlayerShipUnstuck += OnPlayerShipUnstuck;
+                bwoinkSystem.PlayerShipSavePreviewReceived += OnPlayerShipSavePreviewReceived;
+                bwoinkSystem.PlayerShipSaved += OnPlayerShipSaved;
             }
             catch
             {
@@ -309,6 +312,15 @@ namespace Content.Client.Administration.UI.Bwoink
                 {
                     var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
                     system.RequestTeleportPlayerToStation(channel);
+                }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-save-ship"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    _pendingSaveShipPreviewOwner = channel.UserId.ToString();
+                    system.RequestSaveShipPreview(channel);
                 }));
         }
 
@@ -515,6 +527,77 @@ namespace Content.Client.Administration.UI.Bwoink
                 system.RequestUnstickPlayerShip(channel);
             }, closeOnPressed: true);
             confirmWindow.OpenCentered();
+        }
+
+        private void OnPlayerShipSavePreviewReceived(SaveShipPreviewResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            if (!string.Equals(_pendingSaveShipPreviewOwner, response.OwnerUserId, StringComparison.Ordinal))
+                return;
+
+            _pendingSaveShipPreviewOwner = null;
+
+            if (!response.Success)
+            {
+                var errKey = response.Error switch
+                {
+                    "not-authorized" => "bwoink-save-ship-error-not-authorized",
+                    "empty-owner" => "bwoink-save-ship-error-empty-owner",
+                    "no-ship" => "bwoink-save-ship-error-no-ship",
+                    _ => "bwoink-save-ship-error-generic",
+                };
+
+                var failWindow = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-save-ship-title"));
+                failWindow.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
+                failWindow.OpenCentered();
+                return;
+            }
+
+            var shipName = string.IsNullOrWhiteSpace(response.ShipName) ? "Unknown" : response.ShipName;
+            var confirmSaveWindow = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-save-ship-title"));
+            confirmSaveWindow.AddMarkup(Loc.GetString("bwoink-save-ship-confirm", ("ship", shipName)));
+            confirmSaveWindow.AddActionButton(Loc.GetString("bwoink-save-ship-confirm-button"), () =>
+            {
+                var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                system.RequestSaveShip(channel);
+            }, closeOnPressed: true);
+            confirmSaveWindow.OpenCentered();
+        }
+
+        private void OnPlayerShipSaved(SaveShipResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-save-ship-title"));
+            if (response.Success)
+            {
+                window.AddMarkup(Loc.GetString("bwoink-save-ship-success",
+                    ("ship", response.ShipName ?? "Unknown"),
+                    ("evicted", response.EvictedCount)));
+            }
+            else
+            {
+                var errKey = response.Error switch
+                {
+                    "not-authorized" => "bwoink-save-ship-error-not-authorized",
+                    "invalid-owner" => "bwoink-save-ship-error-invalid-owner",
+                    "no-ship" => "bwoink-save-ship-error-no-ship",
+                    "owner-offline" => "bwoink-save-ship-error-owner-offline",
+                    "save-failed" => "bwoink-save-ship-error-save-failed",
+                    _ => "bwoink-save-ship-error-generic",
+                };
+                window.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
+            }
+            window.OpenCentered();
         }
 
         private void OnPlayerTeleportedToStation(TeleportPlayerToStationResponseMessage response)

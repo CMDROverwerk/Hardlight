@@ -27,6 +27,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared._HL.Rescue.Rescue;
+using Content.Server.Shuttles.Save;
 using JetBrains.Annotations;
 using Robust.Server.Player;
 using Robust.Shared;
@@ -67,6 +68,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly Robust.Shared.Random.IRobustRandom _random = default!;
         [Dependency] private readonly SharedMapSystem _mapSystem = default!;
         [Dependency] private readonly TurfSystem _turf = default!;
+        [Dependency] private readonly ShipSaveSystem _shipSave = default!;
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -202,6 +204,8 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestTeleportPlayerToStationMessage>(OnRequestTeleportPlayerToStation);
             SubscribeNetworkEvent<RequestUnstickPlayerShipPreviewMessage>(OnRequestUnstickPlayerShipPreview);
             SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
+            SubscribeNetworkEvent<RequestSaveShipPreviewMessage>(OnRequestSaveShipPreview);
+            SubscribeNetworkEvent<RequestSaveShipMessage>(OnRequestSaveShip);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -2090,6 +2094,174 @@ namespace Content.Server.Administration.Systems
                 : targetDeed.ShuttleName!;
 
             RaiseNetworkEvent(new UnstickPlayerShipPreviewResponseMessage(ownerKey, true, null, shipName), session.Channel);
+        }
+
+        private void OnRequestSaveShipPreview(RequestSaveShipPreviewMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new SaveShipPreviewResponseMessage(message.OwnerUserId, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey))
+            {
+                RaiseNetworkEvent(new SaveShipPreviewResponseMessage(message.OwnerUserId ?? string.Empty, false, "empty-owner"), session.Channel);
+                return;
+            }
+
+            if (!TryFindOwnerShip(ownerKey, out _, out _, out var shipName))
+            {
+                RaiseNetworkEvent(new SaveShipPreviewResponseMessage(ownerKey, false, "no-ship"), session.Channel);
+                return;
+            }
+
+            RaiseNetworkEvent(new SaveShipPreviewResponseMessage(ownerKey, true, null, shipName), session.Channel);
+        }
+
+        private void OnRequestSaveShip(RequestSaveShipMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new SaveShipResponseMessage(message.OwnerUserId, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var ownerGuid))
+            {
+                RaiseNetworkEvent(new SaveShipResponseMessage(message.OwnerUserId ?? string.Empty, false, "invalid-owner"), session.Channel);
+                return;
+            }
+
+            if (!TryFindOwnerShip(ownerKey, out var shipUid, out var deedUid, out var shipName))
+            {
+                RaiseNetworkEvent(new SaveShipResponseMessage(ownerKey, false, "no-ship"), session.Channel);
+                return;
+            }
+
+            var ownerNetId = new NetUserId(ownerGuid);
+            if (!_playerManager.TryGetSessionById(ownerNetId, out var ownerSession))
+            {
+                RaiseNetworkEvent(new SaveShipResponseMessage(ownerKey, false, "owner-offline", shipName), session.Channel);
+                return;
+            }
+
+            // 1) Evict everyone aboard the ship to a medbay rescue beacon.
+            EntityCoordinates? evictTarget = null;
+            string? evictDestName = null;
+
+            // Prefer the rescue beacon on the same station the ship is currently docked to (if any).
+            var shipStation = _station.GetOwningStation(shipUid);
+            if (shipStation is { } dockedStation && TryGetStationMedicalFultonBeaconCoordinates(dockedStation, out var dockedBeacon))
+            {
+                evictTarget = dockedBeacon;
+                evictDestName = "Medbay Rescue Beacon";
+            }
+            else if (TryGetAnyMedicalFultonBeaconCoordinates(out var anyBeacon))
+            {
+                evictTarget = anyBeacon;
+                evictDestName = "Medbay Rescue Beacon";
+            }
+
+            var transformSystem = EntityManager.System<SharedTransformSystem>();
+            var evicted = 0;
+
+            if (evictTarget is { } target)
+            {
+                foreach (var playerSession in _playerManager.Sessions)
+                {
+                    if (playerSession.AttachedEntity is not { } attached)
+                        continue;
+
+                    if (!TryComp<TransformComponent>(attached, out var attachedXform))
+                        continue;
+
+                    if (attachedXform.GridUid != shipUid)
+                        continue;
+
+                    try
+                    {
+                        transformSystem.SetCoordinates(attached, target);
+                        transformSystem.AttachToGridOrMap(attached);
+                        evicted++;
+                    }
+                    catch (Exception ex)
+                    {
+                        _sawmill.Warning($"Save Ship: failed to evict {playerSession.Name} from {shipName}: {ex}");
+                    }
+                }
+            }
+            else
+            {
+                _sawmill.Warning($"Save Ship: no medbay rescue beacon found, skipping eviction for {shipName}.");
+            }
+
+            // 2) Force a save to the owner's client.
+            try
+            {
+                _shipSave.RequestSaveShip(deedUid, ownerSession);
+            }
+            catch (Exception ex)
+            {
+                _sawmill.Warning($"Save Ship: RequestSaveShip threw for {shipName} owner {ownerKey}: {ex}");
+                RaiseNetworkEvent(new SaveShipResponseMessage(ownerKey, false, "save-failed", shipName, evicted), session.Channel);
+                return;
+            }
+
+            _sawmill.Info(
+                $"Admin {session.Name} ({session.UserId}) saved ship {shipName} ({GetNetEntity(shipUid)}) for owner {ownerKey}; evicted {evicted} player(s) to {evictDestName ?? "(no beacon)"}.");
+
+            RaiseNetworkEvent(new SaveShipResponseMessage(ownerKey, true, null, shipName, evicted), session.Channel);
+        }
+
+        private bool TryFindOwnerShip(string ownerKey, out EntityUid shipUid, out EntityUid deedUid, out string shipName)
+        {
+            shipUid = default;
+            deedUid = default;
+            shipName = "Unknown";
+
+            // Mirrors the Unstick path: the deed and the shuttle grid live on the same entity here.
+            var query = EntityQueryEnumerator<ShuttleDeedComponent, ShuttleComponent>();
+            while (query.MoveNext(out var uid, out var deed, out _))
+            {
+                if (!string.Equals(deed.OwnerUserId, ownerKey, StringComparison.Ordinal))
+                    continue;
+
+                shipUid = uid;
+                deedUid = uid;
+                shipName = string.IsNullOrWhiteSpace(deed.ShuttleName) ? "Unknown" : deed.ShuttleName!;
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryGetAnyMedicalFultonBeaconCoordinates(out EntityCoordinates coords)
+        {
+            coords = EntityCoordinates.Invalid;
+            var possiblePositions = new List<EntityCoordinates>();
+
+            var beacons = EntityQueryEnumerator<RescueBeaconComponent, TransformComponent>();
+            while (beacons.MoveNext(out _, out _, out var xform))
+            {
+                possiblePositions.Add(xform.Coordinates);
+            }
+
+            if (possiblePositions.Count == 0)
+                return false;
+
+            coords = possiblePositions[_random.Next(possiblePositions.Count)];
+            return true;
         }
 
         private void OnRequestTeleportPlayerToStation(RequestTeleportPlayerToStationMessage message, EntitySessionEventArgs args)
