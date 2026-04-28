@@ -18,6 +18,7 @@ namespace Content.Client.Administration.Systems
         public event Action<AdminStatisticsResponseMessage>? AdminStatisticsReceived;
         public event Action<PlayerBankInfoResponseMessage>? PlayerBankInfoReceived;
         public event Action<ModifyPlayerBankResponseMessage>? PlayerBankModified;
+        public event Action<TeleportPlayerToStationResponseMessage>? PlayerTeleportedToStation;
         public event Action<UnstickPlayerShipPreviewResponseMessage>? PlayerShipUnstickPreviewReceived;
         public event Action<UnstickPlayerShipResponseMessage>? PlayerShipUnstuck;
 
@@ -33,6 +34,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<AdminStatisticsResponseMessage>(OnAdminStatistics);
             SubscribeNetworkEvent<PlayerBankInfoResponseMessage>(OnPlayerBankInfo);
             SubscribeNetworkEvent<ModifyPlayerBankResponseMessage>(OnPlayerBankModified);
+            SubscribeNetworkEvent<TeleportPlayerToStationResponseMessage>(OnPlayerTeleportedToStation);
             SubscribeNetworkEvent<UnstickPlayerShipPreviewResponseMessage>(OnPlayerShipUnstickPreview);
             SubscribeNetworkEvent<UnstickPlayerShipResponseMessage>(OnPlayerShipUnstuck);
         }
@@ -83,6 +85,11 @@ namespace Content.Client.Administration.Systems
             PlayerShipUnstickPreviewReceived?.Invoke(message);
         }
 
+        private void OnPlayerTeleportedToStation(TeleportPlayerToStationResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerTeleportedToStation?.Invoke(message);
+        }
+
         public void RequestPlayerShipInspection(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerShipInspectionMessage(player.UserId.ToString()));
@@ -116,6 +123,11 @@ namespace Content.Client.Administration.Systems
         public void RequestUnstickPlayerShipPreview(NetUserId player)
         {
             RaiseNetworkEvent(new RequestUnstickPlayerShipPreviewMessage(player.UserId.ToString()));
+        }
+
+        public void RequestTeleportPlayerToStation(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestTeleportPlayerToStationMessage(player.UserId.ToString()));
         }
 
         public void RequestAhelpAdminConfig()

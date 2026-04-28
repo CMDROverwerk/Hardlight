@@ -150,6 +150,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
                 bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
                 bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
+                bwoinkSystem.PlayerTeleportedToStation += OnPlayerTeleportedToStation;
                 bwoinkSystem.PlayerShipUnstickPreviewReceived += OnPlayerShipUnstickPreviewReceived;
                 bwoinkSystem.PlayerShipUnstuck += OnPlayerShipUnstuck;
             }
@@ -300,6 +301,14 @@ namespace Content.Client.Administration.UI.Bwoink
                     var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
                     _pendingUnstickPreviewOwner = channel.UserId.ToString();
                     system.RequestUnstickPlayerShipPreview(channel);
+                }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-tp-station"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestTeleportPlayerToStation(channel);
                 }));
         }
 
@@ -506,6 +515,40 @@ namespace Content.Client.Administration.UI.Bwoink
                 system.RequestUnstickPlayerShip(channel);
             }, closeOnPressed: true);
             confirmWindow.OpenCentered();
+        }
+
+        private void OnPlayerTeleportedToStation(TeleportPlayerToStationResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-tp-station-title"));
+            if (response.Success)
+            {
+                window.AddMarkup(Loc.GetString("bwoink-tp-station-success",
+                    ("destination", response.DestinationName ?? "Station"),
+                    ("x", (int)response.DestinationPosition.X),
+                    ("y", (int)response.DestinationPosition.Y)));
+            }
+            else
+            {
+                var errKey = response.Error switch
+                {
+                    "not-authorized" => "bwoink-tp-station-error-not-authorized",
+                    "invalid-owner" => "bwoink-tp-station-error-invalid-owner",
+                    "offline" => "bwoink-tp-station-error-offline",
+                    "no-attached-entity" => "bwoink-tp-station-error-no-attached-entity",
+                    "no-station" => "bwoink-tp-station-error-no-station",
+                    "no-arrivals" => "bwoink-tp-station-error-no-arrivals",
+                    _ => "bwoink-tp-station-error-generic",
+                };
+                window.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
+            }
+
+            window.OpenCentered();
         }
 
         protected override void Dispose(bool disposing)

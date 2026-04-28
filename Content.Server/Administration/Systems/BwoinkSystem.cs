@@ -12,6 +12,7 @@ using Content.Server.Database;
 using Content.Server.Discord;
 using Content.Server.GameTicking;
 using Content.Server._NF.Bank;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.Players.RateLimiting;
@@ -192,6 +193,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestAdminStatisticsMessage>(OnRequestAdminStatistics);
             SubscribeNetworkEvent<RequestPlayerBankInfoMessage>(OnRequestPlayerBankInfo);
             SubscribeNetworkEvent<RequestModifyPlayerBankMessage>(OnRequestModifyPlayerBank);
+            SubscribeNetworkEvent<RequestTeleportPlayerToStationMessage>(OnRequestTeleportPlayerToStation);
             SubscribeNetworkEvent<RequestUnstickPlayerShipPreviewMessage>(OnRequestUnstickPlayerShipPreview);
             SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
@@ -2082,6 +2084,87 @@ namespace Content.Server.Administration.Systems
                 : targetDeed.ShuttleName!;
 
             RaiseNetworkEvent(new UnstickPlayerShipPreviewResponseMessage(ownerKey, true, null, shipName), session.Channel);
+        }
+
+        private void OnRequestTeleportPlayerToStation(RequestTeleportPlayerToStationMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(message.OwnerUserId, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var ownerGuid))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(message.OwnerUserId ?? string.Empty, false, "invalid-owner"), session.Channel);
+                return;
+            }
+
+            var netId = new NetUserId(ownerGuid);
+            if (!_playerManager.TryGetSessionById(netId, out var targetSession))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "offline"), session.Channel);
+                return;
+            }
+
+            if (!targetSession.AttachedEntity.HasValue)
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "no-attached-entity"), session.Channel);
+                return;
+            }
+
+            var attached = targetSession.AttachedEntity.Value;
+            var stationUid = _station.GetOwningStation(attached);
+            if (stationUid is not { } station)
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "no-station"), session.Channel);
+                return;
+            }
+
+            var possiblePositions = new List<EntityCoordinates>();
+            var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+            while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
+            {
+                if (spawnPoint.SpawnType != SpawnPointType.LateJoin)
+                    continue;
+
+                if (_station.GetOwningStation(uid, xform) != station)
+                    continue;
+
+                possiblePositions.Add(xform.Coordinates);
+            }
+
+            if (possiblePositions.Count == 0)
+            {
+                var anyPoints = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+                while (anyPoints.MoveNext(out _, out var spawnPoint, out var xform))
+                {
+                    if (spawnPoint.SpawnType != SpawnPointType.LateJoin)
+                        continue;
+
+                    possiblePositions.Add(xform.Coordinates);
+                }
+            }
+
+            if (possiblePositions.Count == 0)
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "no-arrivals"), session.Channel);
+                return;
+            }
+
+            var target = possiblePositions[_random.Next(possiblePositions.Count)];
+            var transformSystem = EntityManager.System<SharedTransformSystem>();
+            transformSystem.SetCoordinates(attached, target);
+            transformSystem.AttachToGridOrMap(attached);
+
+            const string destinationName = "Station Arrivals";
+
+            RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, true, null, destinationName, target.Position), session.Channel);
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)

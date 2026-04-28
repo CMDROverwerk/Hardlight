@@ -84,7 +84,17 @@ bwoink-banking-audit-confiscate = Confiscated {$amount} spesos for Colonial Comm
 
 # Unstick ship (admin tool)
 bwoink-triage-action-unstick-ship = Unstick Ship
+bwoink-triage-action-tp-station = TP to Station
 bwoink-triage-popup-unstick-title = Unstick Ship
+bwoink-triage-popup-tp-station-title = Teleport to Station
+bwoink-tp-station-success = [color=lightgreen][bold]Teleported[/bold][/color] player to [bold]{$destination}[/bold] at ({$x}, {$y}).
+bwoink-tp-station-error-not-authorized = You are not authorized to teleport players.
+bwoink-tp-station-error-invalid-owner = Invalid player identifier for this ahelp channel.
+bwoink-tp-station-error-offline = Player is offline.
+bwoink-tp-station-error-no-attached-entity = Player has no attached entity to teleport.
+bwoink-tp-station-error-no-station = Could not resolve a station for this player.
+bwoink-tp-station-error-no-arrivals = No arrivals/latejoin spawn point found.
+bwoink-tp-station-error-generic = Teleport to station failed.
 bwoink-unstick-confirm = Are you sure you want to FTL [bold]{$ship}[/bold] to a nearby clear point?
 bwoink-unstick-confirm-button = Confirm Unstick
 bwoink-unstick-success = [color=#5cc8ff][bold]Unstuck[/bold][/color] [bold]{$ship}[/bold] — FTL'd to ({$x}, {$y}).
