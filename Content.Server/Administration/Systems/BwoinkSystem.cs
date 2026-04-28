@@ -26,17 +26,21 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
+using Content.Shared._HL.Rescue.Rescue;
 using JetBrains.Annotations;
 using Robust.Server.Player;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Content.Shared.Maps;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Shared.Physics;
 
 namespace Content.Server.Administration.Systems
 {
@@ -61,6 +65,8 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly BankSystem _bank = default!;
         [Dependency] private readonly Content.Server.Shuttles.Systems.ShuttleSystem _shuttle = default!;
         [Dependency] private readonly Robust.Shared.Random.IRobustRandom _random = default!;
+        [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+        [Dependency] private readonly TurfSystem _turf = default!;
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -2126,7 +2132,92 @@ namespace Content.Server.Administration.Systems
                 return;
             }
 
+            EntityCoordinates target;
+            var destinationName = "Station";
+
+            if (TryGetStationMedicalFultonBeaconCoordinates(station, out var medicalBeacon))
+            {
+                target = medicalBeacon;
+                destinationName = "Medbay Rescue Beacon";
+            }
+            else if (TryGetStationPassengerSpawnCoordinates(station, out var passengerSpawn))
+            {
+                target = passengerSpawn;
+                destinationName = "Passenger Spawn";
+            }
+            else if (TryGetStationLateJoinSpawnCoordinates(station, out var lateJoinSpawn))
+            {
+                target = lateJoinSpawn;
+                destinationName = "Station Arrivals";
+            }
+            else if (TryFindStationFallbackPosition(station, out var stationFallback))
+            {
+                target = stationFallback;
+                destinationName = "Station Safe Tile";
+            }
+            else
+            {
+                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "no-arrivals"), session.Channel);
+                return;
+            }
+
+            var transformSystem = EntityManager.System<SharedTransformSystem>();
+            transformSystem.SetCoordinates(attached, target);
+            transformSystem.AttachToGridOrMap(attached);
+
+            RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, true, null, destinationName, target.Position), session.Channel);
+        }
+
+        private bool TryGetStationMedicalFultonBeaconCoordinates(EntityUid station, out EntityCoordinates coords)
+        {
+            coords = EntityCoordinates.Invalid;
             var possiblePositions = new List<EntityCoordinates>();
+
+            var beacons = EntityQueryEnumerator<RescueBeaconComponent, TransformComponent>();
+            while (beacons.MoveNext(out var uid, out _, out var xform))
+            {
+                if (_station.GetOwningStation(uid, xform) != station)
+                    continue;
+
+                possiblePositions.Add(xform.Coordinates);
+            }
+
+            if (possiblePositions.Count == 0)
+                return false;
+
+            coords = possiblePositions[_random.Next(possiblePositions.Count)];
+            return true;
+        }
+
+        private bool TryGetStationPassengerSpawnCoordinates(EntityUid station, out EntityCoordinates coords)
+        {
+            coords = EntityCoordinates.Invalid;
+            var possiblePositions = new List<EntityCoordinates>();
+
+            var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+            while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
+            {
+                if (spawnPoint.SpawnType != SpawnPointType.Job || spawnPoint.Job != "Passenger")
+                    continue;
+
+                if (_station.GetOwningStation(uid, xform) != station)
+                    continue;
+
+                possiblePositions.Add(xform.Coordinates);
+            }
+
+            if (possiblePositions.Count == 0)
+                return false;
+
+            coords = possiblePositions[_random.Next(possiblePositions.Count)];
+            return true;
+        }
+
+        private bool TryGetStationLateJoinSpawnCoordinates(EntityUid station, out EntityCoordinates coords)
+        {
+            coords = EntityCoordinates.Invalid;
+            var possiblePositions = new List<EntityCoordinates>();
+
             var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
             while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
             {
@@ -2140,31 +2231,56 @@ namespace Content.Server.Administration.Systems
             }
 
             if (possiblePositions.Count == 0)
-            {
-                var anyPoints = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
-                while (anyPoints.MoveNext(out _, out var spawnPoint, out var xform))
-                {
-                    if (spawnPoint.SpawnType != SpawnPointType.LateJoin)
-                        continue;
+                return false;
 
-                    possiblePositions.Add(xform.Coordinates);
-                }
+            coords = possiblePositions[_random.Next(possiblePositions.Count)];
+            return true;
+        }
+
+        private bool TryFindStationFallbackPosition(EntityUid station, out EntityCoordinates coords)
+        {
+            coords = EntityCoordinates.Invalid;
+
+            if (!TryComp<StationDataComponent>(station, out var stationData))
+                return false;
+
+            var largestGrid = _station.GetLargestGrid(stationData);
+            if (largestGrid is { } gridUid && TryFindGridFallbackPosition(gridUid, out coords))
+                return true;
+
+            foreach (var memberGrid in stationData.Grids)
+            {
+                if (memberGrid == largestGrid)
+                    continue;
+
+                if (TryFindGridFallbackPosition(memberGrid, out coords))
+                    return true;
             }
 
-            if (possiblePositions.Count == 0)
+            return false;
+        }
+
+        private bool TryFindGridFallbackPosition(EntityUid gridUid, out EntityCoordinates coords)
+        {
+            coords = EntityCoordinates.Invalid;
+
+            if (!TryComp<MapGridComponent>(gridUid, out var grid))
+                return false;
+
+            var candidateTiles = new List<TileRef>();
+            foreach (var tile in _mapSystem.GetAllTiles(gridUid, grid))
             {
-                RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "no-arrivals"), session.Channel);
-                return;
+                if (tile.Tile.IsEmpty || _turf.IsTileBlocked(tile, CollisionGroup.MobMask))
+                    continue;
+
+                candidateTiles.Add(tile);
             }
 
-            var target = possiblePositions[_random.Next(possiblePositions.Count)];
-            var transformSystem = EntityManager.System<SharedTransformSystem>();
-            transformSystem.SetCoordinates(attached, target);
-            transformSystem.AttachToGridOrMap(attached);
+            if (candidateTiles.Count == 0)
+                return false;
 
-            const string destinationName = "Station Arrivals";
-
-            RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, true, null, destinationName, target.Position), session.Channel);
+            coords = _turf.GetTileCenter(candidateTiles[_random.Next(candidateTiles.Count)]);
+            return true;
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)
