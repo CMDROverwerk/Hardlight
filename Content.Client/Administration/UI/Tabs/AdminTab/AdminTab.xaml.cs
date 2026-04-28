@@ -28,11 +28,6 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             Ships,
             AHelp,
             Macros,
-            Round,
-            Server,
-            PanicBunker,
-            Adminbus,
-            Atmos,
             Players,
             Objects,
             Statistics,
@@ -64,11 +59,6 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 SubTabs.SetTabTitle((int) SubTabIndex.Ships, Loc.GetString("admin-tools-tab-ships"));
                 SubTabs.SetTabTitle((int) SubTabIndex.AHelp, Loc.GetString("admin-tools-tab-ahelp"));
                 SubTabs.SetTabTitle((int) SubTabIndex.Macros, Loc.GetString("admin-tools-tab-macros"));
-                SubTabs.SetTabTitle((int) SubTabIndex.Round, Loc.GetString("admin-menu-round-tab"));
-                SubTabs.SetTabTitle((int) SubTabIndex.Server, Loc.GetString("admin-menu-server-tab"));
-                SubTabs.SetTabTitle((int) SubTabIndex.PanicBunker, Loc.GetString("admin-menu-panic-bunker-tab"));
-                SubTabs.SetTabTitle((int) SubTabIndex.Adminbus, Loc.GetString("admin-menu-adminbus-tab"));
-                SubTabs.SetTabTitle((int) SubTabIndex.Atmos, Loc.GetString("admin-menu-atmos-tab"));
                 SubTabs.SetTabTitle((int) SubTabIndex.Players, Loc.GetString("admin-menu-players-tab"));
                 SubTabs.SetTabTitle((int) SubTabIndex.Objects, Loc.GetString("admin-menu-objects-tab"));
                 SubTabs.SetTabTitle((int) SubTabIndex.Statistics, Loc.GetString("admin-tools-tab-statistics"));
