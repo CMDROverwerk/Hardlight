@@ -1951,15 +1951,18 @@ namespace Content.Server.Administration.Systems
             var mapCoords = new MapCoordinates(origin, xform.MapID);
 
             // Try random offsets in a ring around the ship until FTLFree accepts one.
-            // Distances: small at first, growing outward, capped well within FTL range.
-            const int Attempts = 40;
-            const float MinDistance = 350f;
-            const float MaxDistance = 1800f;
+            // Use the ship's actual FTL range (which drops to the base 256 when power is off)
+            // so the search stays valid even for unpowered ships.
+            const int Attempts = 60;
+            var ftlRange = _shuttle.GetFTLRange(shipUid);
+            var ftlBuffer = _shuttle.GetFTLBufferRange(shipUid);
+            var minDist = ftlBuffer + 20f;          // just past the ship's own footprint
+            var maxDist = MathF.Max(minDist + 10f, ftlRange - 10f); // stay within range
             Vector2? chosen = null;
             for (var i = 0; i < Attempts; i++)
             {
                 var angle = _random.NextFloat(0f, MathF.Tau);
-                var dist = MinDistance + (MaxDistance - MinDistance) * (i / (float)Attempts);
+                var dist = minDist + (maxDist - minDist) * (i / (float)Attempts);
                 var candidate = origin + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * dist;
                 var candidateCoords = new EntityCoordinates(mapUid, candidate);
                 if (_shuttle.FTLFree(shipUid, candidateCoords, Angle.Zero, null))
