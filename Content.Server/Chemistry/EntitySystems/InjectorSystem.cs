@@ -165,7 +165,7 @@ public sealed class InjectorSystem : SharedInjectorSystem
 
         // Injections take 0.5 seconds longer per 5u of possible space/content
         // First 5u(MinimumTransferAmount) doesn't incur delay
-        actualDelay += injector.Comp.DelayPerVolume * FixedPoint2.Max(0, amountToInject - injector.Comp.MinimumTransferAmount).Double();
+        actualDelay += injector.Comp.DelayPerVolume * FixedPoint2.Max(0, amountToInject - 5).Double();
 
         // Ensure that minimum delay before incapacitation checks is 1 seconds
         var minimumDelay = TimeSpan.FromSeconds(1);

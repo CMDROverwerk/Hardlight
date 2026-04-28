@@ -220,7 +220,9 @@
     onlyAffectsMobs: false
     injectOnly: true
     preventCombatInjection: true # Frontier
-    doAfterTime: 2 # Frontier
+    injectTime: 2 # Frontier
+    delay: 2 # Frontier
+    delayPerVolume: 0 # Frontier
   - type: Appearance
   - type: SolutionContainerVisuals
     maxFillLevels: 1
@@ -849,7 +851,8 @@
     transferAmount: 15
     onlyAffectsMobs: false
     injectOnly: false
-    doAfterTime: 2.5
+    injectTime: 2.5
+    injectMaxCapacity: true
   - type: UseDelay
     delay: 1.5
   - type: Appearance
@@ -881,7 +884,8 @@
   - type: Hypospray
     solutionName: hypospray
     transferAmount: 20
-    doAfterTime: 2.5
+    injectTime: 2.5
+    injectMaxCapacity: true
   - type: UseDelay
     delay: 1.0
   - type: SolutionContainerVisuals
