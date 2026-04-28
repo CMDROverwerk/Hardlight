@@ -166,6 +166,89 @@
     delay: 0.5
 
 - type: entity
+  parent: BaseItem
+  id: JetInjector
+  name: jet injector
+  description: A sterile injector for convenient administration of drugs to patients.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/jetinjector.rsi
+    layers:
+    - state: jetinjector_base
+      map: ["enum.SolutionContainerLayers.Base"]
+    - state: jetinjector_filled1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: Item
+    sprite: Objects/Specific/Medical/jetinjector.rsi
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 15
+  - type: RefillableSolution
+    solution: hypospray
+  - type: ExaminableSolution
+    solution: hypospray
+  - type: Injector
+    solutionName: hypospray
+    transferAmount: 15
+    minimumTransferAmount: 15
+    maximumTransferAmount: 15
+    currentTransferAmount: null
+    ignoreMobs: false
+    injectOnly: false
+    activeModeProtoId: InjectorModeDynamicInject
+    allowedModes: [InjectorModeDynamicInject]
+    delay: 2.5
+    delayPerVolume: 0.05
+    toggleState: Inject
+  - type: UseDelay
+    delay: 1.5
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    maxFillLevels: 3
+    fillBaseName: jetinjector_filled
+    solutionName: hypospray
+
+- type: entity
+  parent: JetInjector
+  id: AdvancedJetInjector
+  name: advanced jet injector
+  description: A pristine, fashionable, high quality injector with a larger reservoir and faster operation.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/advanced_jetinjector.rsi
+    layers:
+    - state: jetinjector_base
+      map: ["enum.SolutionContainerLayers.Base"]
+    - state: jetinjector_filled1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: Item
+    sprite: Objects/Specific/Medical/advanced_jetinjector.rsi
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 20
+  - type: Injector
+    solutionName: hypospray
+    transferAmount: 20
+    minimumTransferAmount: 20
+    maximumTransferAmount: 20
+    currentTransferAmount: null
+    ignoreMobs: false
+    injectOnly: false
+    activeModeProtoId: InjectorModeDynamicInject
+    allowedModes: [InjectorModeDynamicInject]
+    delay: 2.5
+    delayPerVolume: 0.05
+    toggleState: Inject
+  - type: UseDelay
+    delay: 1.0
+  - type: SolutionContainerVisuals
+    maxFillLevels: 4
+
+- type: entity
   name: experimental hypospray
   suffix: Admeme
   parent: [BaseClearContraband, SyndiHypo] # Frontier: added BaseClearContraband
@@ -821,80 +904,3 @@
     injectOnly: true
   - type: Tag
     tags: []
-
-- type: entity
-  parent: BaseItem
-  id: JetInjector
-  name: jet injector
-  description: A sterile injector for convenient administration of drugs to patients.
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Medical/jetinjector.rsi
-    layers:
-    - state: jetinjector_base
-      map: ["enum.SolutionContainerLayers.Base"]
-    - state: jetinjector_filled1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Item
-    sprite: Objects/Specific/Medical/jetinjector.rsi
-  - type: SolutionContainerManager
-    solutions:
-      hypospray:
-        maxVol: 15
-  - type: RefillableSolution
-    solution: hypospray
-  - type: ExaminableSolution
-    solution: hypospray
-  - type: Injector
-    solutionName: hypospray
-    transferAmount: 15
-    minimumTransferAmount: 15
-    maximumTransferAmount: 15
-    ignoreMobs: false
-    injectOnly: false
-    delay: 2.5
-    delayPerVolume: 0.05
-    toggleState: Inject
-  - type: UseDelay
-    delay: 1.5
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 3
-    fillBaseName: jetinjector_filled
-    solutionName: hypospray
-
-- type: entity
-  parent: JetInjector
-  id: AdvancedJetInjector
-  name: advanced jet injector
-  description: A pristine, fashionable, high quality injector with a larger reservoir and faster operation.
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Medical/advanced_jetinjector.rsi
-    layers:
-    - state: jetinjector_base
-      map: ["enum.SolutionContainerLayers.Base"]
-    - state: jetinjector_filled1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Item
-    sprite: Objects/Specific/Medical/advanced_jetinjector.rsi
-  - type: SolutionContainerManager
-    solutions:
-      hypospray:
-        maxVol: 20
-  - type: Injector
-    solutionName: hypospray
-    transferAmount: 20
-    minimumTransferAmount: 20
-    maximumTransferAmount: 20
-    ignoreMobs: false
-    injectOnly: false
-    delay: 2.5
-    delayPerVolume: 0.05
-    toggleState: Inject
-  - type: UseDelay
-    delay: 1.0
-  - type: SolutionContainerVisuals
-    maxFillLevels: 4
