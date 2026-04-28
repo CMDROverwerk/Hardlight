@@ -846,13 +846,16 @@
     solution: hypospray
   - type: ExaminableSolution
     solution: hypospray
-  - type: Hypospray
+  - type: Injector
     solutionName: hypospray
     transferAmount: 15
-    onlyAffectsMobs: false
+    minimumTransferAmount: 15
+    maximumTransferAmount: 15
+    ignoreMobs: false
     injectOnly: false
-    injectTime: 2.5
-    injectMaxCapacity: true
+    delay: 2.5
+    delayPerVolume: 0.05
+    toggleState: Inject
   - type: UseDelay
     delay: 1.5
   - type: Appearance
@@ -881,11 +884,16 @@
     solutions:
       hypospray:
         maxVol: 20
-  - type: Hypospray
+  - type: Injector
     solutionName: hypospray
     transferAmount: 20
-    injectTime: 2.5
-    injectMaxCapacity: true
+    minimumTransferAmount: 20
+    maximumTransferAmount: 20
+    ignoreMobs: false
+    injectOnly: false
+    delay: 2.5
+    delayPerVolume: 0.05
+    toggleState: Inject
   - type: UseDelay
     delay: 1.0
   - type: SolutionContainerVisuals
