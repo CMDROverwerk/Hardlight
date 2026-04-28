@@ -192,8 +192,8 @@
   - type: Injector
     solutionName: hypospray
     transferAmount: 15
-    minimumTransferAmount: 15
-    maximumTransferAmount: 15
+    minTransferAmount: 15
+    maxTransferAmount: 15
     currentTransferAmount: null
     ignoreMobs: false
     injectOnly: false
@@ -233,8 +233,8 @@
   - type: Injector
     solutionName: hypospray
     transferAmount: 20
-    minimumTransferAmount: 20
-    maximumTransferAmount: 20
+    minTransferAmount: 20
+    maxTransferAmount: 20
     currentTransferAmount: null
     ignoreMobs: false
     injectOnly: false
