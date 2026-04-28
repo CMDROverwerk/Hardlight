@@ -58,6 +58,8 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly StationJobsSystem _stationJobs = default!;
         [Dependency] private readonly IPrototypeManager _prototype = default!;
         [Dependency] private readonly BankSystem _bank = default!;
+        [Dependency] private readonly Content.Server.Shuttles.Systems.ShuttleSystem _shuttle = default!;
+        [Dependency] private readonly Robust.Shared.Random.IRobustRandom _random = default!;
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -190,6 +192,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestAdminStatisticsMessage>(OnRequestAdminStatistics);
             SubscribeNetworkEvent<RequestPlayerBankInfoMessage>(OnRequestPlayerBankInfo);
             SubscribeNetworkEvent<RequestModifyPlayerBankMessage>(OnRequestModifyPlayerBank);
+            SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -1874,6 +1877,164 @@ namespace Content.Server.Administration.Systems
             catch (Exception ex)
             {
                 _sawmill.Warning($"Failed to emit banking audit bwoink: {ex}");
+            }
+        }
+
+        private void OnRequestUnstickPlayerShip(RequestUnstickPlayerShipMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(message.OwnerUserId, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey))
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(message.OwnerUserId ?? string.Empty, false, "empty-owner"), session.Channel);
+                return;
+            }
+
+            // Find the first ship grid owned by this player.
+            EntityUid? targetUid = null;
+            ShuttleDeedComponent? targetDeed = null;
+            ShuttleComponent? targetShuttle = null;
+            var query = EntityQueryEnumerator<ShuttleDeedComponent, ShuttleComponent>();
+            while (query.MoveNext(out var uid, out var deed, out var shuttle))
+            {
+                if (!string.Equals(deed.OwnerUserId, ownerKey, StringComparison.Ordinal))
+                    continue;
+                targetUid = uid;
+                targetDeed = deed;
+                targetShuttle = shuttle;
+                break;
+            }
+
+            if (targetUid is not { } shipUid || targetShuttle == null || targetDeed == null)
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(ownerKey, false, "no-ship"), session.Channel);
+                return;
+            }
+
+            // Already FTLing — refuse rather than stomping the in-flight transition.
+            if (TryComp<FTLComponent>(shipUid, out var ftl) && ftl.State != FTLState.Available)
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(ownerKey, false, "in-ftl"), session.Channel);
+                return;
+            }
+
+            if (!TryComp<TransformComponent>(shipUid, out var xform) || xform.MapUid is not { } mapUid)
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(ownerKey, false, "no-position"), session.Channel);
+                return;
+            }
+
+            var transformSystem = EntityManager.System<SharedTransformSystem>();
+            var origin = transformSystem.GetWorldPosition(xform);
+            var mapCoords = new MapCoordinates(origin, xform.MapID);
+
+            // Try random offsets in a ring around the ship until FTLFree accepts one.
+            // Distances: small at first, growing outward, capped well within FTL range.
+            const int Attempts = 40;
+            const float MinDistance = 350f;
+            const float MaxDistance = 1800f;
+            Vector2? chosen = null;
+            for (var i = 0; i < Attempts; i++)
+            {
+                var angle = _random.NextFloat(0f, MathF.Tau);
+                var dist = MinDistance + (MaxDistance - MinDistance) * (i / (float)Attempts);
+                var candidate = origin + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * dist;
+                var candidateCoords = new EntityCoordinates(mapUid, candidate);
+                if (_shuttle.FTLFree(shipUid, candidateCoords, Angle.Zero, null))
+                {
+                    chosen = candidate;
+                    break;
+                }
+            }
+
+            if (chosen is not { } target)
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(ownerKey, false, "no-clear-spot"), session.Channel);
+                return;
+            }
+
+            var shipName = string.IsNullOrWhiteSpace(targetDeed.ShuttleName)
+                ? "Unknown"
+                : targetDeed.ShuttleName!;
+
+            try
+            {
+                _shuttle.FTLToCoordinates(shipUid, targetShuttle, new EntityCoordinates(mapUid, target), Angle.Zero);
+            }
+            catch (Exception ex)
+            {
+                _sawmill.Warning($"Unstick FTL failed for {shipName} (admin {session.Name}): {ex}");
+                RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(ownerKey, false, "ftl-failed", shipName), session.Channel);
+                return;
+            }
+
+            _sawmill.Info($"Admin {session.Name} ({session.UserId}) unstuck {shipName} ({GetNetEntity(shipUid)}) to {target} for owner {ownerKey}");
+            RaiseNetworkEvent(new UnstickPlayerShipResponseMessage(ownerKey, true, null, shipName, target), session.Channel);
+
+            // Emit an admin-only audit ahelp into the affected player's channel,
+            // mirroring the banking-audit pattern (pre-styled markup, plain Discord).
+            if (TryParseUserId(ownerKey, out var ownerGuid))
+            {
+                try
+                {
+                    var ownerNetId = new NetUserId(ownerGuid);
+                    var auditBody = Loc.GetString("bwoink-unstick-audit",
+                        ("ship", shipName),
+                        ("x", (int)target.X),
+                        ("y", (int)target.Y));
+
+                    var senderAdmin = _adminManager.GetAdminData(session);
+                    var senderColor = senderAdmin is not null && senderAdmin.Flags == AdminFlags.Adminhelp
+                        ? "purple"
+                        : "red";
+                    var adminPrefix = "";
+                    if (_config.GetCVar(CCVars.AhelpAdminPrefix) && senderAdmin?.Title is not null)
+                        adminPrefix = $"[bold]\\[{senderAdmin.Title}\\][/bold] ";
+
+                    var styledText =
+                        $"{Loc.GetString("bwoink-message-admin-only")} " +
+                        $"[color=#5cc8ff][bold]\\[\U0001F6F8 Unstick\\][/bold][/color] " +
+                        $"[color={senderColor}]{adminPrefix}{session.Name}[/color]: {auditBody}";
+
+                    _activeConversations[ownerNetId] = DateTime.Now;
+                    var auditMsg = new BwoinkTextMessage(ownerNetId, session.UserId, styledText, playSound: false, adminOnly: true);
+                    LogBwoink(auditMsg);
+
+                    foreach (var adminChannel in GetTargetAdmins())
+                        RaiseNetworkEvent(auditMsg, adminChannel);
+
+                    if (_webhookUrl != string.Empty)
+                    {
+                        if (!_messageQueues.ContainsKey(ownerNetId))
+                            _messageQueues[ownerNetId] = new Queue<DiscordRelayedData>();
+                        var nonAfkAdmins = GetNonAfkAdmins();
+                        var discordParams = new AHelpMessageParams(
+                            session.Name,
+                            auditBody,
+                            isAdmin: true,
+                            _gameTicker.RoundDuration().ToString("hh\\:mm\\:ss"),
+                            _gameTicker.RunLevel,
+                            playedSound: false,
+                            isDiscord: false,
+                            adminOnly: true,
+                            noReceivers: nonAfkAdmins.Count == 0,
+                            icon: ":rocket:");
+                        _messageQueues[ownerNetId].Enqueue(GenerateAHelpMessage(discordParams));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _sawmill.Warning($"Failed to emit unstick audit bwoink: {ex}");
+                }
             }
         }
 

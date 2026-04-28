@@ -18,6 +18,7 @@ namespace Content.Client.Administration.Systems
         public event Action<AdminStatisticsResponseMessage>? AdminStatisticsReceived;
         public event Action<PlayerBankInfoResponseMessage>? PlayerBankInfoReceived;
         public event Action<ModifyPlayerBankResponseMessage>? PlayerBankModified;
+        public event Action<UnstickPlayerShipResponseMessage>? PlayerShipUnstuck;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
@@ -31,6 +32,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<AdminStatisticsResponseMessage>(OnAdminStatistics);
             SubscribeNetworkEvent<PlayerBankInfoResponseMessage>(OnPlayerBankInfo);
             SubscribeNetworkEvent<ModifyPlayerBankResponseMessage>(OnPlayerBankModified);
+            SubscribeNetworkEvent<UnstickPlayerShipResponseMessage>(OnPlayerShipUnstuck);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -69,6 +71,11 @@ namespace Content.Client.Administration.Systems
             PlayerBankModified?.Invoke(message);
         }
 
+        private void OnPlayerShipUnstuck(UnstickPlayerShipResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerShipUnstuck?.Invoke(message);
+        }
+
         public void RequestPlayerShipInspection(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerShipInspectionMessage(player.UserId.ToString()));
@@ -92,6 +99,11 @@ namespace Content.Client.Administration.Systems
         public void RequestModifyPlayerBank(NetUserId player, int amount, string reason)
         {
             RaiseNetworkEvent(new RequestModifyPlayerBankMessage(player.UserId.ToString(), amount, reason));
+        }
+
+        public void RequestUnstickPlayerShip(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestUnstickPlayerShipMessage(player.UserId.ToString()));
         }
 
         public void RequestAhelpAdminConfig()

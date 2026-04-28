@@ -81,3 +81,17 @@ bwoink-banking-audit-no-reason = no reason given
 bwoink-banking-audit-add = Deposited {$amount} spesos. New balance: {$balance}. Reason: {$reason}
 bwoink-banking-audit-remove = Withdrew {$amount} spesos. New balance: {$balance}. Reason: {$reason}
 bwoink-banking-audit-confiscate = Confiscated {$amount} spesos for Colonial Command (account drained). Reason: {$reason}
+
+# Unstick ship (admin tool)
+bwoink-triage-action-unstick-ship = Unstick Ship
+bwoink-triage-popup-unstick-title = Unstick Ship
+bwoink-unstick-success = [color=#5cc8ff][bold]Unstuck[/bold][/color] [bold]{$ship}[/bold] — FTL'd to ({$x}, {$y}).
+bwoink-unstick-audit = Unstuck [bold]{$ship}[/bold] via FTL nudge to ({$x}, {$y}).
+bwoink-unstick-error-not-authorized = You are not authorized to unstick ships.
+bwoink-unstick-error-empty-owner = No player owner ID provided.
+bwoink-unstick-error-no-ship = No owned ship found for this player.
+bwoink-unstick-error-in-ftl = Ship is already in FTL — wait for the jump to finish.
+bwoink-unstick-error-no-position = Ship has no valid map position.
+bwoink-unstick-error-no-clear-spot = Could not find a clear spot nearby. Try again or move the ship manually.
+bwoink-unstick-error-ftl-failed = FTL refused (see server log).
+bwoink-unstick-error-generic = Unstick failed for an unknown reason.

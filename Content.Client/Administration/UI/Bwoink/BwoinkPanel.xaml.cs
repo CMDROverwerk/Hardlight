@@ -149,6 +149,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
                 bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
                 bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
+                bwoinkSystem.PlayerShipUnstuck += OnPlayerShipUnstuck;
             }
             catch
             {
@@ -289,6 +290,14 @@ namespace Content.Client.Administration.UI.Bwoink
                     var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
                     system.RequestPlayerBankInfo(channel);
                 }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-unstick-ship"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestUnstickPlayerShip(channel);
+                }));
         }
 
         private void RenderTriageBar(NetUserId channel, string category)
@@ -420,6 +429,40 @@ namespace Content.Client.Administration.UI.Bwoink
                 channel,
                 response.Balance);
             bankingWindow.OpenCentered();
+        }
+
+        private void OnPlayerShipUnstuck(UnstickPlayerShipResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-unstick-title"));
+            if (response.Success)
+            {
+                window.AddMarkup(Loc.GetString("bwoink-unstick-success",
+                    ("ship", response.ShipName ?? "Unknown"),
+                    ("x", (int)response.NewPosition.X),
+                    ("y", (int)response.NewPosition.Y)));
+            }
+            else
+            {
+                var errKey = response.Error switch
+                {
+                    "not-authorized" => "bwoink-unstick-error-not-authorized",
+                    "empty-owner" => "bwoink-unstick-error-empty-owner",
+                    "no-ship" => "bwoink-unstick-error-no-ship",
+                    "in-ftl" => "bwoink-unstick-error-in-ftl",
+                    "no-position" => "bwoink-unstick-error-no-position",
+                    "no-clear-spot" => "bwoink-unstick-error-no-clear-spot",
+                    "ftl-failed" => "bwoink-unstick-error-ftl-failed",
+                    _ => "bwoink-unstick-error-generic",
+                };
+                window.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
+            }
+            window.OpenCentered();
         }
 
         protected override void Dispose(bool disposing)
