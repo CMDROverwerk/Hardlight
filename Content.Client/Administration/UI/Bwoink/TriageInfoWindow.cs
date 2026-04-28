@@ -13,6 +13,8 @@ namespace Content.Client.Administration.UI.Bwoink
     public sealed class TriageInfoWindow : DefaultWindow
     {
         private readonly OutputPanel _output;
+        private readonly BoxContainer _buttonRow;
+        private readonly Button _closeButton;
 
         public TriageInfoWindow(string title)
         {
@@ -26,12 +28,19 @@ namespace Content.Client.Administration.UI.Bwoink
                 HorizontalExpand = true,
             };
 
-            var close = new Button
+            _buttonRow = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 6,
+            };
+
+            _closeButton = new Button
             {
                 Text = Loc.GetString("bwoink-triage-popup-close"),
                 HorizontalAlignment = HAlignment.Right,
             };
-            close.OnPressed += _ => Close();
+            _closeButton.OnPressed += _ => Close();
+            _buttonRow.AddChild(_closeButton);
 
             var container = new BoxContainer
             {
@@ -40,7 +49,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 Margin = new Thickness(8),
             };
             container.AddChild(_output);
-            container.AddChild(close);
+            container.AddChild(_buttonRow);
 
             Contents.AddChild(container);
         }
@@ -52,6 +61,25 @@ namespace Content.Client.Administration.UI.Bwoink
             var msg = new FormattedMessage(1);
             msg.AddMarkupOrThrow(markup);
             _output.AddMessage(msg);
+        }
+
+        public void AddActionButton(string text, Action onPressed, bool closeOnPressed = false)
+        {
+            var action = new Button
+            {
+                Text = text,
+            };
+
+            action.OnPressed += _ =>
+            {
+                onPressed();
+                if (closeOnPressed)
+                    Close();
+            };
+
+            _buttonRow.RemoveChild(_closeButton);
+            _buttonRow.AddChild(action);
+            _buttonRow.AddChild(_closeButton);
         }
     }
 }

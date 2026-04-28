@@ -18,6 +18,7 @@ namespace Content.Client.Administration.Systems
         public event Action<AdminStatisticsResponseMessage>? AdminStatisticsReceived;
         public event Action<PlayerBankInfoResponseMessage>? PlayerBankInfoReceived;
         public event Action<ModifyPlayerBankResponseMessage>? PlayerBankModified;
+        public event Action<UnstickPlayerShipPreviewResponseMessage>? PlayerShipUnstickPreviewReceived;
         public event Action<UnstickPlayerShipResponseMessage>? PlayerShipUnstuck;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
@@ -32,6 +33,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<AdminStatisticsResponseMessage>(OnAdminStatistics);
             SubscribeNetworkEvent<PlayerBankInfoResponseMessage>(OnPlayerBankInfo);
             SubscribeNetworkEvent<ModifyPlayerBankResponseMessage>(OnPlayerBankModified);
+            SubscribeNetworkEvent<UnstickPlayerShipPreviewResponseMessage>(OnPlayerShipUnstickPreview);
             SubscribeNetworkEvent<UnstickPlayerShipResponseMessage>(OnPlayerShipUnstuck);
         }
 
@@ -76,6 +78,11 @@ namespace Content.Client.Administration.Systems
             PlayerShipUnstuck?.Invoke(message);
         }
 
+        private void OnPlayerShipUnstickPreview(UnstickPlayerShipPreviewResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerShipUnstickPreviewReceived?.Invoke(message);
+        }
+
         public void RequestPlayerShipInspection(NetUserId player)
         {
             RaiseNetworkEvent(new RequestPlayerShipInspectionMessage(player.UserId.ToString()));
@@ -104,6 +111,11 @@ namespace Content.Client.Administration.Systems
         public void RequestUnstickPlayerShip(NetUserId player)
         {
             RaiseNetworkEvent(new RequestUnstickPlayerShipMessage(player.UserId.ToString()));
+        }
+
+        public void RequestUnstickPlayerShipPreview(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestUnstickPlayerShipPreviewMessage(player.UserId.ToString()));
         }
 
         public void RequestAhelpAdminConfig()

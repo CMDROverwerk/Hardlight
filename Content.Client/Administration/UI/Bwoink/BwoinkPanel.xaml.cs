@@ -26,6 +26,7 @@ namespace Content.Client.Administration.UI.Bwoink
         // Cached so we don't re-classify the same string repeatedly.
         private string? _lastClassifiedText;
         private string? _lastClassifiedCategory;
+        private string? _pendingUnstickPreviewOwner;
 
         public int Unread { get; private set; } = 0;
         public DateTime LastMessage { get; private set; } = DateTime.MinValue;
@@ -149,6 +150,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 bwoinkSystem.PlayerShipInspectionReceived += OnPlayerShipInspectionReceived;
                 bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
                 bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
+                bwoinkSystem.PlayerShipUnstickPreviewReceived += OnPlayerShipUnstickPreviewReceived;
                 bwoinkSystem.PlayerShipUnstuck += OnPlayerShipUnstuck;
             }
             catch
@@ -296,7 +298,8 @@ namespace Content.Client.Administration.UI.Bwoink
                 () =>
                 {
                     var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
-                    system.RequestUnstickPlayerShip(channel);
+                    _pendingUnstickPreviewOwner = channel.UserId.ToString();
+                    system.RequestUnstickPlayerShipPreview(channel);
                 }));
         }
 
@@ -463,6 +466,46 @@ namespace Content.Client.Administration.UI.Bwoink
                 window.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
             }
             window.OpenCentered();
+        }
+
+        private void OnPlayerShipUnstickPreviewReceived(UnstickPlayerShipPreviewResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            if (!string.Equals(_pendingUnstickPreviewOwner, response.OwnerUserId, StringComparison.Ordinal))
+                return;
+
+            _pendingUnstickPreviewOwner = null;
+
+            if (!response.Success)
+            {
+                var errKey = response.Error switch
+                {
+                    "not-authorized" => "bwoink-unstick-error-not-authorized",
+                    "empty-owner" => "bwoink-unstick-error-empty-owner",
+                    "no-ship" => "bwoink-unstick-error-no-ship",
+                    _ => "bwoink-unstick-error-generic",
+                };
+
+                var failWindow = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-unstick-title"));
+                failWindow.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
+                failWindow.OpenCentered();
+                return;
+            }
+
+            var shipName = string.IsNullOrWhiteSpace(response.ShipName) ? "Unknown" : response.ShipName;
+            var confirmWindow = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-unstick-title"));
+            confirmWindow.AddMarkup(Loc.GetString("bwoink-unstick-confirm", ("ship", shipName)));
+            confirmWindow.AddActionButton(Loc.GetString("bwoink-unstick-confirm-button"), () =>
+            {
+                var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                system.RequestUnstickPlayerShip(channel);
+            }, closeOnPressed: true);
+            confirmWindow.OpenCentered();
         }
 
         protected override void Dispose(bool disposing)

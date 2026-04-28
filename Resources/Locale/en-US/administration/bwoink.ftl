@@ -85,6 +85,8 @@ bwoink-banking-audit-confiscate = Confiscated {$amount} spesos for Colonial Comm
 # Unstick ship (admin tool)
 bwoink-triage-action-unstick-ship = Unstick Ship
 bwoink-triage-popup-unstick-title = Unstick Ship
+bwoink-unstick-confirm = Are you sure you want to FTL [bold]{$ship}[/bold] to a nearby clear point?
+bwoink-unstick-confirm-button = Confirm Unstick
 bwoink-unstick-success = [color=#5cc8ff][bold]Unstuck[/bold][/color] [bold]{$ship}[/bold] — FTL'd to ({$x}, {$y}).
 bwoink-unstick-audit = Unstuck [bold]{$ship}[/bold] via FTL nudge to ({$x}, {$y}).
 bwoink-unstick-error-not-authorized = You are not authorized to unstick ships.

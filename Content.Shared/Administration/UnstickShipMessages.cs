@@ -24,6 +24,39 @@ public sealed class RequestUnstickPlayerShipMessage : EntityEventArgs
     }
 }
 
+/// <summary>
+///     Sent by an admin client to ask the server which ship would be targeted
+///     by unstick for the given owner. This allows a confirmation dialog that
+///     names the exact ship before FTL is triggered.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class RequestUnstickPlayerShipPreviewMessage : EntityEventArgs
+{
+    public string OwnerUserId { get; }
+
+    public RequestUnstickPlayerShipPreviewMessage(string ownerUserId)
+    {
+        OwnerUserId = ownerUserId;
+    }
+}
+
+[Serializable, NetSerializable]
+public sealed class UnstickPlayerShipPreviewResponseMessage : EntityEventArgs
+{
+    public string OwnerUserId { get; }
+    public bool Success { get; }
+    public string? Error { get; }
+    public string? ShipName { get; }
+
+    public UnstickPlayerShipPreviewResponseMessage(string ownerUserId, bool success, string? error = null, string? shipName = null)
+    {
+        OwnerUserId = ownerUserId;
+        Success = success;
+        Error = error;
+        ShipName = shipName;
+    }
+}
+
 [Serializable, NetSerializable]
 public sealed class UnstickPlayerShipResponseMessage : EntityEventArgs
 {

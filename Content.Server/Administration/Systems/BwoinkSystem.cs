@@ -192,6 +192,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestAdminStatisticsMessage>(OnRequestAdminStatistics);
             SubscribeNetworkEvent<RequestPlayerBankInfoMessage>(OnRequestPlayerBankInfo);
             SubscribeNetworkEvent<RequestModifyPlayerBankMessage>(OnRequestModifyPlayerBank);
+            SubscribeNetworkEvent<RequestUnstickPlayerShipPreviewMessage>(OnRequestUnstickPlayerShipPreview);
             SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
@@ -2036,6 +2037,51 @@ namespace Content.Server.Administration.Systems
                     _sawmill.Warning($"Failed to emit unstick audit bwoink: {ex}");
                 }
             }
+        }
+
+        private void OnRequestUnstickPlayerShipPreview(RequestUnstickPlayerShipPreviewMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipPreviewResponseMessage(message.OwnerUserId, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey))
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipPreviewResponseMessage(message.OwnerUserId ?? string.Empty, false, "empty-owner"), session.Channel);
+                return;
+            }
+
+            ShuttleDeedComponent? targetDeed = null;
+            EntityUid? shipUid = null;
+            var query = EntityQueryEnumerator<ShuttleDeedComponent, ShuttleComponent>();
+            while (query.MoveNext(out var uid, out var deed, out _))
+            {
+                if (!string.Equals(deed.OwnerUserId, ownerKey, StringComparison.Ordinal))
+                    continue;
+
+                shipUid = uid;
+                targetDeed = deed;
+                break;
+            }
+
+            if (shipUid == null || targetDeed == null)
+            {
+                RaiseNetworkEvent(new UnstickPlayerShipPreviewResponseMessage(ownerKey, false, "no-ship"), session.Channel);
+                return;
+            }
+
+            var shipName = string.IsNullOrWhiteSpace(targetDeed.ShuttleName)
+                ? "Unknown"
+                : targetDeed.ShuttleName!;
+
+            RaiseNetworkEvent(new UnstickPlayerShipPreviewResponseMessage(ownerKey, true, null, shipName), session.Channel);
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)
