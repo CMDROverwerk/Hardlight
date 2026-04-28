@@ -27,3 +27,10 @@
   name: injector-mode-dynamic-name
   behavior: Dynamic
   transferAmounts: [5, 10, 15]
+
+- type: injectorMode
+  id: InjectorModeDynamicInjectAdvanced
+  parent: InjectorModeBase
+  name: injector-mode-dynamic-name
+  behavior: Dynamic
+  transferAmounts: [5, 10, 15, 20]

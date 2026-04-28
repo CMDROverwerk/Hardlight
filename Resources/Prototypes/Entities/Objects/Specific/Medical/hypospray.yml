@@ -238,8 +238,8 @@
     currentTransferAmount: null
     ignoreMobs: false
     injectOnly: false
-    activeModeProtoId: InjectorModeDynamicInject
-    allowedModes: [InjectorModeDynamicInject]
+    activeModeProtoId: InjectorModeDynamicInjectAdvanced
+    allowedModes: [InjectorModeDynamicInjectAdvanced]
     delay: 2.5
     delayPerVolume: 0.05
     toggleState: Inject

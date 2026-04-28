@@ -138,13 +138,11 @@ public abstract class SharedInjectorSystem : EntitySystem
     {
         if (injector.Comp.AllowedModes is { Count: > 1 } allowed)
         {
-            var current = injector.Comp.ActiveModeProtoId;
-            if (current == null)
-                return;
-
-            var index = allowed.FindIndex(p => p == current.Value);
+            // If no active mode is set yet, default to the first allowed mode so the toggle is usable.
+            var current = injector.Comp.ActiveModeProtoId ?? allowed[0];
+            var index = allowed.FindIndex(p => p == current);
             if (index < 0)
-                return;
+                index = 0;
 
             var next = allowed[(index + 1) % allowed.Count];
             injector.Comp.ActiveModeProtoId = next;
@@ -156,6 +154,11 @@ public abstract class SharedInjectorSystem : EntitySystem
             Dirty(injector);
             return;
         }
+
+        // Mode-locked injectors (single allowed mode with an active mode) shouldn't fall through to
+        // legacy toggle, which would flip ToggleState pointlessly and emit misleading popups.
+        if (injector.Comp.AllowedModes is { Count: 1 } && injector.Comp.ActiveModeProtoId != null)
+            return;
 
         if (injector.Comp.InjectOnly)
             return;

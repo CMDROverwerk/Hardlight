@@ -468,7 +468,6 @@
   - type: Injector # Frontier
     maxTransferAmount: 5 # Frontier
     transferAmount: 5 # Frontier
-    currentTransferAmount: 5
 
 - type: entity
   parent: BaseSyringe

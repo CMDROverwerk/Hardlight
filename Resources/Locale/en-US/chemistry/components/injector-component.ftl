@@ -34,3 +34,4 @@ injector-component-drawing-target = {CAPITALIZE(THE($user))} is trying to use a 
 injector-component-injecting-target = {CAPITALIZE(THE($user))} is trying to inject a needle into you!
 injector-component-deny-chitinid = {CAPITALIZE(THE($target))}'s exoskeleton is too thick for the needle to pierce.
 injector-component-deny-synth = {CAPITALIZE(THE($target))}'s chassis is too thick for the needle to pierce.
+injector-component-deny-user = You can't inject this target!
