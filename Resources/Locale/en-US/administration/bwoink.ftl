@@ -77,3 +77,7 @@ bwoink-banking-success = Balance updated successfully.
 bwoink-banking-error-send = Failed to send request. Please try again.
 bwoink-banking-error-result = Error: {$error}
 bwoink-banking-not-supported = Balance modifications are managed through in-game bank ATMs for game integrity.
+bwoink-banking-audit-no-reason = no reason given
+bwoink-banking-audit-add = [Banking] Deposited {$amount} spesos. New balance: {$balance}. Reason: {$reason}
+bwoink-banking-audit-remove = [Banking] Withdrew {$amount} spesos. New balance: {$balance}. Reason: {$reason}
+bwoink-banking-audit-confiscate = [Banking] Confiscated {$amount} spesos for Colonial Command (account drained). Reason: {$reason}

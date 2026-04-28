@@ -1803,6 +1803,37 @@ namespace Content.Server.Administration.Systems
             _sawmill.Info($"Admin {session.Name} ({session.UserId}) modified {targetSession.Name}'s bank balance by {message.Amount} (reason: {message.Reason}). New balance: {newBalance}");
 
             RaiseNetworkEvent(new ModifyPlayerBankResponseMessage(ownerKey, newBalance), session.Channel);
+
+            // Drop an admin-only note in the affected player's ahelp channel so the
+            // adjustment shows up in admin chat history and is relayed to Discord
+            // attributed to the acting admin (for note/audit purposes).
+            try
+            {
+                var auditAmount = Math.Abs(message.Amount);
+                var auditReason = string.IsNullOrWhiteSpace(message.Reason)
+                    ? Loc.GetString("bwoink-banking-audit-no-reason")
+                    : message.Reason;
+                string auditKey;
+                if (message.Amount > 0)
+                    auditKey = "bwoink-banking-audit-add";
+                else if (newBalance == 0)
+                    auditKey = "bwoink-banking-audit-confiscate";
+                else
+                    auditKey = "bwoink-banking-audit-remove";
+
+                var auditText = Loc.GetString(auditKey,
+                    ("amount", auditAmount),
+                    ("balance", newBalance),
+                    ("reason", auditReason));
+
+                var auditMessage = new BwoinkTextMessage(netId, session.UserId, auditText, playSound: false, adminOnly: true);
+                var senderAdmin = _adminManager.GetAdminData(session);
+                OnBwoinkInternal(auditMessage, session.UserId, senderAdmin, session.Name, session.Channel, userOnly: false, sendWebhook: true, fromWebhook: false);
+            }
+            catch (Exception ex)
+            {
+                _sawmill.Warning($"Failed to emit banking audit bwoink: {ex}");
+            }
         }
 
         private void OnAddOrRestoreAhelpCategory(AddOrRestoreAhelpCategoryMessage message, EntitySessionEventArgs args)
