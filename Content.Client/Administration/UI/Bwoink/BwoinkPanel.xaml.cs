@@ -39,7 +39,8 @@ namespace Content.Client.Administration.UI.Bwoink
         private AssignDeedWindow? _assignDeedWindow;
         private bool _itemLookupBuilt;
         private int _itemLookupPrototypeCount = -1;
-        private readonly Dictionary<string, string> _itemKeywordToPrototype = new();
+        private const int MaxCandidatesPerKeyword = 24;
+        private readonly Dictionary<string, List<string>> _itemKeywordToPrototypes = new();
         private static readonly Regex ItemWordRegex = new("[A-Za-z0-9][A-Za-z0-9'_-]*", RegexOptions.Compiled);
 
         public int Unread { get; private set; } = 0;
@@ -255,7 +256,7 @@ namespace Content.Client.Administration.UI.Bwoink
             {
                 var maxLen = Math.Min(3, matches.Count - index);
                 var bestLen = 0;
-                string? bestPrototype = null;
+                string? bestKeyword = null;
 
                 for (var len = maxLen; len >= 1; len--)
                 {
@@ -263,15 +264,15 @@ namespace Content.Client.Administration.UI.Bwoink
                         continue;
 
                     var normalized = BuildMergedToken(matches, index, len);
-                    if (!_itemKeywordToPrototype.TryGetValue(normalized, out var prototypeId))
+                    if (!_itemKeywordToPrototypes.ContainsKey(normalized))
                         continue;
 
                     bestLen = len;
-                    bestPrototype = prototypeId;
+                    bestKeyword = normalized;
                     break;
                 }
 
-                if (bestLen == 0 || bestPrototype == null)
+                if (bestLen == 0 || bestKeyword == null)
                 {
                     index++;
                     continue;
@@ -287,7 +288,9 @@ namespace Content.Client.Administration.UI.Bwoink
 
                 var phraseText = body[phraseStart..phraseEnd];
                 var safePhrase = FormattedMessage.EscapeText(phraseText);
-                var command = $"ahelpspawnitem {ownerArg} {bestPrototype}";
+                // Open a chooser even when the keyword resolves to a single
+                // candidate so the admin always confirms which item they meant.
+                var command = $"ahelpitemmenu {ownerArg} {bestKeyword}";
                 // cmdlink uses the tag's Value as the rendered text, NOT inner text.
                 // Correct form: [cmdlink="label" command="cmd"/]
                 renderedBody.Append($"[cmdlink=\"{safePhrase}\" command=\"{command}\"/]");
@@ -343,13 +346,14 @@ namespace Content.Client.Administration.UI.Bwoink
             var currentProtoCount = _prototype.Count<EntityPrototype>();
             if (_itemLookupBuilt &&
                 _itemLookupPrototypeCount == currentProtoCount &&
-                _itemKeywordToPrototype.Count > 0)
+                _itemKeywordToPrototypes.Count > 0)
             {
                 return true;
             }
 
             _itemLookupPrototypeCount = currentProtoCount;
-            _itemKeywordToPrototype.Clear();
+            _itemKeywordToPrototypes.Clear();
+            AhelpItemMentionRegistry.Clear();
 
             foreach (var proto in _prototype.EnumeratePrototypes<EntityPrototype>())
             {
@@ -363,7 +367,10 @@ namespace Content.Client.Administration.UI.Bwoink
                     AddItemKeyword(proto.EditorSuffix, proto.ID);
             }
 
-            _itemLookupBuilt = _itemKeywordToPrototype.Count > 0;
+            foreach (var (keyword, ids) in _itemKeywordToPrototypes)
+                AhelpItemMentionRegistry.Set(keyword, ids);
+
+            _itemLookupBuilt = _itemKeywordToPrototypes.Count > 0;
             return _itemLookupBuilt;
         }
 
@@ -429,10 +436,19 @@ namespace Content.Client.Administration.UI.Bwoink
 
         private void AddItemKeywordAlias(string normalized, string prototypeId)
         {
-            if (normalized.Length < 3 || _itemKeywordToPrototype.ContainsKey(normalized))
+            if (normalized.Length < 3)
                 return;
 
-            _itemKeywordToPrototype[normalized] = prototypeId;
+            if (!_itemKeywordToPrototypes.TryGetValue(normalized, out var bucket))
+            {
+                bucket = new List<string>();
+                _itemKeywordToPrototypes[normalized] = bucket;
+            }
+
+            if (bucket.Count >= MaxCandidatesPerKeyword || bucket.Contains(prototypeId))
+                return;
+
+            bucket.Add(prototypeId);
         }
 
         private static List<string> ExtractKeywordTokens(string source)
