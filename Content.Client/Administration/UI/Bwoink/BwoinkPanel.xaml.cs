@@ -104,9 +104,10 @@ namespace Content.Client.Administration.UI.Bwoink
                 Unread++;
 
             var rendered = message.Text;
-            // Only admins should see/trigger item mention links, and only for
-            // player-authored ahelp lines.
-            if (_adminChannelId != null && message.TrueSender == message.UserId)
+            // Only admins should see/trigger item mention links. Highlight in
+            // both directions so admins can click items they themselves typed
+            // when offering them to a player.
+            if (_adminChannelId != null)
             {
                 rendered = RenderItemMentions(message);
             }
