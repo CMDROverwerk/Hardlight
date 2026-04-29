@@ -47,10 +47,28 @@ public sealed class RoomGridSpawnerSystem : EntitySystem
         _gridQuery = GetEntityQuery<MapGridComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
 
+        _player.PlayerStatusChanged += OnPlayerStatusChanged;
+
         SubscribeLocalEvent<RoomGridSpawnerConsoleComponent, InteractHandEvent>(OnConsoleInteract);
         SubscribeLocalEvent<RoomGridSpawnerConsoleComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAlternativeVerbs);
         SubscribeLocalEvent<MindContainerComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeNetworkEvent<SendRoomGridDataMessage>(OnRoomGridData);
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
+    }
+
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs e)
+    {
+        if (e.NewStatus is not (SessionStatus.Disconnected or SessionStatus.Zombie))
+            return;
+
+        // Only clear stale pending loads for disconnected players.
+        // Active sessions are intentionally left untouched to avoid impacting live room state.
+        _pendingLoads.Remove(e.Session.UserId);
     }
 
     private void OnConsoleInteract(EntityUid uid, RoomGridSpawnerConsoleComponent component, InteractHandEvent args)

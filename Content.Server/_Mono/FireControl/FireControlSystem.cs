@@ -36,6 +36,8 @@ public sealed partial class FireControlSystem : EntitySystem
     /// Dictionary of entities that have visualization enabled
     /// </summary>
     private readonly HashSet<EntityUid> _visualizedEntities = new();
+    private TimeSpan _nextVisualizationCleanup;
+    private static readonly TimeSpan VisualizationCleanupInterval = TimeSpan.FromSeconds(30);
 
     private EntityQuery<SpaceArtilleryComponent> _artilleryQuery;
     private EntityQuery<FireControlRotateComponent> _fireRotateQuery;
@@ -744,6 +746,8 @@ public sealed partial class FireControlSystem : EntitySystem
     /// <returns>True if visualization was enabled, false if disabled</returns>
     public bool ToggleVisualization(EntityUid entityUid)
     {
+        CleanupVisualizationEntities();
+
         var netEntity = GetNetEntity(entityUid);
 
         // Check if already visualized
@@ -760,6 +764,20 @@ public sealed partial class FireControlSystem : EntitySystem
         var directions = CheckAllDirections(entityUid);
         RaiseNetworkEvent(new FireControlVisualizationEvent(netEntity, directions));
         return true;
+    }
+
+    private void CleanupVisualizationEntities()
+    {
+        if (_timing.RealTime < _nextVisualizationCleanup)
+            return;
+
+        _nextVisualizationCleanup = _timing.RealTime + VisualizationCleanupInterval;
+
+        foreach (var uid in _visualizedEntities.ToArray())
+        {
+            if (Deleted(uid) || Terminating(uid))
+                _visualizedEntities.Remove(uid);
+        }
     }
 
     /// <summary>
