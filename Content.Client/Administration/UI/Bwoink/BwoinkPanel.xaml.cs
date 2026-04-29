@@ -38,8 +38,8 @@ namespace Content.Client.Administration.UI.Bwoink
         private string? _pendingSaveShipPreviewOwner;
         private AssignDeedWindow? _assignDeedWindow;
         private bool _itemLookupBuilt;
+        private int _itemLookupPrototypeCount = -1;
         private readonly Dictionary<string, string> _itemKeywordToPrototype = new();
-        private readonly Dictionary<string, string> _renderedItemMessageCache = new();
         private static readonly Regex ItemWordRegex = new("[A-Za-z0-9][A-Za-z0-9'_-]*", RegexOptions.Compiled);
 
         public int Unread { get; private set; } = 0;
@@ -103,7 +103,9 @@ namespace Content.Client.Administration.UI.Bwoink
                 Unread++;
 
             var rendered = message.Text;
-            if (_adminChannelId != null)
+            // Only admins should see/trigger item mention links, and only for
+            // player-authored ahelp lines.
+            if (_adminChannelId != null && message.TrueSender == message.UserId)
             {
                 rendered = RenderItemMentions(message);
             }
@@ -225,16 +227,9 @@ namespace Content.Client.Administration.UI.Bwoink
             if (!EnsureItemLookup())
                 return message.Text;
 
-            var cacheKey = $"{message.UserId.UserId:N}|{message.Text}";
-            if (_renderedItemMessageCache.TryGetValue(cacheKey, out var cached))
-                return cached;
-
             var split = message.Text.IndexOf(':');
             if (split < 0 || split >= message.Text.Length - 1)
-            {
-                RememberRenderedCache(cacheKey, message.Text);
                 return message.Text;
-            }
 
             var bodyStart = split + 1;
             while (bodyStart < message.Text.Length && char.IsWhiteSpace(message.Text[bodyStart]))
@@ -243,10 +238,7 @@ namespace Content.Client.Administration.UI.Bwoink
             }
 
             if (bodyStart >= message.Text.Length)
-            {
-                RememberRenderedCache(cacheKey, message.Text);
                 return message.Text;
-            }
 
             var prefix = message.Text[..bodyStart];
             var body = message.Text[bodyStart..];
@@ -254,10 +246,7 @@ namespace Content.Client.Administration.UI.Bwoink
 
             var matches = ItemWordRegex.Matches(body);
             if (matches.Count == 0)
-            {
-                RememberRenderedCache(cacheKey, message.Text);
                 return message.Text;
-            }
 
             var renderedBody = new StringBuilder(body.Length + 32);
             var cursor = 0;
@@ -308,9 +297,7 @@ namespace Content.Client.Administration.UI.Bwoink
             if (cursor < body.Length)
                 renderedBody.Append(body, cursor, body.Length - cursor);
 
-            var combined = prefix + renderedBody;
-            RememberRenderedCache(cacheKey, combined);
-            return combined;
+            return prefix + renderedBody;
         }
 
         private static bool CanMergePhrase(MatchCollection matches, int start, int len, string source)
@@ -351,14 +338,20 @@ namespace Content.Client.Administration.UI.Bwoink
 
         private bool EnsureItemLookup()
         {
-            if (_itemLookupBuilt)
-                return _itemKeywordToPrototype.Count > 0;
+            var currentProtoCount = _prototype.Count<EntityPrototype>();
+            if (_itemLookupBuilt &&
+                _itemLookupPrototypeCount == currentProtoCount &&
+                _itemKeywordToPrototype.Count > 0)
+            {
+                return true;
+            }
 
-            _itemLookupBuilt = true;
+            _itemLookupPrototypeCount = currentProtoCount;
+            _itemKeywordToPrototype.Clear();
 
             foreach (var proto in _prototype.EnumeratePrototypes<EntityPrototype>())
             {
-                if (proto.Abstract || !proto.HasComponent<ItemComponent>())
+                if (proto.Abstract || !IsItemPrototype(proto))
                     continue;
 
                 AddItemKeyword(proto.ID, proto.ID);
@@ -368,7 +361,42 @@ namespace Content.Client.Administration.UI.Bwoink
                     AddItemKeyword(proto.EditorSuffix, proto.ID);
             }
 
-            return _itemKeywordToPrototype.Count > 0;
+            _itemLookupBuilt = _itemKeywordToPrototype.Count > 0;
+            return _itemLookupBuilt;
+        }
+
+        private bool IsItemPrototype(EntityPrototype proto)
+        {
+            if (proto.HasComponent<ItemComponent>())
+                return true;
+
+            if (proto.Parents == null || proto.Parents.Length == 0)
+                return false;
+
+            var seen = new HashSet<string> { proto.ID };
+            var queue = new Queue<string>(proto.Parents);
+
+            while (queue.TryDequeue(out var parentId))
+            {
+                if (!seen.Add(parentId))
+                    continue;
+
+                if (!_prototype.TryIndex(parentId, out var parent))
+                    continue;
+
+                if (parent.HasComponent<ItemComponent>())
+                    return true;
+
+                if (parent.Parents == null || parent.Parents.Length == 0)
+                    continue;
+
+                foreach (var grandParent in parent.Parents)
+                {
+                    queue.Enqueue(grandParent);
+                }
+            }
+
+            return false;
         }
 
         private void AddItemKeyword(string key, string prototypeId)
@@ -454,14 +482,6 @@ namespace Content.Client.Administration.UI.Bwoink
             }
 
             return sb.ToString();
-        }
-
-        private void RememberRenderedCache(string key, string value)
-        {
-            if (_renderedItemMessageCache.Count > 512)
-                _renderedItemMessageCache.Clear();
-
-            _renderedItemMessageCache[key] = value;
         }
 
         private void OnPlayerShipInspectionReceived(PlayerShipInspectionResponseMessage response)
