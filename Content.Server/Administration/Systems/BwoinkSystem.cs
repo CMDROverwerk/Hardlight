@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Net.Http;
 using System.Numerics;
+using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -42,6 +43,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Robust.Shared.ContentPack;
 using Content.Shared.Physics;
 
 namespace Content.Server.Administration.Systems
@@ -71,6 +73,9 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly TurfSystem _turf = default!;
         [Dependency] private readonly ShipSaveSystem _shipSave = default!;
         [Dependency] private readonly IMapManager _mapManager = default!;
+        [Dependency] private readonly IResourceManager _resources = default!;
+
+        private static readonly ResPath SharedAdminMacrosPath = new("shared_admin_macros.txt");
 
         [GeneratedRegex(@"^https://(?:(?:canary|ptb)\.)?discord\.com/api/webhooks/(\d+)/((?!.*/).*)$")]
         private static partial Regex DiscordRegex();
@@ -217,6 +222,8 @@ namespace Content.Server.Administration.Systems
                 _activeConversations.Clear();
                 _automatedAhelpHistory.Clear();
             });
+
+            LoadSharedAdminMacros();
 
         	_rateLimit.Register(
                 RateLimitKey,
@@ -1358,6 +1365,139 @@ namespace Content.Server.Administration.Systems
             return name.Length != 0 && _sharedAdminMacros.Remove(name);
         }
 
+        private static string EscapeSharedMacroValue(string value)
+        {
+            return value
+                .Replace("\\", "\\\\")
+                .Replace("\r", "\\r")
+                .Replace("\n", "\\n")
+                .Replace("\t", "\\t");
+        }
+
+        private static string UnescapeSharedMacroValue(string value)
+        {
+            var chars = new List<char>(value.Length);
+            var escaping = false;
+
+            foreach (var ch in value)
+            {
+                if (!escaping)
+                {
+                    if (ch == '\\')
+                    {
+                        escaping = true;
+                        continue;
+                    }
+
+                    chars.Add(ch);
+                    continue;
+                }
+
+                chars.Add(ch switch
+                {
+                    'r' => '\r',
+                    'n' => '\n',
+                    't' => '\t',
+                    '\\' => '\\',
+                    _ => ch,
+                });
+
+                escaping = false;
+            }
+
+            if (escaping)
+                chars.Add('\\');
+
+            return new string(chars.ToArray());
+        }
+
+        private static bool TryParseSharedAdminMacro(string line, out SharedAdminMacroRecord? record)
+        {
+            record = null;
+
+            var firstSeparator = line.IndexOf('\t');
+            if (firstSeparator <= 0 || firstSeparator >= line.Length - 1)
+                return false;
+
+            var secondSeparator = line.IndexOf('\t', firstSeparator + 1);
+            if (secondSeparator <= firstSeparator)
+                return false;
+
+            var name = UnescapeSharedMacroValue(line[..firstSeparator]).Trim();
+            var command = UnescapeSharedMacroValue(line[(firstSeparator + 1)..secondSeparator]).Trim();
+            var updatedBy = UnescapeSharedMacroValue(line[(secondSeparator + 1)..]).Trim();
+
+            if (name.Length == 0 || command.Length == 0)
+                return false;
+
+            record = new SharedAdminMacroRecord
+            {
+                Name = name,
+                Command = command,
+                UpdatedBy = updatedBy.Length == 0 ? "Unknown" : updatedBy,
+            };
+
+            return true;
+        }
+
+        private void LoadSharedAdminMacros()
+        {
+            _sharedAdminMacros.Clear();
+
+            try
+            {
+                if (!_resources.UserData.Exists(SharedAdminMacrosPath))
+                    return;
+
+                using var reader = _resources.UserData.OpenText(SharedAdminMacrosPath);
+                while (true)
+                {
+                    var line = reader.ReadLine();
+                    if (line == null)
+                        break;
+
+                    if (string.IsNullOrWhiteSpace(line))
+                        continue;
+
+                    if (!TryParseSharedAdminMacro(line, out var record) || record == null)
+                        continue;
+
+                    _sharedAdminMacros[record.Name] = record;
+                }
+            }
+            catch (IOException e)
+            {
+                _sawmill.Warning($"Failed to read shared admin macros file: {e.Message}");
+            }
+            catch (Exception e)
+            {
+                _sawmill.Warning($"Failed to load shared admin macros: {e.Message}");
+            }
+        }
+
+        private void PersistSharedAdminMacros()
+        {
+            try
+            {
+                using var writer = _resources.UserData.OpenWriteText(SharedAdminMacrosPath);
+                foreach (var macro in _sharedAdminMacros.Values.OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase))
+                {
+                    var name = EscapeSharedMacroValue(macro.Name);
+                    var command = EscapeSharedMacroValue(macro.Command);
+                    var updatedBy = EscapeSharedMacroValue(macro.UpdatedBy);
+                    writer.WriteLine($"{name}\t{command}\t{updatedBy}");
+                }
+            }
+            catch (IOException e)
+            {
+                _sawmill.Warning($"Failed to persist shared admin macros file: {e.Message}");
+            }
+            catch (Exception e)
+            {
+                _sawmill.Warning($"Failed to persist shared admin macros: {e.Message}");
+            }
+        }
+
         private void SendAhelpAdminState(ICommonSession session)
         {
             var categories = GetAutoReplyCategories()
@@ -1472,6 +1612,7 @@ namespace Content.Server.Administration.Systems
             if (!TryUpsertSharedAdminMacro(message.Name, message.Command, args.SenderSession?.Name ?? string.Empty))
                 return;
 
+            PersistSharedAdminMacros();
             BroadcastSharedAdminMacrosStateToAdmins();
         }
 
@@ -1483,6 +1624,7 @@ namespace Content.Server.Administration.Systems
             if (!TryDeleteSharedAdminMacro(message.Name))
                 return;
 
+            PersistSharedAdminMacros();
             BroadcastSharedAdminMacrosStateToAdmins();
         }
 

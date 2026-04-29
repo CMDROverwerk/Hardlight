@@ -114,7 +114,7 @@ admin-tools-shared-macros-refresh = Refresh
 admin-tools-shared-macros-copy-to-local = Copy Selected To Local
 admin-tools-shared-macros-copy-local-to-shared = Copy Current Local To Shared
 admin-tools-shared-macros-delete = Delete Shared
-admin-tools-shared-macros-note = Shared macros are visible to online admins on this server runtime. Copy one into your local editor to save or run it locally.
+admin-tools-shared-macros-note = Shared macros are stored server-side and persist across restarts. Copy one into your local editor to save or run it locally.
 admin-tools-shared-macros-empty = No shared macro selected.
 admin-tools-shared-macros-selected-meta = Last updated by {$updatedBy}
 
