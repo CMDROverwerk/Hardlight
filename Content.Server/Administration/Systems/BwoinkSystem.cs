@@ -2560,8 +2560,7 @@ namespace Content.Server.Administration.Systems
             }
 
             var attached = targetSession.AttachedEntity.Value;
-            var stationUid = _station.GetOwningStation(attached);
-            if (stationUid is not { } station)
+            if (!TryGetMainStation(out var station))
             {
                 RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, false, "no-station"), session.Channel);
                 return;
@@ -2601,6 +2600,12 @@ namespace Content.Server.Administration.Systems
             transformSystem.AttachToGridOrMap(attached);
 
             RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, true, null, destinationName, target.Position), session.Channel);
+        }
+
+        private bool TryGetMainStation(out EntityUid station)
+        {
+            station = _station.GetStations().FirstOrDefault();
+            return station != EntityUid.Invalid;
         }
 
         private bool TryGetStationMedicalFultonBeaconCoordinates(EntityUid station, out EntityCoordinates coords)
