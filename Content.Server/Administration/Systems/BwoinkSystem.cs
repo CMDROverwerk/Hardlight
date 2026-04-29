@@ -48,6 +48,8 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.ContentPack;
 using Content.Shared.Physics;
+using Content.Shared.Item;
+using Content.Shared.Prototypes;
 
 namespace Content.Server.Administration.Systems
 {
@@ -229,6 +231,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
             SubscribeNetworkEvent<RequestSaveShipPreviewMessage>(OnRequestSaveShipPreview);
             SubscribeNetworkEvent<RequestSaveShipMessage>(OnRequestSaveShip);
+            SubscribeNetworkEvent<RequestSpawnAhelpItemMessage>(OnRequestSpawnAhelpItem);
             SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
             {
                 _activeConversations.Clear();
@@ -1837,6 +1840,107 @@ namespace Content.Server.Administration.Systems
             if (uid is not { } u || !TryComp<MetaDataComponent>(u, out var meta))
                 return string.Empty;
             return meta.EntityName;
+        }
+
+        private void OnRequestSpawnAhelpItem(RequestSpawnAhelpItemMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            var requestPrototypeId = message.PrototypeId ?? string.Empty;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(message.OwnerUserId, requestPrototypeId, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var ownerGuid))
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(message.OwnerUserId ?? string.Empty, requestPrototypeId, false, "invalid-owner"), session.Channel);
+                return;
+            }
+
+            var prototypeId = message.PrototypeId?.Trim();
+            if (string.IsNullOrEmpty(prototypeId) || !_prototype.TryIndex<EntityPrototype>(prototypeId, out var proto))
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(ownerKey, prototypeId ?? requestPrototypeId, false, "invalid-prototype"), session.Channel);
+                return;
+            }
+
+            if (!proto.HasComponent<ItemComponent>())
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(ownerKey, prototypeId, false, "not-item", proto.Name), session.Channel);
+                return;
+            }
+
+            if (!_playerManager.TryGetSessionById(new NetUserId(ownerGuid), out var targetSession))
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(ownerKey, prototypeId, false, "offline", proto.Name), session.Channel);
+                return;
+            }
+
+            if (!targetSession.AttachedEntity.HasValue)
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(ownerKey, prototypeId, false, "no-attached-entity", proto.Name), session.Channel);
+                return;
+            }
+
+            var attached = targetSession.AttachedEntity.Value;
+            if (!TryComp<TransformComponent>(attached, out var xform))
+            {
+                RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(ownerKey, prototypeId, false, "no-transform", proto.Name), session.Channel);
+                return;
+            }
+
+            var spawnCoords = xform.Coordinates;
+            if (TryFindAdjacentFloorSpawn(xform, out var adjacentCoords))
+                spawnCoords = adjacentCoords;
+
+            Spawn(prototypeId, spawnCoords);
+
+            _sawmill.Info($"Admin {session.Name} ({session.UserId}) spawned item '{prototypeId}' near ahelp player {ownerKey} at {spawnCoords.Position}.");
+            RaiseNetworkEvent(new SpawnAhelpItemResponseMessage(ownerKey, prototypeId, true, itemName: proto.Name, spawnPosition: spawnCoords.Position), session.Channel);
+        }
+
+        private bool TryFindAdjacentFloorSpawn(TransformComponent xform, out EntityCoordinates coords)
+        {
+            coords = xform.Coordinates;
+
+            if (xform.GridUid is not { } gridUid)
+                return false;
+
+            if (!TryComp<MapGridComponent>(gridUid, out var grid))
+                return false;
+
+            if (!_mapSystem.TryGetTileRef(gridUid, grid, xform.Coordinates, out var centerTile))
+                return false;
+
+            var offsets = new[]
+            {
+                new Vector2i(1, 0),
+                new Vector2i(-1, 0),
+                new Vector2i(0, 1),
+                new Vector2i(0, -1),
+            };
+
+            var start = _random.Next(offsets.Length);
+            for (var i = 0; i < offsets.Length; i++)
+            {
+                var offset = offsets[(start + i) % offsets.Length];
+                if (!_mapSystem.TryGetTileRef(gridUid, grid, centerTile.GridIndices + offset, out var tile))
+                    continue;
+
+                if (tile.Tile.IsEmpty || _turf.IsTileBlocked(tile, CollisionGroup.MobMask))
+                    continue;
+
+                coords = _turf.GetTileCenter(tile);
+                return true;
+            }
+
+            return false;
         }
 
         private void OnRequestAdminStatistics(RequestAdminStatisticsMessage message, EntitySessionEventArgs args)

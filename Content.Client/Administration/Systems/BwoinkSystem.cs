@@ -27,6 +27,7 @@ namespace Content.Client.Administration.Systems
         public event Action<SharedAdminMacroState[]>? SharedAdminMacrosUpdated;
         public event Action<ShipDeedListResponseMessage>? ShipDeedListReceived;
         public event Action<AssignShipDeedResponseMessage>? ShipDeedAssigned;
+        public event Action<SpawnAhelpItemResponseMessage>? PlayerAhelpItemSpawned;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         public SharedAdminMacroState[] CurrentSharedAdminMacros { get; private set; } = Array.Empty<SharedAdminMacroState>();
@@ -50,6 +51,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<SharedAdminMacrosStateMessage>(OnSharedAdminMacrosState);
             SubscribeNetworkEvent<ShipDeedListResponseMessage>(OnShipDeedList);
             SubscribeNetworkEvent<AssignShipDeedResponseMessage>(OnShipDeedAssigned);
+            SubscribeNetworkEvent<SpawnAhelpItemResponseMessage>(OnSpawnAhelpItemResponse);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -282,6 +284,16 @@ namespace Content.Client.Administration.Systems
         public void RequestAssignShipDeed(NetUserId targetPlayer, NetEntity shipNetEntity)
         {
             RaiseNetworkEvent(new RequestAssignShipDeedMessage(targetPlayer.UserId.ToString(), shipNetEntity));
+        }
+
+        public void RequestSpawnAhelpItemNearPlayer(NetUserId targetPlayer, string prototypeId)
+        {
+            RaiseNetworkEvent(new RequestSpawnAhelpItemMessage(targetPlayer.UserId.ToString(), prototypeId));
+        }
+
+        private void OnSpawnAhelpItemResponse(SpawnAhelpItemResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerAhelpItemSpawned?.Invoke(message);
         }
 
         public void Send(NetUserId channelId, string text, bool playSound, bool adminOnly)
