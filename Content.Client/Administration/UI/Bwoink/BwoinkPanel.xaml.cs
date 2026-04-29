@@ -288,7 +288,9 @@ namespace Content.Client.Administration.UI.Bwoink
                 var phraseText = body[phraseStart..phraseEnd];
                 var safePhrase = FormattedMessage.EscapeText(phraseText);
                 var command = $"ahelpspawnitem {ownerArg} {bestPrototype}";
-                renderedBody.Append($"[cmdlink command=\"{command}\"]{safePhrase}[/cmdlink]");
+                // cmdlink uses the tag's Value as the rendered text, NOT inner text.
+                // Correct form: [cmdlink="label" command="cmd"/]
+                renderedBody.Append($"[cmdlink=\"{safePhrase}\" command=\"{command}\"/]");
 
                 cursor = phraseEnd;
                 index += bestLen;
