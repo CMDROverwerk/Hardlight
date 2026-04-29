@@ -229,15 +229,27 @@ namespace Content.Client.Administration.UI.Bwoink
             if (_renderedItemMessageCache.TryGetValue(cacheKey, out var cached))
                 return cached;
 
-            var split = message.Text.IndexOf(": ", StringComparison.Ordinal);
-            if (split < 0 || split >= message.Text.Length - 2)
+            var split = message.Text.IndexOf(':');
+            if (split < 0 || split >= message.Text.Length - 1)
             {
                 RememberRenderedCache(cacheKey, message.Text);
                 return message.Text;
             }
 
-            var prefix = message.Text[..(split + 2)];
-            var body = message.Text[(split + 2)..];
+            var bodyStart = split + 1;
+            while (bodyStart < message.Text.Length && char.IsWhiteSpace(message.Text[bodyStart]))
+            {
+                bodyStart++;
+            }
+
+            if (bodyStart >= message.Text.Length)
+            {
+                RememberRenderedCache(cacheKey, message.Text);
+                return message.Text;
+            }
+
+            var prefix = message.Text[..bodyStart];
+            var body = message.Text[bodyStart..];
             var ownerArg = message.UserId.UserId.ToString();
 
             var matches = ItemWordRegex.Matches(body);
