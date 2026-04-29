@@ -47,6 +47,8 @@ namespace Content.Client.Administration.UI.Tabs
             ),
         };
 
+        private const string ShutdownCaptchaPhrase = "HONK SAFETY 1212";
+
         public ServerTab()
         {
             RobustXamlLoader.Load(this);
@@ -98,13 +100,88 @@ namespace Content.Client.Administration.UI.Tabs
                 if (!isFinal)
                     ShowShutdownStep(step + 1);
                 else
-                    ShowShutdownCommand();
+                    ShowShutdownCaptcha();
             };
 
             noBtn.OnPressed += _ => window.Close();
 
             buttons.AddChild(yesBtn);
             buttons.AddChild(noBtn);
+            root.AddChild(buttons);
+
+            window.Contents.AddChild(root);
+            window.OpenCentered();
+        }
+
+        private static void ShowShutdownCaptcha()
+        {
+            var window = new DefaultWindow
+            {
+                Title = "Final Security CAPTCHA",
+                MinSize = new System.Numerics.Vector2(460, 10),
+            };
+
+            var root = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Vertical,
+                SeparationOverride = 10,
+                Margin = new Thickness(16),
+            };
+
+            root.AddChild(new Label
+            {
+                Text = "Nanotrasen Safety Compliance Check\n\nTo proceed, type the exact phrase below:\n\n" + ShutdownCaptchaPhrase,
+                ClipText = false,
+            });
+
+            var captchaInput = new LineEdit
+            {
+                PlaceHolder = "Type phrase exactly",
+                HorizontalExpand = true,
+            };
+            root.AddChild(captchaInput);
+
+            var status = new Label
+            {
+                Text = "",
+                StyleClasses = { "LabelSubText" },
+            };
+            root.AddChild(status);
+
+            var buttons = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 8,
+            };
+
+            var verifyBtn = new Button
+            {
+                Text = "Verify CAPTCHA",
+                HorizontalExpand = true,
+            };
+            var cancelBtn = new Button
+            {
+                Text = "Cancel",
+                HorizontalExpand = true,
+            };
+
+            verifyBtn.OnPressed += _ =>
+            {
+                var pass = string.Equals(captchaInput.Text.Trim(), ShutdownCaptchaPhrase, System.StringComparison.OrdinalIgnoreCase);
+                if (!pass)
+                {
+                    status.Text = "CAPTCHA failed. The clown union thanks you for trying.";
+                    return;
+                }
+
+                window.Close();
+                ShowShutdownCommand();
+            };
+
+            cancelBtn.OnPressed += _ => window.Close();
+
+            buttons.AddChild(verifyBtn);
+            buttons.AddChild(cancelBtn);
             root.AddChild(buttons);
 
             window.Contents.AddChild(root);
