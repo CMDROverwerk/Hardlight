@@ -41,7 +41,7 @@ namespace Content.Client.Administration.UI.Tabs
             ),
             (
                 "FINAL CONFIRMATION",
-                "By clicking confirm you agree to:\n\n  - Take full responsibility for this round ending\n  - Personally apologize to every clown on the server\n  - File a NT-47 Incident Report in triplicate\n  - Accept that the HoP is still at the desk and\n    will never, ever get their job change approved\n\nThe command is shown below.\nCopy it and run it in the server console yourself.\n(We are not doing this for you.)",
+                "By clicking confirm you agree to:\n\n  - Take full responsibility for this round ending\n  - Personally apologize to every clown on the server\n  - File a NT-47 Incident Report in triplicate\n  - Accept that the HoP is nowhere near their desk\n    and nobody is getting job changes approved\n\nThe command is shown below.\nCopy it and run it in the server console yourself.",
                 "Fine. Show me the command.",
                 "I have changed my mind. Again."
             ),
