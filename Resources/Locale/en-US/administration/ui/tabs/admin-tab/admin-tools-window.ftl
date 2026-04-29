@@ -11,6 +11,8 @@ admin-tools-section-ships-desc = Save the ship registered to a deed entity to di
 admin-tools-section-ahelp = Automated AHelp
 admin-tools-section-ahelp-desc = Toggle and edit automatic responses sent in ahelp threads.
 admin-tools-section-triage-desc = Toggle and edit the keyword rules used to classify ahelps.
+admin-tools-section-panic = Panic Auto-Reply
+admin-tools-section-panic-desc = Sends this reply on the first incoming message of each new ahelp chat.
 
 admin-tools-button-player-panel = Player Panel
 admin-tools-button-ban-panel = Ban Panel
@@ -64,6 +66,15 @@ admin-tools-ahelp-add-category = Add / Restore
 admin-tools-ahelp-remove-category = Remove Selected
 admin-tools-ahelp-custom-tag =  [custom]
 admin-tools-ahelp-disabled-tag =  [off]
+
+admin-tools-panic-enable = Enable Panic Auto-Reply
+admin-tools-panic-disable = Disable Panic Auto-Reply
+admin-tools-panic-state-loading = Panic state loading...
+admin-tools-panic-state-enabled = Panic auto-reply is enabled
+admin-tools-panic-state-disabled = Panic auto-reply is disabled
+admin-tools-panic-template = Panic Reply Template
+admin-tools-panic-save = Save Panic Reply
+admin-tools-panic-note = Panic auto-reply is shared across admins and triggers once per new incoming chat.
 
 admin-tools-section-triage = AHelp Triage Rules
 admin-tools-triage-enable = Enable Triage

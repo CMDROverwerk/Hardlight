@@ -40,6 +40,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         private readonly List<SavedCommandEntry> _savedCommands = new();
         private readonly List<AhelpAdminCategoryState> _ahelpCategories = new();
         private string _currentAutoReplyBotName = string.Empty;
+        private string _currentPanicTemplate = string.Empty;
         private AdminStatisticsRoleInfo[] _allRoleSlots = Array.Empty<AdminStatisticsRoleInfo>();
 
         // UserData paths should be relative for cross-platform compatibility.
@@ -85,6 +86,9 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 AutoReplyRuleDisableButton.OnPressed += _ => SetAutoReplyRuleEnabled(false);
                 AutoReplySaveButton.OnPressed += _ => SaveAutoReplyTemplate();
                 AutoReplyResetButton.OnPressed += _ => ResetAutoReplyTemplate();
+                PanicEnableButton.OnPressed += _ => _bwoinkSystem.SetAhelpPanicAutoReplyEnabled(true);
+                PanicDisableButton.OnPressed += _ => _bwoinkSystem.SetAhelpPanicAutoReplyEnabled(false);
+                PanicSaveButton.OnPressed += _ => SavePanicTemplate();
 
                 TriageEnableButton.OnPressed += _ => _bwoinkSystem.SetAhelpTriageEnabled(true);
                 TriageDisableButton.OnPressed += _ => _bwoinkSystem.SetAhelpTriageEnabled(false);
@@ -123,6 +127,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 AutoReplyBotName.OnTextChanged += _ => UpdateAhelpEditorButtons();
                 AhelpCategoryName.OnTextChanged += _ => UpdateAhelpEditorButtons();
                 AutoReplyTemplate.OnTextChanged += _ => UpdateAhelpEditorButtons();
+                PanicTemplate.OnTextChanged += _ => UpdateAhelpEditorButtons();
                 TriageKeywords.OnTextChanged += _ => UpdateAhelpEditorButtons();
 
                 if (_bwoinkSystem.CurrentAhelpAdminConfig != null)
@@ -288,6 +293,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             var botName = AutoReplyBotName.Text.Trim();
             var hasCategoryName = AhelpCategoryName.Text.Trim().Length > 0;
             var hasTemplate = Rope.Collapse(AutoReplyTemplate.TextRope).Trim().Length > 0;
+            var panicTemplate = Rope.Collapse(PanicTemplate.TextRope).Trim();
             var hasKeywords = Rope.Collapse(TriageKeywords.TextRope).Trim().Length > 0;
 
             SaveAutoReplyBotNameButton.Disabled = botName.Length == 0 || string.Equals(botName, _currentAutoReplyBotName, StringComparison.Ordinal);
@@ -301,6 +307,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             TriageResetButton.Disabled = !hasSelectedCategory;
             TriageRuleEnableButton.Disabled = selectedCategory is not { HasTriage: true } || selectedCategory.TriageEnabled;
             TriageRuleDisableButton.Disabled = selectedCategory is not { HasTriage: true } || !selectedCategory.TriageEnabled;
+            PanicSaveButton.Disabled = panicTemplate.Length == 0 || string.Equals(panicTemplate, _currentPanicTemplate, StringComparison.Ordinal);
         }
 
         private void UpdateAhelpConfig(AhelpAdminConfigState state)
@@ -310,13 +317,16 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             _ahelpCategories.Clear();
             _ahelpCategories.AddRange(state.Categories.OrderBy(category => category.Name));
             _currentAutoReplyBotName = state.AutoReplyBotName;
+            _currentPanicTemplate = state.PanicAutoReplyTemplate;
 
             RefreshCategoryOptions(currentCategory);
             RefreshAutoReplyList();
             RefreshTriageList();
             ApplyToggleState(AutoReplyEnableButton, AutoReplyDisableButton, state.AutoReplyEnabled);
             ApplyToggleState(TriageEnableButton, TriageDisableButton, state.TriageEnabled);
+            ApplyToggleState(PanicEnableButton, PanicDisableButton, state.PanicAutoReplyEnabled);
             AutoReplyBotName.Text = state.AutoReplyBotName;
+            PanicTemplate.TextRope = new Rope.Leaf(state.PanicAutoReplyTemplate);
 
             AutoReplyStateLabel.Text = Loc.GetString(
                 state.AutoReplyEnabled
@@ -329,6 +339,12 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                     ? "admin-tools-triage-state-enabled"
                     : "admin-tools-triage-state-disabled");
             TriageStateLabel.FontColorOverride = state.TriageEnabled ? Color.LimeGreen : Color.Red;
+
+            PanicStateLabel.Text = Loc.GetString(
+                state.PanicAutoReplyEnabled
+                    ? "admin-tools-panic-state-enabled"
+                    : "admin-tools-panic-state-disabled");
+            PanicStateLabel.FontColorOverride = state.PanicAutoReplyEnabled ? Color.LimeGreen : Color.Red;
 
             SyncSelectedCategoryEditors();
             UpdateAhelpEditorButtons();
@@ -614,6 +630,15 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 return;
 
             _bwoinkSystem.ResetAhelpTriageKeywords(category);
+        }
+
+        private void SavePanicTemplate()
+        {
+            var template = Rope.Collapse(PanicTemplate.TextRope).Trim();
+            if (template.Length == 0)
+                return;
+
+            _bwoinkSystem.SetAhelpPanicAutoReplyTemplate(template);
         }
 
         private void RemoveCategory()

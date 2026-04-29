@@ -156,10 +156,13 @@ namespace Content.Server.Administration.Systems
         private readonly HashSet<string> _enabledTriageCategories = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, SharedAdminMacroRecord> _sharedAdminMacros = new(StringComparer.OrdinalIgnoreCase);
         private bool _autoReplyEnabled = false;
+        private bool _panicAutoReplyEnabled = false;
         private bool _triageEnabled = true;
         private string _autoReplyBotName = "Auto-Reply";
+        private string _panicAutoReplyTemplate = string.Empty;
 
         public bool AutoReplyEnabled => _autoReplyEnabled;
+        public bool PanicAutoReplyEnabled => _panicAutoReplyEnabled;
         public bool TriageEnabled => _triageEnabled;
 
         public override void Initialize()
@@ -198,6 +201,8 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<BwoinkClientTypingUpdated>(OnClientTypingUpdated);
             SubscribeNetworkEvent<RequestAhelpAdminStateMessage>(OnAhelpAdminStateRequested);
             SubscribeNetworkEvent<SetAhelpAutoReplyEnabledMessage>(OnSetAhelpAutoReplyEnabled);
+            SubscribeNetworkEvent<SetAhelpPanicAutoReplyEnabledMessage>(OnSetAhelpPanicAutoReplyEnabled);
+            SubscribeNetworkEvent<SetAhelpPanicAutoReplyTemplateMessage>(OnSetAhelpPanicAutoReplyTemplate);
             SubscribeNetworkEvent<SetAhelpTriageEnabledMessage>(OnSetAhelpTriageEnabled);
             SubscribeNetworkEvent<AddOrRestoreAhelpCategoryMessage>(OnAddOrRestoreAhelpCategory);
             SubscribeNetworkEvent<RemoveAhelpCategoryMessage>(OnRemoveAhelpCategory);
@@ -797,6 +802,14 @@ namespace Content.Server.Administration.Systems
         /// <param name="fromWebhook">Message originated from a webhook (e.g. Discord)</param>
         private void OnBwoinkInternal(BwoinkTextMessage message, NetUserId senderId, AdminData? senderAdmin, string senderName, INetChannel? senderChannel, bool userOnly, bool sendWebhook, bool fromWebhook)
         {
+            var senderAHelpAdmin = senderAdmin?.HasFlag(AdminFlags.Adminhelp) ?? false;
+            var isNewIncomingAhelpConversation =
+                !fromWebhook &&
+                senderId == message.UserId &&
+                !senderAHelpAdmin &&
+                !message.AdminOnly &&
+                !_activeConversations.ContainsKey(message.UserId);
+
             _activeConversations[message.UserId] = DateTime.Now;
 
             var escapedText = FormattedMessage.EscapeText(message.Text);
@@ -827,7 +840,6 @@ namespace Content.Server.Administration.Systems
 
             bwoinkText = $"{(message.AdminOnly ? Loc.GetString("bwoink-message-admin-only") : !message.PlaySound ? Loc.GetString("bwoink-message-silent") : "")}{(fromWebhook ? Loc.GetString("bwoink-message-discord") : "")} {bwoinkText}: {escapedText}";
 
-            var senderAHelpAdmin = senderAdmin?.HasFlag(AdminFlags.Adminhelp) ?? false;
             // If it's not an admin / admin chooses to keep the sound and message is not an admin only message, then play it.
             var playSound = (!senderAHelpAdmin || message.PlaySound) && !message.AdminOnly;
             var msg = new BwoinkTextMessage(message.UserId, senderId, bwoinkText, playSound: playSound, adminOnly: message.AdminOnly);
@@ -908,6 +920,19 @@ namespace Content.Server.Administration.Systems
                     }
                     else
                         RaiseNetworkEvent(msg, session.Channel);
+                }
+
+                if (isNewIncomingAhelpConversation &&
+                    _panicAutoReplyEnabled &&
+                    !string.IsNullOrWhiteSpace(_panicAutoReplyTemplate))
+                {
+                    var escapedBotName = FormattedMessage.EscapeText(_autoReplyBotName);
+                    var panicReply = $"{escapedBotName}: {_panicAutoReplyTemplate}";
+                    RaiseNetworkEvent(new BwoinkTextMessage(message.UserId,
+                            SystemUserId,
+                            panicReply,
+                            playSound: false),
+                        session.Channel);
                 }
 
                 if (shouldProcessAutomatedAhelp &&
@@ -1181,6 +1206,16 @@ namespace Content.Server.Administration.Systems
         public void SetAutoReplyEnabled(bool enabled)
         {
             _autoReplyEnabled = enabled;
+        }
+
+        public void SetPanicAutoReplyEnabled(bool enabled)
+        {
+            _panicAutoReplyEnabled = enabled;
+        }
+
+        public void SetPanicAutoReplyTemplate(string template)
+        {
+            _panicAutoReplyTemplate = template.Trim();
         }
 
         public bool SetAutoReplyRuleEnabled(string category, bool enabled)
@@ -1529,8 +1564,10 @@ namespace Content.Server.Administration.Systems
 
             RaiseNetworkEvent(new AhelpAdminConfigStateMessage(new AhelpAdminConfigState(
                 _autoReplyEnabled,
+                _panicAutoReplyEnabled,
                 _triageEnabled,
                 _autoReplyBotName,
+                _panicAutoReplyTemplate,
                 categories)), session);
         }
 
@@ -1559,6 +1596,24 @@ namespace Content.Server.Administration.Systems
                 return;
 
             SetAutoReplyEnabled(message.Enabled);
+            BroadcastAhelpAdminStateToAdmins();
+        }
+
+        private void OnSetAhelpPanicAutoReplyEnabled(SetAhelpPanicAutoReplyEnabledMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            SetPanicAutoReplyEnabled(message.Enabled);
+            BroadcastAhelpAdminStateToAdmins();
+        }
+
+        private void OnSetAhelpPanicAutoReplyTemplate(SetAhelpPanicAutoReplyTemplateMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageAhelpConfig(args.SenderSession))
+                return;
+
+            SetPanicAutoReplyTemplate(message.Template);
             BroadcastAhelpAdminStateToAdmins();
         }
 

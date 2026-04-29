@@ -189,6 +189,16 @@ namespace Content.Client.Administration.Systems
             RaiseNetworkEvent(new SetAhelpAutoReplyEnabledMessage(enabled));
         }
 
+        public void SetAhelpPanicAutoReplyEnabled(bool enabled)
+        {
+            RaiseNetworkEvent(new SetAhelpPanicAutoReplyEnabledMessage(enabled));
+        }
+
+        public void SetAhelpPanicAutoReplyTemplate(string template)
+        {
+            RaiseNetworkEvent(new SetAhelpPanicAutoReplyTemplateMessage(template));
+        }
+
         public void SetAhelpTriageEnabled(bool enabled)
         {
             RaiseNetworkEvent(new SetAhelpTriageEnabledMessage(enabled));
