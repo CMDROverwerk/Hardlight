@@ -10,11 +10,14 @@ using Content.Server.Roles;
 using Content.Server.Speech.Components;
 using Content.Server.Temperature.Components;
 using Content.Server.Zombies;
+using Content.Shared._HL.Body.Components;
 using Content.Shared.Administration;
 using Content.Shared.CombatMode;
+using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Mind;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Systems;
@@ -25,6 +28,7 @@ using Content.Shared.Nutrition.Components;
 using Content.Shared.Prying.Components;
 using Content.Shared.Roles;
 using Content.Shared.Tag;
+using Content.Shared.Traits.Assorted;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Zombies;
 using Robust.Server.Player;
@@ -128,6 +132,21 @@ public sealed class DzlolCommand : LocalizedCommands
         factionSystem.ClearFactions(uid);
         var meta = _entities.GetComponent<MetaDataComponent>(uid);
         var proto = meta.EntityPrototype;
+
+        RestorePrototypeComponent(uid, proto, "ReplacementAccent");
+
+        // Components stripped during zombification should come back with prototype values.
+        RestorePrototypeComponent(uid, proto, "Respirator");
+        RestorePrototypeComponent(uid, proto, "Barotrauma");
+        RestorePrototypeComponent(uid, proto, "Hunger");
+        RestorePrototypeComponent(uid, proto, "Thirst");
+        RestorePrototypeComponent(uid, proto, "Reproductive");
+        RestorePrototypeComponent(uid, proto, "ReproductivePartner");
+        RestorePrototypeComponent(uid, proto, "LegsParalyzed");
+        RestorePrototypeComponent(uid, proto, "ComplexInteraction");
+        RestorePrototypeComponent(uid, proto, "Puller");
+        RestorePrototypeComponent(uid, proto, "Pacified");
+        RestorePrototypeComponent(uid, proto, "Prying");
         if (proto?.Components.TryGetValue("NpcFactionMember", out var factionEntry) == true
             && factionEntry.Component is NpcFactionMemberComponent protoFaction
             && protoFaction.Factions.Count > 0)
@@ -141,39 +160,42 @@ public sealed class DzlolCommand : LocalizedCommands
         }
 
         // --- Damage modifier set (was forced to "Zombie") ---
-        _entities.System<DamageableSystem>().SetDamageModifierSetId(uid, null);
+        var damageableSystem = _entities.System<DamageableSystem>();
+        if (proto?.Components.TryGetValue("Damageable", out var damageableEntry) == true
+            && damageableEntry.Component is DamageableComponent protoDamageable)
+        {
+            damageableSystem.SetDamageModifierSetId(uid, protoDamageable.DamageModifierSetId);
+        }
+        else
+        {
+            damageableSystem.SetDamageModifierSetId(uid, null);
+        }
 
-        // --- Blood loss threshold (was clamped to 0, normal default is 0.9) ---
-        _entities.System<BloodstreamSystem>().SetBloodLossThreshold(uid, 0.9f);
+        // --- Blood loss threshold (was clamped to 0) ---
+        var bloodstreamSystem = _entities.System<BloodstreamSystem>();
+        if (proto?.Components.TryGetValue("Bloodstream", out var bloodstreamEntry) == true
+            && bloodstreamEntry.Component is BloodstreamComponent protoBloodstream)
+        {
+            bloodstreamSystem.SetBloodLossThreshold(uid, protoBloodstream.BloodlossThreshold);
+        }
+        else
+        {
+            bloodstreamSystem.SetBloodLossThreshold(uid, 0.9f);
+        }
 
-        // --- Melee weapon component (was EnsureComp'd; remove if prototype didn't have one) ---
-        if (proto?.Components.ContainsKey("MeleeWeapon") != true)
+        // --- Melee weapon component (was mutated and sometimes added) ---
+        if (proto?.Components.TryGetValue("MeleeWeapon", out var meleeEntry) == true)
+            ((EntityManager) _entities).AddComponent(uid, meleeEntry, overwrite: true);
+        else
             _entities.RemoveComponent<MeleeWeaponComponent>(uid);
-
-        // --- Re-add pulling ability ---
-        _entities.EnsureComponent<PullerComponent>(uid);
 
         // --- Restore combat mode defaults (CanDisarm was disabled for zombies) ---
         var combatSystem = _entities.System<SharedCombatModeSystem>();
         if (_entities.TryGetComponent<CombatModeComponent>(uid, out var combatComp))
             combatSystem.SetCanDisarm(uid, true, combatComp);
 
-        // --- Body system components stripped during zombification ---
-        // Only re-add if the entity prototype originally defined them.
         if (proto != null)
         {
-            if (proto.Components.ContainsKey("Respirator"))
-                _entities.EnsureComponent<RespiratorComponent>(uid);
-
-            if (proto.Components.ContainsKey("Barotrauma"))
-                _entities.EnsureComponent<BarotraumaComponent>(uid);
-
-            if (proto.Components.ContainsKey("Hunger"))
-                _entities.EnsureComponent<HungerComponent>(uid);
-
-            if (proto.Components.ContainsKey("Thirst"))
-                _entities.EnsureComponent<ThirstComponent>(uid);
-
             // Restore temperature cold-damage resistance clamped to 0 by zombification.
             if (proto.Components.TryGetValue("Temperature", out var tempEntry)
                 && tempEntry.Component is TemperatureComponent protoTemp
@@ -207,5 +229,11 @@ public sealed class DzlolCommand : LocalizedCommands
         _entities.System<TagSystem>().RemoveTag(uid, InvalidForGlobalSpawnSpellTag);
 
         shell.WriteLine($"Fully reversed zombie state on {args[0]}.");
+    }
+
+    private void RestorePrototypeComponent(EntityUid uid, EntityPrototype? proto, string componentName)
+    {
+        if (proto?.Components.TryGetValue(componentName, out var entry) == true)
+            ((EntityManager) _entities).AddComponent(uid, entry, overwrite: true);
     }
 }
