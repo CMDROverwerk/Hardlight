@@ -286,6 +286,9 @@
                             <Button Name="SavedCommandSaveButton"
                                     Text="{Loc admin-tools-saved-save}"
                                     ToolTip="{Loc admin-tools-saved-save-tooltip}" />
+                            <Button Name="SharedMacrosButton"
+                                Text="{Loc admin-tools-shared-macros-open}"
+                                ToolTip="{Loc admin-tools-shared-macros-open-tooltip}" />
                             <Control HorizontalExpand="True" />
                             <controls:ConfirmButton Name="SavedCommandDeleteButton"
                                                     Text="{Loc admin-tools-saved-delete}"

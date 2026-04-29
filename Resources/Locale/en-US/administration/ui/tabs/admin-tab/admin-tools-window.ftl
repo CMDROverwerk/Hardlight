@@ -92,7 +92,7 @@ admin-tools-ahelp-reset-tooltip = Removes the override and restores the default 
 admin-tools-triage-reset-tooltip = Removes the override and restores the default keyword rule for this category.
 
 admin-tools-section-saved = Saved Commands
-admin-tools-section-saved-desc = Save console commands locally for one-click reuse. Stored on this client only.
+admin-tools-section-saved-desc = Save console commands locally for one-click reuse. Local macros stay on this client; use Shared Library for admin-wide runtime sharing.
 admin-tools-saved-name = Name
 admin-tools-saved-name-placeholder = Short label, e.g. "Restart now"
 admin-tools-saved-command = Command
@@ -105,6 +105,18 @@ admin-tools-saved-delete = Delete
 admin-tools-saved-delete-tooltip = Remove the selected saved command. Requires confirmation.
 admin-tools-saved-note = Saved commands persist across sessions on this client. They run with your current admin permissions, so review before using.
 admin-tools-saved-write-error = Failed to write admin saved commands file.
+admin-tools-shared-macros-open = Shared Library
+admin-tools-shared-macros-open-tooltip = Open the shared admin macro library for copying to or from your local macros.
+admin-tools-shared-macros-window-title = Shared Admin Macros
+admin-tools-shared-macros-list = Shared Macros
+admin-tools-shared-macros-preview = Macro Preview
+admin-tools-shared-macros-refresh = Refresh
+admin-tools-shared-macros-copy-to-local = Copy Selected To Local
+admin-tools-shared-macros-copy-local-to-shared = Copy Current Local To Shared
+admin-tools-shared-macros-delete = Delete Shared
+admin-tools-shared-macros-note = Shared macros are visible to online admins on this server runtime. Copy one into your local editor to save or run it locally.
+admin-tools-shared-macros-empty = No shared macro selected.
+admin-tools-shared-macros-selected-meta = Last updated by {$updatedBy}
 
 # Sub-tab titles for the integrated Admin Tools tab
 admin-tools-tab-quick = Quick Tools

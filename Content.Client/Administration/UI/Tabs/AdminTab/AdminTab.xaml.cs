@@ -99,12 +99,14 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
 
                 SavedCommandRunButton.OnPressed += _ => RunSavedCommand();
                 SavedCommandSaveButton.OnPressed += _ => SaveSavedCommand();
+                SharedMacrosButton.OnPressed += _ => OpenSharedMacroWindow();
                 SavedCommandDeleteButton.OnPressed += _ => DeleteSavedCommand();
                 SavedCommandsList.OnItemSelected += args => OnSavedCommandSelected(args.ItemIndex);
                 AutoReplyCategory.OnItemSelected += args => OnAhelpCategorySelected(args.Id);
                 AutoReplyTemplatesList.OnItemSelected += args => OnAutoReplyCategoryListSelected(args.ItemIndex);
                 TriageRulesList.OnItemSelected += args => OnTriageCategoryListSelected(args.ItemIndex);
                 _bwoinkSystem.AhelpAdminConfigUpdated += UpdateAhelpConfig;
+                _bwoinkSystem.SharedAdminMacrosUpdated += UpdateSharedAdminMacros;
 
                 UpdateSavedCommandButtons();
                 UpdateCustomVoteButton();
@@ -144,6 +146,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             {
                 SubTabs.OnTabChanged -= OnSubTabChanged;
                 _bwoinkSystem.AhelpAdminConfigUpdated -= UpdateAhelpConfig;
+                _bwoinkSystem.SharedAdminMacrosUpdated -= UpdateSharedAdminMacros;
                 _bwoinkSystem.AdminStatisticsReceived -= UpdateStatistics;
                 RolesSearchBox.OnTextChanged -= _ => ApplyRolesFilter();
             }
@@ -627,6 +630,62 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         {
             public string Name { get; set; } = string.Empty;
             public string Command { get; set; } = string.Empty;
+        }
+
+        private SharedMacroWindow? _sharedMacroWindow;
+
+        private void OpenSharedMacroWindow()
+        {
+            if (_sharedMacroWindow == null || _sharedMacroWindow.Disposed || !_sharedMacroWindow.IsOpen)
+            {
+                _sharedMacroWindow = new SharedMacroWindow();
+                _sharedMacroWindow.OnClose += () => _sharedMacroWindow = null;
+                _sharedMacroWindow.RefreshRequested += () => _bwoinkSystem.RequestSharedAdminMacros();
+                _sharedMacroWindow.CopySelectedToLocalRequested += CopySharedMacroToLocal;
+                _sharedMacroWindow.CopyLocalToSharedRequested += CopyLocalMacroToShared;
+                _sharedMacroWindow.DeleteSharedRequested += DeleteSelectedSharedMacro;
+                _sharedMacroWindow.UpdateMacros(_bwoinkSystem.CurrentSharedAdminMacros);
+                _sharedMacroWindow.OpenCentered();
+            }
+            else
+            {
+                _sharedMacroWindow.MoveToFront();
+            }
+
+            _bwoinkSystem.RequestSharedAdminMacros();
+        }
+
+        private void UpdateSharedAdminMacros(SharedAdminMacroState[] macros)
+        {
+            _sharedMacroWindow?.UpdateMacros(macros);
+        }
+
+        private void CopySharedMacroToLocal()
+        {
+            if (_sharedMacroWindow?.SelectedMacro is not { } macro)
+                return;
+
+            SavedCommandName.Text = macro.Name;
+            SavedCommandText.TextRope = new Rope.Leaf(macro.Command);
+            UpdateSavedCommandButtons();
+        }
+
+        private void CopyLocalMacroToShared()
+        {
+            var name = SavedCommandName.Text.Trim();
+            var command = Rope.Collapse(SavedCommandText.TextRope).Trim();
+            if (name.Length == 0 || command.Length == 0)
+                return;
+
+            _bwoinkSystem.UpsertSharedAdminMacro(name, command);
+        }
+
+        private void DeleteSelectedSharedMacro()
+        {
+            if (_sharedMacroWindow?.SelectedMacro is not { } macro)
+                return;
+
+            _bwoinkSystem.DeleteSharedAdminMacro(macro.Name);
         }
 
         private static string EscapeSavedValue(string value)

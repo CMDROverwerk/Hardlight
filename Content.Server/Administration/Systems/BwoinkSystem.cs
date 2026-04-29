@@ -145,6 +145,7 @@ namespace Content.Server.Administration.Systems
         private readonly HashSet<string> _removedTriageCategories = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _enabledAutoReplyCategories = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _enabledTriageCategories = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, SharedAdminMacroRecord> _sharedAdminMacros = new(StringComparer.OrdinalIgnoreCase);
         private bool _autoReplyEnabled = false;
         private bool _triageEnabled = true;
         private string _autoReplyBotName = "Auto-Reply";
@@ -198,6 +199,9 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<SetAhelpAutoReplyBotNameMessage>(OnSetAhelpAutoReplyBotName);
             SubscribeNetworkEvent<SetAhelpCategoryAutoReplyEnabledMessage>(OnSetAhelpCategoryAutoReplyEnabled);
             SubscribeNetworkEvent<SetAhelpCategoryTriageEnabledMessage>(OnSetAhelpCategoryTriageEnabled);
+            SubscribeNetworkEvent<RequestSharedAdminMacrosMessage>(OnRequestSharedAdminMacros);
+            SubscribeNetworkEvent<UpsertSharedAdminMacroMessage>(OnUpsertSharedAdminMacro);
+            SubscribeNetworkEvent<DeleteSharedAdminMacroMessage>(OnDeleteSharedAdminMacro);
             SubscribeNetworkEvent<RequestPlayerShipInspectionMessage>(OnRequestPlayerShipInspection);
             SubscribeNetworkEvent<RequestPlayerSnapshotMessage>(OnRequestPlayerSnapshot);
             SubscribeNetworkEvent<RequestAdminStatisticsMessage>(OnRequestAdminStatistics);
@@ -1296,6 +1300,64 @@ namespace Content.Server.Administration.Systems
             return session != null && _adminManager.HasAdminFlag(session, AdminFlags.Admin);
         }
 
+        private sealed class SharedAdminMacroRecord
+        {
+            public string Name { get; set; } = string.Empty;
+            public string Command { get; set; } = string.Empty;
+            public string UpdatedBy { get; set; } = string.Empty;
+        }
+
+        private bool CanManageSharedAdminMacros(ICommonSession? session)
+        {
+            return CanManageAhelpConfig(session);
+        }
+
+        private void SendSharedAdminMacrosState(ICommonSession session)
+        {
+            var macros = _sharedAdminMacros.Values
+                .OrderBy(macro => macro.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(macro => new SharedAdminMacroState(macro.Name, macro.Command, macro.UpdatedBy))
+                .ToArray();
+
+            RaiseNetworkEvent(new SharedAdminMacrosStateMessage(macros), session);
+        }
+
+        private void BroadcastSharedAdminMacrosStateToAdmins()
+        {
+            foreach (var session in _playerManager.Sessions)
+            {
+                if (!CanManageSharedAdminMacros(session))
+                    continue;
+
+                SendSharedAdminMacrosState(session);
+            }
+        }
+
+        private bool TryUpsertSharedAdminMacro(string name, string command, string updatedBy)
+        {
+            name = name.Trim();
+            command = command.Trim();
+            updatedBy = updatedBy.Trim();
+
+            if (name.Length == 0 || command.Length == 0)
+                return false;
+
+            _sharedAdminMacros[name] = new SharedAdminMacroRecord
+            {
+                Name = name,
+                Command = command,
+                UpdatedBy = updatedBy.Length == 0 ? "Unknown" : updatedBy,
+            };
+
+            return true;
+        }
+
+        private bool TryDeleteSharedAdminMacro(string name)
+        {
+            name = name.Trim();
+            return name.Length != 0 && _sharedAdminMacros.Remove(name);
+        }
+
         private void SendAhelpAdminState(ICommonSession session)
         {
             var categories = GetAutoReplyCategories()
@@ -1392,6 +1454,36 @@ namespace Content.Server.Administration.Systems
                 return;
 
             BroadcastAhelpAdminStateToAdmins();
+        }
+
+        private void OnRequestSharedAdminMacros(RequestSharedAdminMacrosMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageSharedAdminMacros(args.SenderSession))
+                return;
+
+            SendSharedAdminMacrosState(args.SenderSession!);
+        }
+
+        private void OnUpsertSharedAdminMacro(UpsertSharedAdminMacroMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageSharedAdminMacros(args.SenderSession))
+                return;
+
+            if (!TryUpsertSharedAdminMacro(message.Name, message.Command, args.SenderSession?.Name ?? string.Empty))
+                return;
+
+            BroadcastSharedAdminMacrosStateToAdmins();
+        }
+
+        private void OnDeleteSharedAdminMacro(DeleteSharedAdminMacroMessage message, EntitySessionEventArgs args)
+        {
+            if (!CanManageSharedAdminMacros(args.SenderSession))
+                return;
+
+            if (!TryDeleteSharedAdminMacro(message.Name))
+                return;
+
+            BroadcastSharedAdminMacrosStateToAdmins();
         }
 
         // ---------- Ship Incident Inspector (on-demand) ----------

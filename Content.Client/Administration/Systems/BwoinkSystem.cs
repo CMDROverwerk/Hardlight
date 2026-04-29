@@ -23,8 +23,10 @@ namespace Content.Client.Administration.Systems
         public event Action<UnstickPlayerShipResponseMessage>? PlayerShipUnstuck;
         public event Action<SaveShipPreviewResponseMessage>? PlayerShipSavePreviewReceived;
         public event Action<SaveShipResponseMessage>? PlayerShipSaved;
+        public event Action<SharedAdminMacroState[]>? SharedAdminMacrosUpdated;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
+        public SharedAdminMacroState[] CurrentSharedAdminMacros { get; private set; } = Array.Empty<SharedAdminMacroState>();
         private (TimeSpan Timestamp, bool Typing) _lastTypingUpdateSent;
 
         public override void Initialize()
@@ -41,6 +43,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<UnstickPlayerShipResponseMessage>(OnPlayerShipUnstuck);
             SubscribeNetworkEvent<SaveShipPreviewResponseMessage>(OnPlayerShipSavePreview);
             SubscribeNetworkEvent<SaveShipResponseMessage>(OnPlayerShipSaved);
+            SubscribeNetworkEvent<SharedAdminMacrosStateMessage>(OnSharedAdminMacrosState);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -102,6 +105,12 @@ namespace Content.Client.Administration.Systems
         private void OnPlayerTeleportedToStation(TeleportPlayerToStationResponseMessage message, EntitySessionEventArgs eventArgs)
         {
             PlayerTeleportedToStation?.Invoke(message);
+        }
+
+        private void OnSharedAdminMacrosState(SharedAdminMacrosStateMessage message, EntitySessionEventArgs eventArgs)
+        {
+            CurrentSharedAdminMacros = message.Macros;
+            SharedAdminMacrosUpdated?.Invoke(message.Macros);
         }
 
         public void RequestPlayerShipInspection(NetUserId player)
@@ -212,6 +221,21 @@ namespace Content.Client.Administration.Systems
         public void ResetAhelpTriageKeywords(string category)
         {
             RaiseNetworkEvent(new ResetAhelpTriageKeywordsMessage(category));
+        }
+
+        public void RequestSharedAdminMacros()
+        {
+            RaiseNetworkEvent(new RequestSharedAdminMacrosMessage());
+        }
+
+        public void UpsertSharedAdminMacro(string name, string command)
+        {
+            RaiseNetworkEvent(new UpsertSharedAdminMacroMessage(name, command));
+        }
+
+        public void DeleteSharedAdminMacro(string name)
+        {
+            RaiseNetworkEvent(new DeleteSharedAdminMacroMessage(name));
         }
 
         public void Send(NetUserId channelId, string text, bool playSound, bool adminOnly)
