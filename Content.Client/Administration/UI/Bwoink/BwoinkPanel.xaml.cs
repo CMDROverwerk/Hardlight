@@ -361,11 +361,75 @@ namespace Content.Client.Administration.UI.Bwoink
 
         private void AddItemKeyword(string key, string prototypeId)
         {
+            if (string.IsNullOrWhiteSpace(key))
+                return;
+
             var normalized = NormalizeItemToken(key);
+            AddItemKeywordAlias(normalized, prototypeId);
+
+            var tokens = ExtractKeywordTokens(key);
+            if (tokens.Count > 0)
+                AddItemKeywordAlias(tokens[^1], prototypeId);
+
+            if (tokens.Count >= 2)
+            {
+                var lastTwo = tokens[^2] + tokens[^1];
+                AddItemKeywordAlias(lastTwo, prototypeId);
+
+                // Some IDs encode "MagBoots" as "...BootsMag"; support both orders.
+                if (tokens[^1].Length <= 4)
+                {
+                    var reversed = tokens[^1] + tokens[^2];
+                    AddItemKeywordAlias(reversed, prototypeId);
+                }
+            }
+        }
+
+        private void AddItemKeywordAlias(string normalized, string prototypeId)
+        {
             if (normalized.Length < 3 || _itemKeywordToPrototype.ContainsKey(normalized))
                 return;
 
             _itemKeywordToPrototype[normalized] = prototypeId;
+        }
+
+        private static List<string> ExtractKeywordTokens(string source)
+        {
+            var tokens = new List<string>();
+            var sb = new StringBuilder();
+            var previousWasLower = false;
+
+            void Flush()
+            {
+                if (sb.Length == 0)
+                    return;
+
+                var token = sb.ToString();
+                sb.Clear();
+
+                if (token.Length >= 3)
+                    tokens.Add(token);
+            }
+
+            foreach (var ch in source)
+            {
+                if (!char.IsLetterOrDigit(ch))
+                {
+                    Flush();
+                    previousWasLower = false;
+                    continue;
+                }
+
+                if (char.IsLetter(ch) && char.IsUpper(ch) && previousWasLower)
+                    Flush();
+
+                var lowered = char.ToLowerInvariant(ch);
+                sb.Append(lowered);
+                previousWasLower = char.IsLower(lowered);
+            }
+
+            Flush();
+            return tokens;
         }
 
         private static string NormalizeItemToken(string token)
