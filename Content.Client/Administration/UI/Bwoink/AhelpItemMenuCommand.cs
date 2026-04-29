@@ -113,8 +113,8 @@ namespace Content.Client.Administration.UI.Bwoink
                     var name = AhelpItemMenuCommand.ResolveDisplayName(id, protoMan);
                     return new { Id = id, Name = name };
                 })
-                .OrderBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(row => row.Id, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(row => row.Name.ToLowerInvariant())
+                .ThenBy(row => row.Id.ToLowerInvariant())
                 .ToList();
 
             var list = new BoxContainer
