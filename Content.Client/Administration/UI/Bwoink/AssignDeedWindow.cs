@@ -87,7 +87,7 @@ namespace Content.Client.Administration.UI.Bwoink
             {
                 SelectedIndex = -1;
                 UpdatePreview();
-                _assignButton.Disabled = true;
+                if (_assignButton != null) _assignButton.Disabled = true;
             };
             body.AddChild(_shipList);
 
