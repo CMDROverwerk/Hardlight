@@ -377,7 +377,9 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             foreach (var category in _ahelpCategories.Where(category => category.HasAutoReply))
             {
                 var suffix = category.IsDefault ? string.Empty : Loc.GetString("admin-tools-ahelp-custom-tag");
-                var enabledTag = category.AutoReplyEnabled ? string.Empty : Loc.GetString("admin-tools-ahelp-disabled-tag");
+                var enabledTag = category.AutoReplyEnabled
+                    ? Loc.GetString("admin-tools-ahelp-enabled-tag")
+                    : Loc.GetString("admin-tools-ahelp-disabled-tag");
                 AutoReplyTemplatesList.AddItem($"{category.Name}{suffix}{enabledTag}  -  {TrimPreview(category.Template)}");
             }
         }
@@ -388,7 +390,9 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             foreach (var category in _ahelpCategories.Where(category => category.HasTriage))
             {
                 var suffix = category.IsDefault ? string.Empty : Loc.GetString("admin-tools-ahelp-custom-tag");
-                var enabledTag = category.TriageEnabled ? string.Empty : Loc.GetString("admin-tools-ahelp-disabled-tag");
+                var enabledTag = category.TriageEnabled
+                    ? Loc.GetString("admin-tools-ahelp-enabled-tag")
+                    : Loc.GetString("admin-tools-ahelp-disabled-tag");
                 TriageRulesList.AddItem($"{category.Name}{suffix}{enabledTag}  -  {TrimPreview(category.Keywords)}");
             }
         }
@@ -491,13 +495,15 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             TriageKeywords.TextRope = new Rope.Leaf(category.Keywords);
             AutoReplyRuleStateLabel.Text = Loc.GetString(
                 category.AutoReplyEnabled
-                    ? "admin-tools-ahelp-rule-state-enabled"
-                    : "admin-tools-ahelp-rule-state-disabled");
+                    ? "admin-tools-ahelp-rule-state-enabled-category"
+                    : "admin-tools-ahelp-rule-state-disabled-category",
+                ("category", category.Name));
             AutoReplyRuleStateLabel.FontColorOverride = category.AutoReplyEnabled ? Color.LimeGreen : Color.Red;
             TriageRuleStateLabel.Text = Loc.GetString(
                 category.TriageEnabled
-                    ? "admin-tools-triage-rule-state-enabled"
-                    : "admin-tools-triage-rule-state-disabled");
+                    ? "admin-tools-triage-rule-state-enabled-category"
+                    : "admin-tools-triage-rule-state-disabled-category",
+                ("category", category.Name));
             TriageRuleStateLabel.FontColorOverride = category.TriageEnabled ? Color.LimeGreen : Color.Red;
             UpdateAhelpEditorButtons();
         }

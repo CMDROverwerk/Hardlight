@@ -58,12 +58,15 @@ admin-tools-ahelp-rule-state-loading = Rule state loading...
 admin-tools-ahelp-rule-state-unselected = Select a category to manage this auto-reply rule.
 admin-tools-ahelp-rule-state-enabled = Selected auto-reply rule is enabled
 admin-tools-ahelp-rule-state-disabled = Selected auto-reply rule is disabled
+admin-tools-ahelp-rule-state-enabled-category = Auto-reply rule "{$category}" is on
+admin-tools-ahelp-rule-state-disabled-category = Auto-reply rule "{$category}" is off
 admin-tools-ahelp-rule-enable = Enable Rule
 admin-tools-ahelp-rule-disable = Disable Rule
 admin-tools-ahelp-new-category = Category Name
 admin-tools-ahelp-new-category-placeholder = New custom category name
 admin-tools-ahelp-add-category = Add / Restore
 admin-tools-ahelp-remove-category = Remove Selected
+admin-tools-ahelp-enabled-tag =  [on]
 admin-tools-ahelp-custom-tag =  [custom]
 admin-tools-ahelp-disabled-tag =  [off]
 
@@ -91,6 +94,8 @@ admin-tools-triage-rule-state-loading = Rule state loading...
 admin-tools-triage-rule-state-unselected = Select a category to manage this triage rule.
 admin-tools-triage-rule-state-enabled = Selected triage rule is enabled
 admin-tools-triage-rule-state-disabled = Selected triage rule is disabled
+admin-tools-triage-rule-state-enabled-category = Triage rule "{$category}" is on
+admin-tools-triage-rule-state-disabled-category = Triage rule "{$category}" is off
 admin-tools-triage-rule-enable = Enable Rule
 admin-tools-triage-rule-disable = Disable Rule
 

@@ -1022,7 +1022,7 @@ namespace Content.Server.Administration.Systems
             var bestScore = 0;
             string? bestCategory = null;
 
-            foreach (var category in DefaultAhelpTriageRules.Keys)
+            foreach (var category in GetTriageCategories())
             {
                 if (!TryGetActiveTriageKeywords(category, out var keywords))
                     continue;
@@ -1031,7 +1031,7 @@ namespace Content.Server.Administration.Systems
 
                 foreach (var keyword in keywords)
                 {
-                    if (!normalized.Contains(keyword))
+                    if (!normalized.Contains(keyword.ToLowerInvariant()))
                         continue;
 
                     score += keyword.Contains(' ') ? 2 : 1;
@@ -1306,6 +1306,11 @@ namespace Content.Server.Administration.Systems
             {
                 _customTriageRules[category] = parsedKeywords;
             }
+
+            // New or restored categories should become active immediately
+            // so admins can validate behavior without an extra enable step.
+            _enabledAutoReplyCategories.Add(category);
+            _enabledTriageCategories.Add(category);
 
             return true;
         }
