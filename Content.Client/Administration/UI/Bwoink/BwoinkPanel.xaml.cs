@@ -38,8 +38,8 @@ namespace Content.Client.Administration.UI.Bwoink
         private string? _pendingSaveShipPreviewOwner;
         private AssignDeedWindow? _assignDeedWindow;
         private bool _itemLookupBuilt;
-        private readonly Dictionary<string, string> _itemKeywordToPrototype = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, string> _renderedItemMessageCache = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _itemKeywordToPrototype = new();
+        private readonly Dictionary<string, string> _renderedItemMessageCache = new();
         private static readonly Regex ItemWordRegex = new("[A-Za-z0-9][A-Za-z0-9'_-]*", RegexOptions.Compiled);
 
         public int Unread { get; private set; } = 0;
