@@ -103,7 +103,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 Unread++;
 
             var rendered = message.Text;
-            if (_adminChannelId != null && message.TrueSender == message.UserId)
+            if (_adminChannelId != null)
             {
                 rendered = RenderItemMentions(message);
             }
@@ -240,20 +240,101 @@ namespace Content.Client.Administration.UI.Bwoink
             var body = message.Text[(split + 2)..];
             var ownerArg = message.UserId.UserId.ToString();
 
-            var renderedBody = ItemWordRegex.Replace(body, match =>
+            var matches = ItemWordRegex.Matches(body);
+            if (matches.Count == 0)
             {
-                var normalized = NormalizeItemToken(match.Value);
-                if (!_itemKeywordToPrototype.TryGetValue(normalized, out var prototypeId))
-                    return match.Value;
+                RememberRenderedCache(cacheKey, message.Text);
+                return message.Text;
+            }
 
-                var safeToken = FormattedMessage.EscapeText(match.Value);
-                var command = $"ahelpspawnitem {ownerArg} {prototypeId}";
-                return $"[cmdlink command=\"{command}\"]{safeToken}[/cmdlink]";
-            });
+            var renderedBody = new StringBuilder(body.Length + 32);
+            var cursor = 0;
+
+            for (var index = 0; index < matches.Count;)
+            {
+                var maxLen = Math.Min(3, matches.Count - index);
+                var bestLen = 0;
+                string? bestPrototype = null;
+
+                for (var len = maxLen; len >= 1; len--)
+                {
+                    if (!CanMergePhrase(matches, index, len, body))
+                        continue;
+
+                    var normalized = BuildMergedToken(matches, index, len);
+                    if (!_itemKeywordToPrototype.TryGetValue(normalized, out var prototypeId))
+                        continue;
+
+                    bestLen = len;
+                    bestPrototype = prototypeId;
+                    break;
+                }
+
+                if (bestLen == 0 || bestPrototype == null)
+                {
+                    index++;
+                    continue;
+                }
+
+                var first = matches[index];
+                var last = matches[index + bestLen - 1];
+                var phraseStart = first.Index;
+                var phraseEnd = last.Index + last.Length;
+
+                if (phraseStart > cursor)
+                    renderedBody.Append(body, cursor, phraseStart - cursor);
+
+                var phraseText = body[phraseStart..phraseEnd];
+                var safePhrase = FormattedMessage.EscapeText(phraseText);
+                var command = $"ahelpspawnitem {ownerArg} {bestPrototype}";
+                renderedBody.Append($"[cmdlink command=\"{command}\"]{safePhrase}[/cmdlink]");
+
+                cursor = phraseEnd;
+                index += bestLen;
+            }
+
+            if (cursor < body.Length)
+                renderedBody.Append(body, cursor, body.Length - cursor);
 
             var combined = prefix + renderedBody;
             RememberRenderedCache(cacheKey, combined);
             return combined;
+        }
+
+        private static bool CanMergePhrase(MatchCollection matches, int start, int len, string source)
+        {
+            for (var i = start; i < start + len - 1; i++)
+            {
+                var current = matches[i];
+                var next = matches[i + 1];
+                var gapStart = current.Index + current.Length;
+                var gapLength = next.Index - gapStart;
+
+                if (gapLength < 0)
+                    return false;
+
+                for (var g = 0; g < gapLength; g++)
+                {
+                    var ch = source[gapStart + g];
+                    if (!char.IsWhiteSpace(ch) && ch != '-' && ch != '_')
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static string BuildMergedToken(MatchCollection matches, int start, int len)
+        {
+            var sb = new StringBuilder();
+            for (var i = start; i < start + len; i++)
+            {
+                var normalized = NormalizeItemToken(matches[i].Value);
+                if (normalized.Length > 0)
+                    sb.Append(normalized);
+            }
+
+            return sb.ToString();
         }
 
         private bool EnsureItemLookup()
