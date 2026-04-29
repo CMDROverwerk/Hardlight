@@ -252,7 +252,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         private void UpdateSavedCommandButtons()
         {
             var hasName = SavedCommandName.Text.Trim().Length > 0;
-            var hasCommand = SavedCommandText.Text.Trim().Length > 0;
+            var hasCommand = Rope.Collapse(SavedCommandText.TextRope).Trim().Length > 0;
             SavedCommandSaveButton.Disabled = !(hasName && hasCommand);
             SavedCommandRunButton.Disabled = !hasCommand && GetSelectedSavedIndex() < 0;
             SavedCommandDeleteButton.Disabled = GetSelectedSavedIndex() < 0 && !hasName;
@@ -418,6 +418,10 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
             if (id < 0 || id >= _categoryList.Count)
                 return;
 
+            // OptionButton.ButtonOnPressed fires OnItemSelected without calling Select(),
+            // so SelectedId is not updated on user interaction. Commit the selection here
+            // so SyncSelectedCategoryEditors reads the correct category.
+            AutoReplyCategory.SelectId(id);
             SyncSelectedCategoryEditors();
         }
 
@@ -512,7 +516,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
 
         private void OpenVoteAudit()
         {
-            if (_voteAuditWindow == null || _voteAuditWindow.Disposed)
+            if (_voteAuditWindow == null || _voteAuditWindow.Disposed || !_voteAuditWindow.IsOpen)
             {
                 _voteAuditWindow = new Content.Client.Administration.UI.Voting.VoteAuditWindow();
                 _voteAuditWindow.OpenCentered();
@@ -703,17 +707,17 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
                 return;
             }
 
-            var command = SavedCommandText.Text.Trim();
+            var command = Rope.Collapse(SavedCommandText.TextRope).Trim();
             if (command.Length == 0)
                 return;
 
-            _console.ExecuteCommand(command);
+            RunCommandSequence(command);
         }
 
         private void SaveSavedCommand()
         {
             var name = SavedCommandName.Text.Trim();
-            var command = SavedCommandText.Text.Trim();
+            var command = Rope.Collapse(SavedCommandText.TextRope).Trim();
             if (name.Length == 0 || command.Length == 0)
                 return;
 
@@ -772,7 +776,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
 
             var selected = _savedCommands[index];
             SavedCommandName.Text = selected.Name;
-            SavedCommandText.Text = selected.Command;
+            SavedCommandText.TextRope = new Rope.Leaf(selected.Command);
             UpdateSavedCommandButtons();
         }
 
@@ -852,7 +856,19 @@ namespace Content.Client.Administration.UI.Tabs.AdminTab
         {
             if (index < 0 || index >= _savedCommands.Count)
                 return;
-            _console.ExecuteCommand(_savedCommands[index].Command);
+
+            RunCommandSequence(_savedCommands[index].Command);
+        }
+
+        private void RunCommandSequence(string commandBlock)
+        {
+            foreach (var command in commandBlock
+                         .Split('\n')
+                         .Select(line => line.Trim())
+                         .Where(line => line.Length > 0))
+            {
+                _console.ExecuteCommand(command);
+            }
         }
     }
 }

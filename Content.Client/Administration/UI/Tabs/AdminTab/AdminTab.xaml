@@ -272,7 +272,12 @@
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                             <Label Text="{Loc admin-tools-saved-command}" MinWidth="120" />
-                            <LineEdit Name="SavedCommandText" HorizontalExpand="True" PlaceHolder="{Loc admin-tools-saved-command-placeholder}" />
+                            <PanelContainer MinHeight="96" HorizontalExpand="True">
+                                <PanelContainer.PanelOverride>
+                                    <gfx:StyleBoxFlat BackgroundColor="#14171A" BorderThickness="1" BorderColor="#5A6572" />
+                                </PanelContainer.PanelOverride>
+                                <TextEdit Name="SavedCommandText" MinHeight="72" HorizontalExpand="True" Margin="4" />
+                            </PanelContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                             <Button Name="SavedCommandRunButton"
