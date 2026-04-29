@@ -836,6 +836,9 @@ namespace Content.Server.Administration.Systems
             var shouldTriage = _triageEnabled && shouldProcessAutomatedAhelp;
             var triageCategory = shouldTriage ? ClassifyAHelpCategory(message.Text) : null;
 
+            if (shouldProcessAutomatedAhelp && !string.IsNullOrWhiteSpace(triageCategory))
+                _automatedAhelpHistory.Add(message.UserId);
+
             LogBwoink(msg);
 
             var admins = GetTargetAdmins();
@@ -1129,11 +1132,7 @@ namespace Content.Server.Administration.Systems
 
         private bool ShouldProcessAutomatedAhelp(NetUserId userId)
         {
-            if (_automatedAhelpHistory.Contains(userId))
-                return false;
-
-            _automatedAhelpHistory.Add(userId);
-            return true;
+            return !_automatedAhelpHistory.Contains(userId);
         }
 
         public IEnumerable<string> GetAutoReplyCategories()
