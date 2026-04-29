@@ -25,6 +25,8 @@ namespace Content.Client.Administration.Systems
         public event Action<SaveShipPreviewResponseMessage>? PlayerShipSavePreviewReceived;
         public event Action<SaveShipResponseMessage>? PlayerShipSaved;
         public event Action<SharedAdminMacroState[]>? SharedAdminMacrosUpdated;
+        public event Action<ShipDeedListResponseMessage>? ShipDeedListReceived;
+        public event Action<AssignShipDeedResponseMessage>? ShipDeedAssigned;
 
         public AhelpAdminConfigState? CurrentAhelpAdminConfig { get; private set; }
         public SharedAdminMacroState[] CurrentSharedAdminMacros { get; private set; } = Array.Empty<SharedAdminMacroState>();
@@ -46,6 +48,8 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<SaveShipPreviewResponseMessage>(OnPlayerShipSavePreview);
             SubscribeNetworkEvent<SaveShipResponseMessage>(OnPlayerShipSaved);
             SubscribeNetworkEvent<SharedAdminMacrosStateMessage>(OnSharedAdminMacrosState);
+            SubscribeNetworkEvent<ShipDeedListResponseMessage>(OnShipDeedList);
+            SubscribeNetworkEvent<AssignShipDeedResponseMessage>(OnShipDeedAssigned);
         }
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
@@ -248,6 +252,26 @@ namespace Content.Client.Administration.Systems
         public void DeleteSharedAdminMacro(string name)
         {
             RaiseNetworkEvent(new DeleteSharedAdminMacroMessage(name));
+        }
+
+        private void OnShipDeedList(ShipDeedListResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            ShipDeedListReceived?.Invoke(message);
+        }
+
+        private void OnShipDeedAssigned(AssignShipDeedResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            ShipDeedAssigned?.Invoke(message);
+        }
+
+        public void RequestShipDeedList(NetUserId targetPlayer)
+        {
+            RaiseNetworkEvent(new RequestShipDeedListMessage(targetPlayer.UserId.ToString()));
+        }
+
+        public void RequestAssignShipDeed(NetUserId targetPlayer, NetEntity shipNetEntity)
+        {
+            RaiseNetworkEvent(new RequestAssignShipDeedMessage(targetPlayer.UserId.ToString(), shipNetEntity));
         }
 
         public void Send(NetUserId channelId, string text, bool playSound, bool adminOnly)

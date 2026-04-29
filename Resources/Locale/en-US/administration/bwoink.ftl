@@ -133,3 +133,24 @@ bwoink-save-ship-error-no-ship = No owned ship found for this player.
 bwoink-save-ship-error-owner-offline = Owner is offline — cannot deliver the ship file.
 bwoink-save-ship-error-save-failed = Ship save threw an exception (see server log).
 bwoink-save-ship-error-generic = Save Ship failed for an unknown reason.
+
+# Assign Ship Deed (admin tool)
+bwoink-triage-action-assign-deed = Assign Deed
+bwoink-assign-deed-window-title = Assign Ship Deed — {$name}
+bwoink-assign-deed-header = Select a ship to assign its deed to [bold]{$name}[/bold]'s ID card or PDA.
+bwoink-assign-deed-refresh = Refresh
+bwoink-assign-deed-preview-header = Ship Details
+bwoink-assign-deed-preview-name = Ship:
+bwoink-assign-deed-preview-owner = Current owner:
+bwoink-assign-deed-preview-owner-id = Owner ID:
+bwoink-assign-deed-no-owner = (unowned)
+bwoink-assign-deed-no-selection = No ship selected.
+bwoink-assign-deed-assign = Assign Deed
+bwoink-assign-deed-success = [color=lightgreen][bold]Deed assigned[/bold][/color] — [bold]{$ship}[/bold] is now registered to this player's ID card.
+bwoink-assign-deed-error-not-authorized = You are not authorized to assign ship deeds.
+bwoink-assign-deed-error-invalid-owner = Invalid player identifier for this ahelp channel.
+bwoink-assign-deed-error-offline = Player is offline.
+bwoink-assign-deed-error-no-attached-entity = Player has no attached entity.
+bwoink-assign-deed-error-no-id-card = Could not find an ID card on the player (checked hands, ID slot, and PDA).
+bwoink-assign-deed-error-no-ship = The selected ship no longer exists.
+bwoink-assign-deed-error-generic = Deed assignment failed.

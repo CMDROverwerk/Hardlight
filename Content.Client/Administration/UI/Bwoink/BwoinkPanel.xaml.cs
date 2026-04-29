@@ -28,6 +28,7 @@ namespace Content.Client.Administration.UI.Bwoink
         private string? _lastClassifiedCategory;
         private string? _pendingUnstickPreviewOwner;
         private string? _pendingSaveShipPreviewOwner;
+        private AssignDeedWindow? _assignDeedWindow;
 
         public int Unread { get; private set; } = 0;
         public DateTime LastMessage { get; private set; } = DateTime.MinValue;
@@ -157,6 +158,8 @@ namespace Content.Client.Administration.UI.Bwoink
                 bwoinkSystem.PlayerShipUnstuck += OnPlayerShipUnstuck;
                 bwoinkSystem.PlayerShipSavePreviewReceived += OnPlayerShipSavePreviewReceived;
                 bwoinkSystem.PlayerShipSaved += OnPlayerShipSaved;
+                bwoinkSystem.ShipDeedListReceived += OnShipDeedListReceived;
+                bwoinkSystem.ShipDeedAssigned += OnShipDeedAssigned;
             }
             catch
             {
@@ -322,6 +325,10 @@ namespace Content.Client.Administration.UI.Bwoink
                     var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
                     system.RequestTeleportPlayerToShip(channel);
                 }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-assign-deed"),
+                () => OpenAssignDeedWindow(channel)));
 
             TriageActionContainer.AddChild(MakeShortcutButton(
                 Loc.GetString("bwoink-triage-action-save-ship"),
@@ -641,6 +648,78 @@ namespace Content.Client.Administration.UI.Bwoink
             }
 
             window.OpenCentered();
+        }
+
+        private void OpenAssignDeedWindow(NetUserId channel)
+        {
+            if (_assignDeedWindow == null || _assignDeedWindow.Disposed || !_assignDeedWindow.IsOpen)
+            {
+                _assignDeedWindow = new AssignDeedWindow(channel.UserId.ToString());
+                _assignDeedWindow.OnClose += () => _assignDeedWindow = null;
+                _assignDeedWindow.RefreshRequested += () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestShipDeedList(channel);
+                };
+                _assignDeedWindow.AssignRequested += ship =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestAssignShipDeed(channel, ship.ShipNetEntity);
+                };
+                _assignDeedWindow.OpenCentered();
+            }
+            else
+            {
+                _assignDeedWindow.MoveToFront();
+            }
+
+            // Always request a fresh list when opening / focusing.
+            var bwoinkSys = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+            bwoinkSys.RequestShipDeedList(channel);
+        }
+
+        private void OnShipDeedListReceived(ShipDeedListResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.TargetUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            _assignDeedWindow?.UpdateShipList(response.Ships);
+        }
+
+        private void OnShipDeedAssigned(AssignShipDeedResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.TargetUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            if (_assignDeedWindow != null && !_assignDeedWindow.Disposed)
+            {
+                var msg = response.Success
+                    ? Loc.GetString("bwoink-assign-deed-success", ("ship", response.ShipName ?? "the ship"))
+                    : Loc.GetString(response.Error switch
+                    {
+                        "not-authorized" => "bwoink-assign-deed-error-not-authorized",
+                        "invalid-owner" => "bwoink-assign-deed-error-invalid-owner",
+                        "offline" => "bwoink-assign-deed-error-offline",
+                        "no-attached-entity" => "bwoink-assign-deed-error-no-attached-entity",
+                        "no-id-card" => "bwoink-assign-deed-error-no-id-card",
+                        "no-ship" => "bwoink-assign-deed-error-no-ship",
+                        _ => "bwoink-assign-deed-error-generic",
+                    });
+                _assignDeedWindow.ShowStatus(response.Success, msg);
+
+                // Refresh the list after a successful assign so the new ownership shows.
+                if (response.Success)
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestShipDeedList(channel);
+                }
+            }
         }
 
         private void OnPlayerTeleportedToShip(TeleportPlayerToShipResponseMessage response)

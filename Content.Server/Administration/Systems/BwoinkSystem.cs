@@ -27,8 +27,11 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
+using Content.Shared.Access.Systems;
+using Content.Shared.Access.Components;
 using Content.Shared._HL.Rescue.Rescue;
 using Content.Server.Shuttles.Save;
+using Content.Server.Access.Systems;
 using JetBrains.Annotations;
 using Robust.Server.Player;
 using Robust.Shared;
@@ -74,6 +77,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly ShipSaveSystem _shipSave = default!;
         [Dependency] private readonly IMapManager _mapManager = default!;
         [Dependency] private readonly IResourceManager _resources = default!;
+        [Dependency] private readonly SharedIdCardSystem _idCard = default!;
 
         private static readonly ResPath SharedAdminMacrosPath = new("shared_admin_macros.txt");
 
@@ -214,6 +218,8 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestModifyPlayerBankMessage>(OnRequestModifyPlayerBank);
             SubscribeNetworkEvent<RequestTeleportPlayerToStationMessage>(OnRequestTeleportPlayerToStation);
             SubscribeNetworkEvent<RequestTeleportPlayerToShipMessage>(OnRequestTeleportPlayerToShip);
+            SubscribeNetworkEvent<RequestShipDeedListMessage>(OnRequestShipDeedList);
+            SubscribeNetworkEvent<RequestAssignShipDeedMessage>(OnRequestAssignShipDeed);
             SubscribeNetworkEvent<RequestUnstickPlayerShipPreviewMessage>(OnRequestUnstickPlayerShipPreview);
             SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
             SubscribeNetworkEvent<RequestSaveShipPreviewMessage>(OnRequestSaveShipPreview);
@@ -2661,6 +2667,107 @@ namespace Content.Server.Administration.Systems
 
             _sawmill.Info($"Admin {session.Name} ({session.UserId}) teleported {ownerKey} to their ship {shipName} ({GetNetEntity(shipUid)}) at {target.Position}.");
             RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, true, null, shipName, target.Position), session.Channel);
+        }
+
+        private void OnRequestShipDeedList(RequestShipDeedListMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+                return;
+
+            var targetKey = message.TargetUserId?.Trim();
+            if (string.IsNullOrEmpty(targetKey))
+                return;
+
+            var ships = new List<ShipDeedEntry>();
+            var query = EntityQueryEnumerator<ShuttleDeedComponent, ShuttleComponent>();
+            while (query.MoveNext(out var shipUid, out var deed, out _))
+            {
+                var name = string.IsNullOrWhiteSpace(deed.ShuttleName) ? "Unknown" : deed.ShuttleName!;
+                if (!string.IsNullOrWhiteSpace(deed.ShuttleNameSuffix))
+                    name = $"{name}-{deed.ShuttleNameSuffix}";
+
+                ships.Add(new ShipDeedEntry(
+                    GetNetEntity(shipUid),
+                    name,
+                    deed.ShuttleOwner,
+                    deed.OwnerUserId));
+            }
+
+            ships.Sort((a, b) => string.Compare(a.ShipName, b.ShipName, StringComparison.OrdinalIgnoreCase));
+            RaiseNetworkEvent(new ShipDeedListResponseMessage(targetKey, ships.ToArray()), session.Channel);
+        }
+
+        private void OnRequestAssignShipDeed(RequestAssignShipDeedMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new AssignShipDeedResponseMessage(message.TargetUserId ?? string.Empty, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var targetKey = message.TargetUserId?.Trim();
+            if (string.IsNullOrEmpty(targetKey) || !TryParseUserId(targetKey, out var targetGuid))
+            {
+                RaiseNetworkEvent(new AssignShipDeedResponseMessage(message.TargetUserId ?? string.Empty, false, "invalid-owner"), session.Channel);
+                return;
+            }
+
+            var targetNetId = new NetUserId(targetGuid);
+            if (!_playerManager.TryGetSessionById(targetNetId, out var targetSession))
+            {
+                RaiseNetworkEvent(new AssignShipDeedResponseMessage(targetKey, false, "offline"), session.Channel);
+                return;
+            }
+
+            if (!targetSession.AttachedEntity.HasValue)
+            {
+                RaiseNetworkEvent(new AssignShipDeedResponseMessage(targetKey, false, "no-attached-entity"), session.Channel);
+                return;
+            }
+
+            // Find the ship entity from the net entity the client selected.
+            var shipUid = GetEntity(message.ShipNetEntity);
+            if (!TryComp<ShuttleDeedComponent>(shipUid, out var shipDeed) || !TryComp<ShuttleComponent>(shipUid, out _))
+            {
+                RaiseNetworkEvent(new AssignShipDeedResponseMessage(targetKey, false, "no-ship"), session.Channel);
+                return;
+            }
+
+            var shipName = string.IsNullOrWhiteSpace(shipDeed.ShuttleName) ? "Unknown" : shipDeed.ShuttleName!;
+            if (!string.IsNullOrWhiteSpace(shipDeed.ShuttleNameSuffix))
+                shipName = $"{shipName}-{shipDeed.ShuttleNameSuffix}";
+
+            // Locate the target player's ID card — checks hands, inventory slot, and PDA.
+            if (!_idCard.TryFindIdCard(targetSession.AttachedEntity.Value, out var idCard))
+            {
+                RaiseNetworkEvent(new AssignShipDeedResponseMessage(targetKey, false, "no-id-card"), session.Channel);
+                return;
+            }
+
+            // Write the deed onto the ID card, mirroring how the shipyard grants deeds.
+            var cardDeed = EnsureComp<ShuttleDeedComponent>(idCard.Owner);
+            cardDeed.ShuttleUid = GetNetEntity(shipUid);
+            cardDeed.ShuttleName = shipDeed.ShuttleName;
+            cardDeed.ShuttleNameSuffix = shipDeed.ShuttleNameSuffix;
+            cardDeed.ShuttleOwner = targetSession.Name;
+            cardDeed.OwnerUserId = targetKey;
+            Dirty(idCard.Owner, cardDeed);
+
+            // Update the ship's own deed to reflect the new owner.
+            shipDeed.ShuttleOwner = targetSession.Name;
+            shipDeed.OwnerUserId = targetKey;
+            Dirty(shipUid, shipDeed);
+
+            _sawmill.Info($"Admin {session.Name} ({session.UserId}) assigned deed for ship {shipName} ({GetNetEntity(shipUid)}) to player {targetKey} ({targetSession.Name}).");
+            RaiseNetworkEvent(new AssignShipDeedResponseMessage(targetKey, true, null, shipName), session.Channel);
         }
 
         private bool TryGetMainStation(out EntityUid station)
