@@ -213,6 +213,7 @@ namespace Content.Server.Administration.Systems
             SubscribeNetworkEvent<RequestPlayerBankInfoMessage>(OnRequestPlayerBankInfo);
             SubscribeNetworkEvent<RequestModifyPlayerBankMessage>(OnRequestModifyPlayerBank);
             SubscribeNetworkEvent<RequestTeleportPlayerToStationMessage>(OnRequestTeleportPlayerToStation);
+            SubscribeNetworkEvent<RequestTeleportPlayerToShipMessage>(OnRequestTeleportPlayerToShip);
             SubscribeNetworkEvent<RequestUnstickPlayerShipPreviewMessage>(OnRequestUnstickPlayerShipPreview);
             SubscribeNetworkEvent<RequestUnstickPlayerShipMessage>(OnRequestUnstickPlayerShip);
             SubscribeNetworkEvent<RequestSaveShipPreviewMessage>(OnRequestSaveShipPreview);
@@ -2600,6 +2601,66 @@ namespace Content.Server.Administration.Systems
             transformSystem.AttachToGridOrMap(attached);
 
             RaiseNetworkEvent(new TeleportPlayerToStationResponseMessage(ownerKey, true, null, destinationName, target.Position), session.Channel);
+        }
+
+        private void OnRequestTeleportPlayerToShip(RequestTeleportPlayerToShipMessage message, EntitySessionEventArgs args)
+        {
+            var session = args.SenderSession;
+            if (session == null)
+                return;
+
+            if (!_adminManager.HasAdminFlag(session, AdminFlags.Adminhelp))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(message.OwnerUserId ?? string.Empty, false, "not-authorized"), session.Channel);
+                return;
+            }
+
+            var ownerKey = message.OwnerUserId?.Trim();
+            if (string.IsNullOrEmpty(ownerKey) || !TryParseUserId(ownerKey, out var ownerGuid))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(message.OwnerUserId ?? string.Empty, false, "invalid-owner"), session.Channel);
+                return;
+            }
+
+            var netId = new NetUserId(ownerGuid);
+            if (!_playerManager.TryGetSessionById(netId, out var targetSession))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, false, "offline"), session.Channel);
+                return;
+            }
+
+            if (!targetSession.AttachedEntity.HasValue)
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, false, "no-attached-entity"), session.Channel);
+                return;
+            }
+
+            if (!TryFindOwnerShip(ownerKey, out var shipUid, out _, out var shipName))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, false, "no-ship"), session.Channel);
+                return;
+            }
+
+            // Refuse if the ship is actively FTL-ing to avoid placing the player in limbo.
+            if (TryComp<FTLComponent>(shipUid, out var ftl) && ftl.State != FTLState.Available)
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, false, "in-ftl", shipName), session.Channel);
+                return;
+            }
+
+            if (!TryFindGridFallbackPosition(shipUid, out var target))
+            {
+                RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, false, "no-safe-tile", shipName), session.Channel);
+                return;
+            }
+
+            var attached = targetSession.AttachedEntity.Value;
+            var transformSystem = EntityManager.System<SharedTransformSystem>();
+            transformSystem.SetCoordinates(attached, target);
+            transformSystem.AttachToGridOrMap(attached);
+
+            _sawmill.Info($"Admin {session.Name} ({session.UserId}) teleported {ownerKey} to their ship {shipName} ({GetNetEntity(shipUid)}) at {target.Position}.");
+            RaiseNetworkEvent(new TeleportPlayerToShipResponseMessage(ownerKey, true, null, shipName, target.Position), session.Channel);
         }
 
         private bool TryGetMainStation(out EntityUid station)

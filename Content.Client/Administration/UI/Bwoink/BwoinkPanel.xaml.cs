@@ -152,6 +152,7 @@ namespace Content.Client.Administration.UI.Bwoink
                 bwoinkSystem.PlayerSnapshotReceived += OnPlayerSnapshotReceived;
                 bwoinkSystem.PlayerBankInfoReceived += OnPlayerBankInfoReceived;
                 bwoinkSystem.PlayerTeleportedToStation += OnPlayerTeleportedToStation;
+                bwoinkSystem.PlayerTeleportedToShip += OnPlayerTeleportedToShip;
                 bwoinkSystem.PlayerShipUnstickPreviewReceived += OnPlayerShipUnstickPreviewReceived;
                 bwoinkSystem.PlayerShipUnstuck += OnPlayerShipUnstuck;
                 bwoinkSystem.PlayerShipSavePreviewReceived += OnPlayerShipSavePreviewReceived;
@@ -312,6 +313,14 @@ namespace Content.Client.Administration.UI.Bwoink
                 {
                     var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
                     system.RequestTeleportPlayerToStation(channel);
+                }));
+
+            TriageActionContainer.AddChild(MakeShortcutButton(
+                Loc.GetString("bwoink-triage-action-tp-ship"),
+                () =>
+                {
+                    var system = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
+                    system.RequestTeleportPlayerToShip(channel);
                 }));
 
             TriageActionContainer.AddChild(MakeShortcutButton(
@@ -627,6 +636,41 @@ namespace Content.Client.Administration.UI.Bwoink
                     "no-station" => "bwoink-tp-station-error-no-station",
                     "no-arrivals" => "bwoink-tp-station-error-no-arrivals",
                     _ => "bwoink-tp-station-error-generic",
+                };
+                window.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
+            }
+
+            window.OpenCentered();
+        }
+
+        private void OnPlayerTeleportedToShip(TeleportPlayerToShipResponseMessage response)
+        {
+            if (Disposed || _adminChannelId is not { } channel)
+                return;
+
+            if (!string.Equals(response.OwnerUserId, channel.UserId.ToString(), StringComparison.Ordinal))
+                return;
+
+            var window = new TriageInfoWindow(Loc.GetString("bwoink-triage-popup-tp-ship-title"));
+            if (response.Success)
+            {
+                window.AddMarkup(Loc.GetString("bwoink-tp-ship-success",
+                    ("ship", response.ShipName ?? "their ship"),
+                    ("x", (int)response.DestinationPosition.X),
+                    ("y", (int)response.DestinationPosition.Y)));
+            }
+            else
+            {
+                var errKey = response.Error switch
+                {
+                    "not-authorized" => "bwoink-tp-ship-error-not-authorized",
+                    "invalid-owner" => "bwoink-tp-ship-error-invalid-owner",
+                    "offline" => "bwoink-tp-ship-error-offline",
+                    "no-attached-entity" => "bwoink-tp-ship-error-no-attached-entity",
+                    "no-ship" => "bwoink-tp-ship-error-no-ship",
+                    "in-ftl" => "bwoink-tp-ship-error-in-ftl",
+                    "no-safe-tile" => "bwoink-tp-ship-error-no-safe-tile",
+                    _ => "bwoink-tp-ship-error-generic",
                 };
                 window.AddMarkup($"[color=salmon]{Loc.GetString(errKey)}[/color]");
             }

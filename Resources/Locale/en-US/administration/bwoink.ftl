@@ -85,6 +85,7 @@ bwoink-banking-audit-confiscate = Confiscated {$amount} spesos for Colonial Comm
 # Unstick ship (admin tool)
 bwoink-triage-action-unstick-ship = Unstick Ship
 bwoink-triage-action-tp-station = TP to Station
+bwoink-triage-action-tp-ship = TP to Ship
 bwoink-triage-popup-unstick-title = Unstick Ship
 bwoink-triage-popup-tp-station-title = Teleport to Station
 bwoink-tp-station-success = [color=lightgreen][bold]Teleported[/bold][/color] player to [bold]{$destination}[/bold] at ({$x}, {$y}).
@@ -95,6 +96,18 @@ bwoink-tp-station-error-no-attached-entity = Player has no attached entity to te
 bwoink-tp-station-error-no-station = Could not resolve a station for this player.
 bwoink-tp-station-error-no-arrivals = No arrivals/latejoin spawn point found.
 bwoink-tp-station-error-generic = Teleport to station failed.
+
+# Teleport to own ship (admin tool)
+bwoink-triage-popup-tp-ship-title = Teleport to Ship
+bwoink-tp-ship-success = [color=lightgreen][bold]Teleported[/bold][/color] player to their ship [bold]{$ship}[/bold] at ({$x}, {$y}).
+bwoink-tp-ship-error-not-authorized = You are not authorized to teleport players.
+bwoink-tp-ship-error-invalid-owner = Invalid player identifier for this ahelp channel.
+bwoink-tp-ship-error-offline = Player is offline.
+bwoink-tp-ship-error-no-attached-entity = Player has no attached entity to teleport.
+bwoink-tp-ship-error-no-ship = No owned ship found for this player.
+bwoink-tp-ship-error-in-ftl = Ship is currently in FTL — wait for the jump to finish.
+bwoink-tp-ship-error-no-safe-tile = Could not find a safe tile to land on aboard the ship.
+bwoink-tp-ship-error-generic = Teleport to ship failed.
 bwoink-unstick-confirm = Are you sure you want to FTL [bold]{$ship}[/bold] to a nearby clear point?
 bwoink-unstick-confirm-button = Confirm Unstick
 bwoink-unstick-success = [color=#5cc8ff][bold]Unstuck[/bold][/color] [bold]{$ship}[/bold] — FTL'd to ({$x}, {$y}).

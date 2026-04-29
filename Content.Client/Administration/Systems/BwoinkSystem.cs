@@ -19,6 +19,7 @@ namespace Content.Client.Administration.Systems
         public event Action<PlayerBankInfoResponseMessage>? PlayerBankInfoReceived;
         public event Action<ModifyPlayerBankResponseMessage>? PlayerBankModified;
         public event Action<TeleportPlayerToStationResponseMessage>? PlayerTeleportedToStation;
+        public event Action<TeleportPlayerToShipResponseMessage>? PlayerTeleportedToShip;
         public event Action<UnstickPlayerShipPreviewResponseMessage>? PlayerShipUnstickPreviewReceived;
         public event Action<UnstickPlayerShipResponseMessage>? PlayerShipUnstuck;
         public event Action<SaveShipPreviewResponseMessage>? PlayerShipSavePreviewReceived;
@@ -39,6 +40,7 @@ namespace Content.Client.Administration.Systems
             SubscribeNetworkEvent<PlayerBankInfoResponseMessage>(OnPlayerBankInfo);
             SubscribeNetworkEvent<ModifyPlayerBankResponseMessage>(OnPlayerBankModified);
             SubscribeNetworkEvent<TeleportPlayerToStationResponseMessage>(OnPlayerTeleportedToStation);
+            SubscribeNetworkEvent<TeleportPlayerToShipResponseMessage>(OnPlayerTeleportedToShip);
             SubscribeNetworkEvent<UnstickPlayerShipPreviewResponseMessage>(OnPlayerShipUnstickPreview);
             SubscribeNetworkEvent<UnstickPlayerShipResponseMessage>(OnPlayerShipUnstuck);
             SubscribeNetworkEvent<SaveShipPreviewResponseMessage>(OnPlayerShipSavePreview);
@@ -107,6 +109,11 @@ namespace Content.Client.Administration.Systems
             PlayerTeleportedToStation?.Invoke(message);
         }
 
+        private void OnPlayerTeleportedToShip(TeleportPlayerToShipResponseMessage message, EntitySessionEventArgs eventArgs)
+        {
+            PlayerTeleportedToShip?.Invoke(message);
+        }
+
         private void OnSharedAdminMacrosState(SharedAdminMacrosStateMessage message, EntitySessionEventArgs eventArgs)
         {
             CurrentSharedAdminMacros = message.Macros;
@@ -161,6 +168,11 @@ namespace Content.Client.Administration.Systems
         public void RequestTeleportPlayerToStation(NetUserId player)
         {
             RaiseNetworkEvent(new RequestTeleportPlayerToStationMessage(player.UserId.ToString()));
+        }
+
+        public void RequestTeleportPlayerToShip(NetUserId player)
+        {
+            RaiseNetworkEvent(new RequestTeleportPlayerToShipMessage(player.UserId.ToString()));
         }
 
         public void RequestAhelpAdminConfig()
