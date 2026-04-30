@@ -204,7 +204,7 @@
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 0.7 # medium-rank: imperfect target leading
+        leadingAccuracy: 0.65 # medium-rank: reduced lead to encourage escape
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -235,11 +235,17 @@
         maxTargetingRange: 500
         targetKey: TargetCoordinates
         mode: Orbit
+        # Distance-based speed throttling: slow down as target moves away
+        distanceSpeedCapEnabled: 1.0
+        speedCapCloseDistance: 400
+        speedCapCloseMaxSpeed: .inf
+        speedCapFarDistance: 1000
+        speedCapFarMaxSpeed: 3.0
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 0.7 # medium-rank: imperfect target leading
+        leadingAccuracy: 0.65 # medium-rank: reduced lead to encourage escape
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -268,11 +274,17 @@
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
         mode: GoToRange
+        # Distance-based speed throttling: slow down as target moves away
+        distanceSpeedCapEnabled: 1.0
+        speedCapCloseDistance: 400
+        speedCapCloseMaxSpeed: .inf
+        speedCapFarDistance: 1000
+        speedCapFarMaxSpeed: 2.0
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 0.7 # medium-rank: imperfect target leading
+        leadingAccuracy: 0.65 # medium-rank: reduced lead to encourage escape
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -393,6 +405,12 @@
         maxTargetingRange: 500
         targetKey: TargetCoordinates
         mode: Orbit
+        # Distance-based speed throttling: small bytes throttle faster (more timid)
+        distanceSpeedCapEnabled: 1.0
+        speedCapCloseDistance: 300
+        speedCapCloseMaxSpeed: .inf
+        speedCapFarDistance: 800
+        speedCapFarMaxSpeed: 1.5
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -422,6 +440,12 @@
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
         mode: GoToRange
+        # Distance-based speed throttling: small bytes throttle faster (more timid)
+        distanceSpeedCapEnabled: 1.0
+        speedCapCloseDistance: 300
+        speedCapCloseMaxSpeed: .inf
+        speedCapFarDistance: 800
+        speedCapFarMaxSpeed: 1.0
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -464,7 +488,7 @@
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 0.9 # strong lead, but can still miss
+        leadingAccuracy: 0.8 # strong lead but reduced, lets players dodge more
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -489,11 +513,17 @@
         maxTargetingRange: 500
         targetKey: TargetCoordinates
         mode: Orbit
+        # Distance-based speed throttling: large bytes throttle slowly (aggressive pursuit)
+        distanceSpeedCapEnabled: 1.0
+        speedCapCloseDistance: 500
+        speedCapCloseMaxSpeed: .inf
+        speedCapFarDistance: 1200
+        speedCapFarMaxSpeed: 4.0
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 0.9 # strong lead, but can still miss
+        leadingAccuracy: 0.8 # strong lead but reduced, lets players dodge more
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -518,11 +548,17 @@
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
         mode: GoToRange
+        # Distance-based speed throttling: large bytes throttle slowly (aggressive pursuit)
+        distanceSpeedCapEnabled: 1.0
+        speedCapCloseDistance: 500
+        speedCapCloseMaxSpeed: .inf
+        speedCapFarDistance: 1200
+        speedCapFarMaxSpeed: 3.0
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
         removeKeyOnFinish: false
-        leadingAccuracy: 0.9 # strong lead, but can still miss
+        leadingAccuracy: 0.8 # strong lead but reduced, lets players dodge more
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
