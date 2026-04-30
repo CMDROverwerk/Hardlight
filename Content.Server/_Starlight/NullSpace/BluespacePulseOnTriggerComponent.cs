@@ -15,4 +15,7 @@ public sealed partial class BluespacePulseOnTriggerComponent : Component
 
     [DataField]
     public EntProtoId? Dome;
+
+    [DataField]
+    public EntityUid? CurrentDome;
 }

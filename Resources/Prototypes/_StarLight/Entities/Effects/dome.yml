@@ -8,7 +8,7 @@
       fix1:
         shape:
           !type:PhysShapeCircle
-          radius: 5
+          radius: 8
         density: 0
         hard: false
         mask:
@@ -18,7 +18,7 @@
   - type: Sprite
     drawdepth: Effects
     sprite: Effects/EnergyDome/energydome_big.rsi
-    scale: 2, 2
+    scale: 3.25, 3.25
     layers:
     - state: big
       color: "#6c15ae"

@@ -16,17 +16,24 @@ public sealed class BluespacePulseOnTriggerSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<BluespacePulseOnTriggerComponent, MapInitEvent>(OnInit);
+        SubscribeLocalEvent<BluespacePulseOnTriggerComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<BluespacePulseOnTriggerComponent, TriggerEvent>(OnCrystalActivated);
     }
 
-    private void OnInit(EntityUid uid, BluespacePulseOnTriggerComponent component, MapInitEvent args)
+    private void OnAnchorChanged(Entity<BluespacePulseOnTriggerComponent> ent, ref AnchorStateChangedEvent args)
     {
-        if (component.Dome is null)
-            return;
+        if (args.Anchored && ent.Comp.CurrentDome is null)
+        {
+            var newDome = SpawnAttachedTo(ent.Comp.Dome, Transform(ent).Coordinates);
+            _transform.SetParent(newDome, ent);
 
-        var newDome = SpawnAttachedTo(component.Dome, Transform(uid).Coordinates);
-        _transform.SetParent(newDome, uid);
+            ent.Comp.CurrentDome = newDome;
+        }
+        else
+        {
+            Del(ent.Comp.CurrentDome);
+            ent.Comp.CurrentDome = null;
+        }
     }
 
     private void OnCrystalActivated(Entity<BluespacePulseOnTriggerComponent> ent, ref TriggerEvent args)
