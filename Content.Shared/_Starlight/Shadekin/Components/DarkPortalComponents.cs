@@ -21,3 +21,19 @@ public sealed partial class DarkPortalComponent : Component
     [DataField]
     public int StabilizeCost = 50;
 }
+
+/// <summary>
+/// The Shadekin/Dark Hub; All DarkPortalComponent init will link to this ent.
+/// </summary>
+[RegisterComponent]
+public sealed partial class DarkHubComponent : Component
+{
+    /// <summary>
+    /// If true, this is the Hub.
+    /// </summary>
+    [DataField]
+    public bool Hub = true;
+
+    [DataField]
+    public EntProtoId ShadekinShadow = "ShadekinShadow";
+}
