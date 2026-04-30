@@ -286,7 +286,7 @@
   - type: EmpOnTrigger
     range: 4
     energyConsumption: 2700000
-    disableDuration: 20
+    disableDuration: 15
 
 # DYMERE
 
