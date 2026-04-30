@@ -38,6 +38,7 @@ using Content.Server.Nutrition.EntitySystems;
 using Content.Shared.Mind.Components;
 using Content.Shared._Starlight.NullSpace;
 using Content.Server._Starlight.NullSpace;
+using Content.Shared._Starlight.Shadekin;
 
 namespace Content.Server.FloofStation;
 
@@ -542,7 +543,12 @@ public sealed class VoreSystem : EntitySystem
 
                 // Give 1 Hunger per 1 Caustic Damage.
                 if (TryComp<HungerComponent>(vored.Pred, out var hunger))
+                {
                     _hunger.ModifyHunger(vored.Pred, 1, hunger);
+                    // HL - Brighteye / 1 Energy
+                    if (TryComp<BrighteyeComponent>(vored.Pred, out var brighteye))
+                        brighteye.Energy += 1;
+                }
 
                 // Give 2 Power per 1 Caustic Damage.
                 if (TryComp<BatteryComponent>(vored.Pred, out var internalbattery))
@@ -557,6 +563,7 @@ public sealed class VoreSystem : EntitySystem
                     if (TryComp<BatteryComponent>(battery, out var batterycomp))
                         _battery.SetCharge(battery, batterycomp.CurrentCharge + 2, batterycomp);
                 }
+
             }
         }
     }
