@@ -1,5 +1,6 @@
 using System.Numerics;
-using Content.Server.Shuttles.Events;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -12,8 +13,9 @@ namespace Content.Server._Mono.NPC.HTN;
 /// </summary>
 public sealed class ShipAutoFTLSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly ShuttleSystem _shuttle = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
 
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(1);
@@ -58,14 +60,21 @@ public sealed class ShipAutoFTLSystem : EntitySystem
         // Compute FTL destination: 10km away from station, on the line from station through ship
         var xform = Transform(shipUid);
         var shipMapPos = _xform.GetMapCoordinates(xform);
-        
-        var toShip = (shipMapPos.Position - stationPos.Position).Normalized();
-        var ftlDestPos = stationPos.Position + toShip * autoFTL.FTLTargetDistance;
-        var ftlDest = new MapCoordinates(ftlDestPos, stationPos.MapId);
 
-        // Queue FTL request
-        var ev = new FTLRequestEvent(shipUid);
-        RaiseLocalEvent(ref ev);
+        var toShip = (shipMapPos.Position - stationPos.Position);
+        if (toShip == Vector2.Zero)
+            toShip = new Vector2(1f, 0f);
+        toShip = toShip.Normalized();
+        var ftlDestPos = stationPos.Position + toShip * autoFTL.FTLTargetDistance;
+
+        // Get the shuttle grid that this NPC entity is sitting on
+        var gridUid = xform.GridUid;
+        if (gridUid == null || !TryComp<ShuttleComponent>(gridUid, out var shuttleComp))
+            return;
+
+        var mapUid = _mapSystem.GetMap(stationPos.MapId);
+        var dest = new EntityCoordinates(mapUid, ftlDestPos);
+        _shuttle.FTLToCoordinates(gridUid.Value, shuttleComp, dest, Angle.Zero);
     }
 
     /// <summary>

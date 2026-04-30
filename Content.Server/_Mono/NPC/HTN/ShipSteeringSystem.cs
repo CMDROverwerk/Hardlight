@@ -631,7 +631,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
 
         // Linear interpolation between close and far ranges
         var t = (distance - comp.SpeedCapCloseDistance) / (comp.SpeedCapFarDistance - comp.SpeedCapCloseDistance);
-        return MathF.Lerp(comp.SpeedCapCloseMaxSpeed, comp.SpeedCapFarMaxSpeed, t);
+        return MathHelper.Lerp(comp.SpeedCapCloseMaxSpeed, comp.SpeedCapFarMaxSpeed, t);
     }
 
     private void OnShuttleStartCollide(Entity<ShipSteererComponent> ent, ref PilotedShuttleRelayedEvent<StartCollideEvent> outerArgs)
