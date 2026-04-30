@@ -307,7 +307,7 @@
   - type: EmpOnTrigger
     range: 7
     energyConsumption: 2900000
-    disableDuration: 10
+    disableDuration: 14
   # destructible components below
   - type: Damageable
     damageContainer: Inorganic
