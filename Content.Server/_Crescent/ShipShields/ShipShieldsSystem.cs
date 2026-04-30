@@ -258,8 +258,13 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // lingers on the grid pointing at a dead UID, which would suppress recreation forever.
         if (TryComp<ShipShieldedComponent>(entity, out var existingShielded))
         {
-            if (Exists(existingShielded.Shield))
+            if (Exists(existingShielded.Shield)
+                && TryComp<ShipShieldComponent>(existingShielded.Shield, out var existingShield)
+                && existingShield.Shielded == entity
+                && (source == null || existingShield.Source == source))
+            {
                 return existingShielded.Shield;
+            }
 
             // Stale reference; remove the dead component so we fall through to recreate.
             RemComp<ShipShieldedComponent>(entity);
@@ -359,7 +364,10 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         if (TryComp<ShipShieldedComponent>(gridUid, out var shielded)
             && shielded.Source == emitterUid
-            && Exists(shielded.Shield))
+            && Exists(shielded.Shield)
+            && TryComp<ShipShieldComponent>(shielded.Shield, out var gridShield)
+            && gridShield.Source == emitterUid
+            && gridShield.Shielded == gridUid)
         {
             emitter.Shield = shielded.Shield;
             emitter.Shielded = gridUid;
@@ -373,7 +381,10 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     {
         var removed = false;
 
-        if (emitter.Shield != null && Exists(emitter.Shield.Value))
+        if (emitter.Shield != null
+            && Exists(emitter.Shield.Value)
+            && TryComp<ShipShieldComponent>(emitter.Shield.Value, out var emitterShield)
+            && emitterShield.Source == emitterUid)
         {
             QueueDel(emitter.Shield.Value);
             removed = true;
