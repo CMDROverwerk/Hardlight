@@ -109,6 +109,10 @@
                   min: 1
                   max: 1
             - !type:BurnBodyBehavior {}
+    - type: NpcFactionMember
+      factions:
+      - NanoTrasen
+      - Shadekin
 
     # BaseMobSpeciesOrganic // Because we dont want respirator to be used.
     - type: Barotrauma
