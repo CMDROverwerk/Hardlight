@@ -169,7 +169,7 @@
     makeSentient: true
     name: ghost-role-information-xeno-name
     description: ghost-role-information-xeno-description
-    rules: floof-ghost-role-information-solo-antag-rules # Floof station, setting ghost role rules
+    rules: ghost-role-information-team-antag-rules
     raffle:
       settings: default
   - type: GhostTakeoverAvailable
