@@ -160,8 +160,14 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // ship's own ship-weapon fire frequently collides with its own shield on the first physics
         // step, gets QueueDel'd, and damages the emitter -- which players see as "shields don't
         // work" / "guns don't shoot through our shield".
-        if (projectile.Weapon is { } weapon
-            && _transformSystem.GetGrid(weapon) == component.Shielded)
+        //
+        // HardLight: Also pass through if Weapon is null. This happens on the very first physics
+        // step after a projectile spawns before the gun system has had a chance to set the Weapon
+        // field. Without this guard, projectiles fired from inside another ship's shield (or from
+        // a ship whose own shield geometry overlaps its hull) are immediately consumed because the
+        // null-weapon check falls through to the deflect path.
+        if (projectile.Weapon == null
+            || (_transformSystem.GetGrid(projectile.Weapon.Value) == component.Shielded))
         {
             args.Cancelled = true;
             return;
@@ -248,16 +254,14 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     /// <returns>The shield entity.</returns>
     private EntityUid ShieldEntity(EntityUid entity, MapGridComponent? mapGrid = null, EntityUid? source = null)
     {
-        // HardLight: Treat a ShipShieldedComponent whose Shield no longer exists as stale and
-        // recreate the bubble. Without this, a ship saved while shielded keeps the marker
-        // component on the grid (Shield field defaults to EntityUid.Invalid after deserialization
-        // since it isn't a DataField); on load, this early-out returned that invalid uid forever
-        // and the emitter never got a real shield, so it just sat powered with no bubble.
+        // HardLight: also check Exists() — if the shield was externally deleted the component
+        // lingers on the grid pointing at a dead UID, which would suppress recreation forever.
         if (TryComp<ShipShieldedComponent>(entity, out var existingShielded))
         {
-            if (Exists(existingShielded.Shield) && HasComp<ShipShieldComponent>(existingShielded.Shield))
+            if (Exists(existingShielded.Shield))
                 return existingShielded.Shield;
 
+            // Stale reference; remove the dead component so we fall through to recreate.
             RemComp<ShipShieldedComponent>(entity);
         }
 
@@ -266,7 +270,12 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         var prototype = ShipShieldPrototype;
 
-        var shield = Spawn(prototype, Transform(entity).Coordinates);
+        // HardLight: spawn in nullspace first, then parent to the grid before positioning.
+        // Previously the shield was spawned at Transform(entity).Coordinates (map-space) and
+        // SetLocalPosition was called while the shield was still a child of the MAP, so the
+        // AABB-centre value (a small grid-local number) became the shield's map-space position,
+        // placing it near the world origin instead of on the ship.
+        var shield = Spawn(prototype);
         var shieldPhysics = EnsureComp<PhysicsComponent>(shield);
         var shieldComp = EnsureComp<ShipShieldComponent>(shield);
         shieldComp.Shielded = entity;
@@ -280,9 +289,9 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             Dirty(shield, shieldVisuals);
         }
 
-        _transformSystem.SetLocalPosition(shield, mapGrid.LocalAABB.Center);
-        _transformSystem.SetWorldRotation(shield, _transformSystem.GetWorldRotation(entity));
+        // Parent first so SetLocalPosition is interpreted in grid-local space.
         _transformSystem.SetParent(shield, entity);
+        _transformSystem.SetLocalPosition(shield, mapGrid.LocalAABB.Center);
 
         var chain = GenerateOvalFixture(shield, "shield", shieldPhysics, mapGrid, shieldVisuals.Padding);
 
