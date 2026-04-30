@@ -26,6 +26,8 @@
   - type: SpawnOnTrigger
     proto: EffectFlashBluespace
     mapCoords: true
+  - type: BluespacePulseOnTrigger
+    radius: 8
   - type: UseDelay
     delay: 5
   - type: Stack
