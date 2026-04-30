@@ -17,4 +17,4 @@
       sprite: _Starlight/Clothing/Back/nullspaceteleporter.rsi
     - type: NullPhase
       cooldown: 120
-      shuntcooldown: 600
+      shuntCooldown: 600
