@@ -64,10 +64,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
                 emitter.OverloadAccumulator -= EmitterUpdateRate;
             }
 
-            float healed = emitter.HealPerSecond * EmitterUpdateRate;
-
-            if (emitter.Recharging)
-                healed *= emitter.UnpoweredBonus;
+            var healed = emitter.HealPerSecond * EmitterUpdateRate * CalculateRechargeMultiplier(emitter, power);
 
             emitter.Damage -= healed;
 

@@ -10,6 +10,7 @@ using Content.Shared.Examine;
 using Content.Server.Explosion.Components;
 using Content.Shared.Explosion.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Maths;
 
 namespace Content.Server._Crescent.ShipShields;
 
@@ -90,11 +91,39 @@ public partial class ShipShieldsSystem
         return (float)Math.Clamp(Math.Pow(emitter.Damage, emitter.DamageExp) * emitter.PowerModifier, 0f, emitter.MaxDraw);
     }
 
+    private static float CalculateNormalLoad(ShipShieldEmitterComponent emitter)
+    {
+        return emitter.BaseDraw + CalculateLoadDamage(emitter);
+    }
+
+    private static float CalculateRechargeLoad(ShipShieldEmitterComponent emitter)
+    {
+        return emitter.BaseDraw + emitter.MaxDraw;
+    }
+
+    private static float CalculateRequestedLoad(ShipShieldEmitterComponent emitter)
+    {
+        return emitter.Recharging ? CalculateRechargeLoad(emitter) : CalculateNormalLoad(emitter);
+    }
+
+    private static float CalculateRechargeMultiplier(ShipShieldEmitterComponent emitter, ApcPowerReceiverComponent receiver)
+    {
+        if (!emitter.Recharging)
+            return 1f;
+
+        var rechargeLoad = CalculateRechargeLoad(emitter);
+        if (rechargeLoad <= 0f)
+            return emitter.UnpoweredBonus;
+
+        var suppliedFraction = Math.Clamp(receiver.PowerReceived / rechargeLoad, 0f, 1f);
+        return MathHelper.Lerp(1f, emitter.UnpoweredBonus, suppliedFraction);
+    }
+
     private void AdjustEmitterLoad(EntityUid uid, ShipShieldEmitterComponent? emitter = null, ApcPowerReceiverComponent? receiver = null)
     {
         if (!Resolve(uid, ref emitter, ref receiver))
             return;
 
-        receiver.Load = emitter.BaseDraw + CalculateLoadDamage(emitter);
+        receiver.Load = CalculateRequestedLoad(emitter);
     }
 }
