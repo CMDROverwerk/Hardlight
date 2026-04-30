@@ -178,6 +178,7 @@
   - type: HTN
     rootTask:
       task: ShooterShuttleByteAggroCompound
+  - type: ShipEmpDisableGuns
   - type: ShipAggro
     aggroProximityRange: 500
     aggroLeashRange: 1000
