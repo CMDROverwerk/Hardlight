@@ -544,6 +544,60 @@ namespace Content.Server.Shuttles.Save
                     }
                 }
 
+                // Second pass: unanchored loose items within bounds (plushies, pillows, buttons,
+                // bed sheets, etc.). Exclude mobs/players and items already in containers;
+                // SerializeContainedEntities will handle those.
+                var childEnumerator2 = gridTransform.ChildEnumerator;
+                while (childEnumerator2.MoveNext(out var childUid2))
+                {
+                    if (excludeEntities != null && excludeEntities.Contains(childUid2))
+                        continue;
+
+                    if (serializedEntities.Contains(childUid2))
+                        continue;
+
+                    if (!_entityManager.EntityExists(childUid2) || _entityManager.IsQueuedForDeletion(childUid2))
+                        continue;
+
+                    if (!_entityManager.TryGetComponent<TransformComponent>(childUid2, out var childTransform2))
+                        continue;
+
+                    // Only grab unanchored items; anchored ones already handled above
+                    if (childTransform2.Anchored)
+                        continue;
+
+                    if (!bounds.Contains(childTransform2.LocalPosition))
+                        continue;
+
+                    // Skip mobs and player-minded entities
+                    if (_entityManager.HasComponent<Content.Shared.Mobs.Components.MobStateComponent>(childUid2))
+                        continue;
+                    if (_entityManager.HasComponent<Content.Shared.Mind.Components.MindContainerComponent>(childUid2))
+                        continue;
+
+                    // Skip entities that are inside a container (SerializeContainedEntities covers them)
+                    var xform2 = _entityManager.GetComponent<TransformComponent>(childUid2);
+                    if (_containerSystem.IsEntityInContainer(childUid2))
+                        continue;
+
+                    var meta2 = _entityManager.GetComponentOrNull<MetaDataComponent>(childUid2);
+                    var proto2 = meta2?.EntityPrototype?.ID ?? string.Empty;
+                    if (string.IsNullOrEmpty(proto2))
+                        continue;
+
+                    if (excludeVending && _entityManager.HasComponent<VendingMachineComponent>(childUid2))
+                        continue;
+
+                    var entityData2 = SerializeEntity(childUid2, childTransform2, proto2, gridId);
+                    if (entityData2 != null)
+                    {
+                        gridData.Entities.Add(entityData2);
+                        serializedEntities.Add(childUid2);
+                        if (verbose)
+                            _sawmill.Debug($"Serialized unanchored room item {childUid2} ({proto2})");
+                    }
+                }
+
                 SerializeContainedEntities(gridId, gridData, serializedEntities);
                 ValidateContainerRelationships(gridData);
 
@@ -1791,12 +1845,6 @@ namespace Content.Server.Shuttles.Save
                     return null;
                 }
 
-                // Skip paper components - causes loading lag
-                if (component is Content.Shared.Paper.PaperComponent)
-                {
-                    return null;
-                }
-
                 // Use RobustToolbox's serialization system to serialize the component
                 var node = _serializationManager.WriteValue(componentType, component, notNullableOverride: true);
                 var yamlData = _serializer.Serialize(ScrubRuntimeActionReferences(node));
@@ -2148,12 +2196,6 @@ namespace Content.Server.Shuttles.Save
                     {
                         // Solution component has no data - skipping
                     }
-                    return;
-                }
-
-                // Skip paper components - no longer preserved to reduce loading lag
-                if (componentData.Type == "PaperComponent")
-                {
                     return;
                 }
 
