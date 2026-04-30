@@ -18,6 +18,11 @@ using Content.Server.Power.Components;
 using Robust.Shared.Physics;
 using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged;
+using Robust.Shared.Prototypes;
+using Content.Shared.Weapons.Ranged.Events;
+using SpaceArtilleryComponent = Content.Server._Mono.SpaceArtillery.Components.SpaceArtilleryComponent;
 
 
 namespace Content.Server._Crescent.ShipShields;
@@ -80,8 +85,6 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             if (parent == null)
                 continue; // HardLight: return<continue
 
-            var filter = _station.GetInOwningStation(uid);
-
             if (emitter.Damage > emitter.DamageLimit)
                 emitter.OverloadAccumulator = emitter.DamageOverloadTimePunishment;
 
@@ -97,7 +100,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
                 {
                     emitter.Shield = shield;
                     emitter.Shielded = parent.Value;
-                    _audio.PlayGlobal(emitter.PowerUpSound, filter, true, emitter.PowerUpSound.Params);
+                    _audio.PlayPvs(emitter.PowerUpSound, uid, emitter.PowerUpSound.Params);
                 }
             }
             // Check if we need to remove shield (recharging or overloaded, and shield exists)
@@ -105,7 +108,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             else if (emitter.Recharging || emitter.OverloadAccumulator > 0)
             {
                 if (RemoveEmitterShield(uid, emitter, parent.Value))
-                    _audio.PlayGlobal(emitter.PowerDownSound, filter, true, emitter.PowerDownSound.Params);
+                    _audio.PlayPvs(emitter.PowerDownSound, uid, emitter.PowerDownSound.Params);
             }
             // HardLight end
 
@@ -118,6 +121,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _shipWeaponProjectileQuery = GetEntityQuery<ShipWeaponProjectileComponent>();
 
         SubscribeLocalEvent<ShipShieldComponent, PreventCollideEvent>(OnPreventCollide);
+        SubscribeLocalEvent<ShipShieldComponent, HitScanReflectAttemptEvent>(OnShieldHitscanHit); // Mono - intercept ship-weapon hitscans
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown); // Mono
         SubscribeLocalEvent<ShipShieldedComponent, MapInitEvent>(OnShieldedMapInit);
 
@@ -188,6 +192,40 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             var ev = new ShieldDeflectedEvent(args.OtherEntity, projectile);
             RaiseLocalEvent(source, ref ev);
         }
+    }
+
+    /// <summary>
+    /// Handles hitscan (laser/energy) weapons fired by ship weapon turrets hitting the shield.
+    /// Absorbs the shot and deals damage to the emitter so shields are meaningful against energy weapons.
+    /// Regular crew handheld weapons are intentionally excluded via the SpaceArtillery check.
+    /// </summary>
+    private void OnShieldHitscanHit(EntityUid uid, ShipShieldComponent component, ref HitScanReflectAttemptEvent args)
+    {
+        // Only intercept ship-weapon turret fire (SpaceArtillery component on the gun entity).
+        // This lets crew handheld laser fire pass through the shield from inside the ship.
+        if (!HasComp<SpaceArtilleryComponent>(args.SourceItem))
+            return;
+
+        // Get the hitscan damage from the ammo provider attached to the gun.
+        if (!TryComp<HitscanBatteryAmmoProviderComponent>(args.SourceItem, out var ammoProvider))
+            return;
+
+        if (!_prototypeManager.TryIndex<HitscanPrototype>(ammoProvider.Prototype, out var hitscanProto))
+            return;
+
+        var totalDamage = hitscanProto.Damage?.GetTotal() ?? 0;
+        if (totalDamage <= 0)
+            return;
+
+        if (component.Source is { } source)
+        {
+            var ev = new ShieldHitscanDeflectedEvent((float) totalDamage);
+            RaiseLocalEvent(source, ref ev);
+        }
+
+        // Do NOT set args.Reflected = true — we want the ray to terminate at the shield,
+        // not bounce back. GunSystem will call TryChangeDamage on the shield entity which
+        // has no DamageableComponent, so no further damage occurs. The hitscan is absorbed.
     }
 
     private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ComponentShutdown args) // Mono
@@ -419,7 +457,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         _fixtureSystem.TryCreateFixture(uid, chain, name,
             hard: false,
-            collisionLayer: (int)CollisionGroup.BulletImpassable, // Mono - Only blocks bullets
+            collisionLayer: (int)(CollisionGroup.BulletImpassable | CollisionGroup.HitscanImpassable), // Mono - blocks both projectiles and hitscan (laser/energy) weapons
             body: physics);
 
         return chain;
@@ -427,6 +465,15 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     [ByRefEvent]
     public record struct ShieldDeflectedEvent(EntityUid Deflected, ProjectileComponent Projectile)
+    {
+
+    }
+
+    /// <summary>
+    /// Raised on a shield emitter when a ship-weapon hitscan (laser/energy) beam is absorbed by the shield.
+    /// </summary>
+    [ByRefEvent]
+    public record struct ShieldHitscanDeflectedEvent(float Damage)
     {
 
     }
