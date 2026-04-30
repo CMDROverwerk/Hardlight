@@ -5,7 +5,7 @@ using Content.Shared.Popups;
 using Content.Shared.Mobs;
 using Content.Shared.Inventory;
 using Content.Shared.Zombies;
-using Content.Shared.Mindshield.Components;
+using Content.Shared.Eye;
 
 namespace Content.Server._Starlight.Shadekin;
 
@@ -18,8 +18,12 @@ public sealed partial class ShadekinSystem : EntitySystem
         SubscribeLocalEvent<BrighteyeComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<BrighteyeComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<BrighteyeComponent, NullSpaceShuntEvent>(NullSpaceShunt);
+        SubscribeLocalEvent<BrighteyeComponent, GetVisMaskEvent>(OnGetVisMask);
         SubscribeLocalEvent<BrighteyeComponent, EntityZombifiedEvent>((uid, _, _) => RemComp<BrighteyeComponent>(uid));
     }
+
+    private void OnGetVisMask(Entity<BrighteyeComponent> uid, ref GetVisMaskEvent args) =>
+        args.VisibilityMask |= (int)VisibilityFlags.NullSpace;
 
     private void OnInit(EntityUid uid, BrighteyeComponent component, ComponentStartup args)
     {
@@ -38,6 +42,8 @@ public sealed partial class ShadekinSystem : EntitySystem
 
         if (TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
             SetBrighteyes(uid, humanoid);
+
+        _eye.RefreshVisibilityMask(uid);
     }
 
     private void OnShutdown(EntityUid uid, BrighteyeComponent component, ComponentShutdown args)
@@ -57,6 +63,8 @@ public sealed partial class ShadekinSystem : EntitySystem
 
         if (TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
             SetBlackeyes(uid, humanoid);
+
+        _eye.RefreshVisibilityMask(uid);
     }
 
     private void OnRejuvenate(EntityUid uid, BrighteyeComponent component, RejuvenateEvent args)

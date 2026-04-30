@@ -14,12 +14,18 @@ public abstract partial class SharedShowNullSpaceSystem : EntitySystem
 
     private void OnAttackAttempt(EntityUid uid, ShowNullSpaceComponent component, AttackAttemptEvent args)
     {
+        if (HasComp<NullSpaceComponent>(uid))
+            return;
+
         if (HasComp<NullSpaceComponent>(args.Target))
             args.Cancel();
     }
 
     private void OnInteractionAttempt(EntityUid uid, ShowNullSpaceComponent component, ref InteractionAttemptEvent args)
     {
+        if (HasComp<NullSpaceComponent>(uid))
+            return;
+
         if (HasComp<NullSpaceComponent>(args.Target))
             args.Cancelled = true;
     }
