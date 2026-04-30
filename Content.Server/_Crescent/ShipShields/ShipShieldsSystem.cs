@@ -128,6 +128,12 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     private void OnShieldedMapInit(EntityUid uid, ShipShieldedComponent component, MapInitEvent args)
     {
+        if (!IsValidShieldEntity(component.Shield, component.Source, uid))
+        {
+            RemComp<ShipShieldedComponent>(uid);
+            return;
+        }
+
         if (component.Source is { } source && TryComp<ShipShieldEmitterComponent>(source, out var emitter))
         {
             emitter.Shield = component.Shield;
@@ -258,10 +264,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // lingers on the grid pointing at a dead UID, which would suppress recreation forever.
         if (TryComp<ShipShieldedComponent>(entity, out var existingShielded))
         {
-            if (Exists(existingShielded.Shield)
-                && TryComp<ShipShieldComponent>(existingShielded.Shield, out var existingShield)
-                && existingShield.Shielded == entity
-                && (source == null || existingShield.Source == source))
+            if (IsValidShieldEntity(existingShielded.Shield, source, entity))
             {
                 return existingShielded.Shield;
             }
@@ -347,27 +350,19 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     // HardLight start
     private bool HasEmitterShield(EntityUid emitterUid, EntityUid gridUid, ShipShieldEmitterComponent emitter)
     {
-        if (emitter.Shield is { } shieldUid && Exists(shieldUid))
+        if (emitter.Shield is { } shieldUid && IsValidShieldEntity(shieldUid, emitterUid, gridUid))
         {
-            if (TryComp<ShipShieldComponent>(shieldUid, out var shield)
-                && shield.Source == emitterUid
-                && shield.Shielded == gridUid)
-            {
-                emitter.Shielded = gridUid;
-                return true;
-            }
-
-            // Stale or mismatched shield reference; allow recreation.
-            emitter.Shield = null;
-            emitter.Shielded = null;
+            emitter.Shielded = gridUid;
+            return true;
         }
+
+        // Stale or mismatched shield reference; allow recreation.
+        emitter.Shield = null;
+        emitter.Shielded = null;
 
         if (TryComp<ShipShieldedComponent>(gridUid, out var shielded)
             && shielded.Source == emitterUid
-            && Exists(shielded.Shield)
-            && TryComp<ShipShieldComponent>(shielded.Shield, out var gridShield)
-            && gridShield.Source == emitterUid
-            && gridShield.Shielded == gridUid)
+            && IsValidShieldEntity(shielded.Shield, emitterUid, gridUid))
         {
             emitter.Shield = shielded.Shield;
             emitter.Shielded = gridUid;
@@ -432,6 +427,27 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         emitter.Shield = null;
         emitter.Shielded = null;
         return removed;
+    }
+
+    private bool IsValidShieldEntity(EntityUid shieldUid, EntityUid? sourceUid, EntityUid gridUid)
+    {
+        if (!Exists(shieldUid))
+            return false;
+
+        if (!TryComp<ShipShieldComponent>(shieldUid, out var shieldComp))
+            return false;
+
+        if (shieldComp.Shielded != gridUid)
+            return false;
+
+        if (sourceUid != null && shieldComp.Source != sourceUid)
+            return false;
+
+        if (!TryComp<FixturesComponent>(shieldUid, out var fixtures))
+            return false;
+
+        var fixture = _fixtureSystem.GetFixtureOrNull(shieldUid, "shield", fixtures);
+        return fixture != null;
     }
     // HardLight end
 
