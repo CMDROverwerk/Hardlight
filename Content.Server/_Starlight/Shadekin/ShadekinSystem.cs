@@ -15,16 +15,13 @@ using Robust.Shared.Timing;
 using Content.Shared._Starlight.NullSpace;
 using Content.Shared.Actions;
 using Content.Shared.Popups;
-using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
-using Content.Shared.Tag;
 using Robust.Shared.Random;
 using Content.Server._Starlight.NullSpace;
 using Content.Server.Stunnable;
 using Content.Server.DoAfter;
 using Content.Shared.Ensnaring;
 using Robust.Shared.Audio.Systems;
-using Content.Server.GameTicking;
 
 namespace Content.Server._Starlight.Shadekin;
 
@@ -40,9 +37,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     [Dependency] private readonly MovementSpeedModifierSystem _speed = default!;
     [Dependency] private readonly SharedActionsSystem _actionsSystem = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedBodySystem _bodySystem = default!;
     [Dependency] private readonly InventorySystem _inventorySystem = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly NullSpacePhaseSystem _nullspace = default!;
@@ -50,7 +45,6 @@ public sealed partial class ShadekinSystem : EntitySystem
     [Dependency] private readonly DoAfterSystem _doAfterSystem = default!;
     [Dependency] private readonly SharedEnsnareableSystem _ensnareable = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
     [Dependency] private readonly EyeSystem _eye = default!;
 
     private TimeSpan _nextUpdate = TimeSpan.Zero;

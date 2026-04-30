@@ -81,17 +81,21 @@ public sealed partial class ShadekinSystem : EntitySystem
 
     private void OnMobStateChanged(EntityUid uid, BrighteyeComponent component, MobStateChangedEvent args)
     {
-        if (args.NewMobState == MobState.Alive)
+        if (args.NewMobState != MobState.Dead)
             return;
 
-        // TODO: Fenn request to just... POOOF!
+        // Fenn request to just... POOOF!
+        SpawnAtPosition(component.ShadekinShadow, Transform(uid).Coordinates);
 
         // First, Drop Everything we have.
         if (TryComp<InventoryComponent>(uid, out var inventoryComponent) && _inventorySystem.TryGetSlots(uid, out var slots))
             foreach (var slot in slots)
                 _inventorySystem.TryUnequip(uid, slot.Name, true, true, false, inventoryComponent);
 
-        // TODO: Ghost/Remove character.
+        // Vore
+        _container.EmptyContainer(_container.GetContainer(uid, "stomach"));
+
+        QueueDel(uid);
     }
 
     /// <summary>

@@ -52,8 +52,8 @@ public sealed class DarkPortalSystem : EntitySystem
     {
         var range = component.PulseRange * args.Stability * args.PowerModifier;
 
-        foreach (var ent in _lookup.GetEntitiesInRange(Transform(uid).Coordinates, range))
-            _light.TryDestroyBulb(ent);
+        // foreach (var ent in _lookup.GetEntitiesInRange(Transform(uid).Coordinates, range))
+        //     _light.TryDestroyBulb(ent);
 
         int newenergy = _random.Next(5, 30) * (int)args.Stability * (int)args.PowerModifier;
 
@@ -68,8 +68,8 @@ public sealed class DarkPortalSystem : EntitySystem
     {
         var range = component.PulseRange * 3 * args.PowerModifier;
 
-        foreach (var ent in _lookup.GetEntitiesInRange<PoweredLightComponent>(Transform(uid).Coordinates, range))
-            _light.TryDestroyBulb(ent.Owner, ent.Comp);
+        // foreach (var ent in _lookup.GetEntitiesInRange<PoweredLightComponent>(Transform(uid).Coordinates, range))
+        //     _light.TryDestroyBulb(ent.Owner, ent.Comp);
 
         foreach (var ent in _lookup.GetEntitiesInRange<BrighteyeComponent>(Transform(uid).Coordinates, range))
         {
