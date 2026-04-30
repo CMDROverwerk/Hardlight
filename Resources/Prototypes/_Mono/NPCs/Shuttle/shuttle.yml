@@ -200,6 +200,7 @@
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
         mode: GoToRange
+        maximumSpeed: 40
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -241,6 +242,7 @@
         speedCapCloseMaxSpeed: .inf
         speedCapFarDistance: 1000
         speedCapFarMaxSpeed: 3.0
+        maximumSpeed: 40
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -280,6 +282,7 @@
         speedCapCloseMaxSpeed: .inf
         speedCapFarDistance: 1000
         speedCapFarMaxSpeed: 2.0
+        maximumSpeed: 40
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -376,6 +379,7 @@
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
         mode: GoToRange
+        maximumSpeed: 30
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -411,6 +415,7 @@
         speedCapCloseMaxSpeed: .inf
         speedCapFarDistance: 800
         speedCapFarMaxSpeed: 1.5
+        maximumSpeed: 30
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -446,6 +451,7 @@
         speedCapCloseMaxSpeed: .inf
         speedCapFarDistance: 800
         speedCapFarMaxSpeed: 1.0
+        maximumSpeed: 30
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -484,6 +490,7 @@
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
         mode: GoToRange
+        maximumSpeed: 50
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -519,6 +526,7 @@
         speedCapCloseMaxSpeed: .inf
         speedCapFarDistance: 1200
         speedCapFarMaxSpeed: 4.0
+        maximumSpeed: 50
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished
@@ -554,6 +562,7 @@
         speedCapCloseMaxSpeed: .inf
         speedCapFarDistance: 1200
         speedCapFarMaxSpeed: 3.0
+        maximumSpeed: 50
     - !type:HTNPrimitiveTask
       operator: !type:ShipFireGunsOperator
         shutdownState: TaskFinished

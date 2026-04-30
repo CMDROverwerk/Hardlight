@@ -224,6 +224,12 @@ public sealed partial class ShipSteererComponent : Component
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
     public float SpeedCapFarMaxSpeed = 2f;
+
+    /// <summary>
+    /// Hard cap on maximum speed for this ship (m/s). Applies regardless of distance-based throttling.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float MaximumSpeed = float.PositiveInfinity;
 }
 
 public enum ShipSteeringStatus : byte

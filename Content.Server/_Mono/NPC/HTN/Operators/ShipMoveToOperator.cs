@@ -167,6 +167,12 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
     [DataField]
     public float SpeedCapFarMaxSpeed = 2f;
 
+    /// <summary>
+    /// Hard cap on maximum speed for this ship (m/s). Applies regardless of distance-based throttling.
+    /// </summary>
+    [DataField]
+    public float MaximumSpeed = float.PositiveInfinity;
+
     private const string MovementCancelToken = "ShipMovementCancelToken";
 
     public override void Initialize(IEntitySystemManager sysManager)
@@ -225,6 +231,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
         comp.SpeedCapCloseMaxSpeed = SpeedCapCloseMaxSpeed;
         comp.SpeedCapFarDistance = SpeedCapFarDistance;
         comp.SpeedCapFarMaxSpeed = SpeedCapFarMaxSpeed;
+        comp.MaximumSpeed = MaximumSpeed;
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

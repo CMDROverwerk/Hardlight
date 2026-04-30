@@ -99,12 +99,14 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         if (ent.Comp.Status == ShipSteeringStatus.InRange)
             return;
 
-        // Compute effective max arrived speed, factoring in distance-based throttling if enabled
+        // Compute effective max arrived speed, factoring in distance-based throttling and hard cap if enabled
         var maxArrivedVel = ent.Comp.InRangeMaxSpeed ?? float.PositiveInfinity;
         if (ent.Comp.DistanceSpeedCapEnabled.HasValue && ent.Comp.DistanceSpeedCapEnabled.Value > 0f)
         {
             maxArrivedVel = MathF.Min(maxArrivedVel, ComputeDistanceSpeedCap(distance, ent.Comp));
         }
+        // Apply hard maximum speed cap
+        maxArrivedVel = MathF.Min(maxArrivedVel, ent.Comp.MaximumSpeed);
 
         var config = new SteeringConfig
         {
