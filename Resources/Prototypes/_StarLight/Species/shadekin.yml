@@ -6,7 +6,7 @@
   sprites: MobShadekinSprites
   defaultSkinTone: "#ffffff"
   markingLimits: MobShadekinMarkingLimits
-  dollPrototype: AppearanceShadekin
+  dollPrototype: MobShadekinDummy
   skinColoration: Hues
   eyeColoration: Shadekin
   maleFirstNames: names_shadekin
