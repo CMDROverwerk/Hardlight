@@ -65,6 +65,7 @@ namespace Content.Server.Shuttles.Save
         [Dependency] private readonly DecalSystem _decalSystem = default!;
         [Dependency] private readonly IConfigurationManager _configManager = default!;
         [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
+        [Dependency] private readonly MetaDataSystem _metaData = default!;
         [Dependency] private readonly SharedTransformSystem _transform = default!;
         [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
         [Dependency] private readonly IGameTiming _gameManager = default!;
@@ -2473,6 +2474,15 @@ namespace Content.Server.Shuttles.Save
                 var position = transform.LocalPosition;
                 var rotation = transform.LocalRotation;
 
+                // Capture custom entity name if it differs from the prototype default
+                string? customName = null;
+                if (meta != null)
+                {
+                    var protoName = meta.EntityPrototype?.Name;
+                    if (!string.IsNullOrEmpty(meta.EntityName) && meta.EntityName != protoName)
+                        customName = meta.EntityName;
+                }
+
                 var entityData = new EntityData
                 {
                     EntityId = uid.ToString(),
@@ -2483,7 +2493,8 @@ namespace Content.Server.Shuttles.Save
                     ParentContainerEntity = parentContainer,
                     ContainerSlot = containerSlot,
                     IsContainer = isContainer,
-                    IsContained = isContained
+                    IsContained = isContained,
+                    EntityName = customName
                 };
 
                 return entityData;
@@ -2661,6 +2672,12 @@ namespace Content.Server.Shuttles.Save
                 if (entityData.Components.Any())
                 {
                     RestoreEntityComponents(newEntity, entityData.Components);
+                }
+
+                // Restore custom entity name
+                if (!string.IsNullOrEmpty(entityData.EntityName))
+                {
+                    _metaData.SetEntityName(newEntity, entityData.EntityName);
                 }
 
                 return newEntity;
