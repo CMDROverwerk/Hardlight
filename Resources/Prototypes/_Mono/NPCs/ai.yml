@@ -179,6 +179,8 @@
     rootTask:
       task: ShooterShuttleByteAggroCompound
   - type: ShipEmpDisableGuns
+    # Medium tier: 50% EMP duration (more hardened than small bytes)
+    durationMultiplier: 0.5
   - type: ShipAggro
     aggroProximityRange: 500
     aggroLeashRange: 1000
@@ -213,6 +215,9 @@
   - type: HTN
     rootTask:
       task: ShooterShuttleByteLargeAggroCompound
+  - type: ShipEmpDisableGuns
+    # Large tier / transistor hub: 25% EMP duration (heavily shielded electronics)
+    durationMultiplier: 0.25
 
 #region Drone AIs
 

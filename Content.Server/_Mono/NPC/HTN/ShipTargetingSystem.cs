@@ -41,6 +41,7 @@ public sealed partial class ShipTargetingSystem : EntitySystem
     {
         args.Affected = true;
         args.Disabled = true;
+        args = args with { Duration = args.Duration * ent.Comp.DurationMultiplier };
     }
 
     // have to use this because RT's is broken and unusable for navigation
