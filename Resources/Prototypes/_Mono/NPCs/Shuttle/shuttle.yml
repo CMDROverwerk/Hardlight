@@ -249,7 +249,7 @@
         # Distance-based speed throttling: slow down as target moves away
         distanceSpeedCapEnabled: 1.0
         speedCapCloseDistance: 400
-        speedCapCloseMaxSpeed: .inf
+        speedCapCloseMaxSpeed: 9999999
         speedCapFarDistance: 1000
         speedCapFarMaxSpeed: 3.0
         maximumSpeed: 40
@@ -294,7 +294,7 @@
         # Distance-based speed throttling: slow down as target moves away
         distanceSpeedCapEnabled: 1.0
         speedCapCloseDistance: 400
-        speedCapCloseMaxSpeed: .inf
+        speedCapCloseMaxSpeed: 9999999
         speedCapFarDistance: 1000
         speedCapFarMaxSpeed: 2.0
         maximumSpeed: 40
@@ -437,7 +437,7 @@
         # Distance-based speed throttling: small bytes throttle faster (more timid)
         distanceSpeedCapEnabled: 1.0
         speedCapCloseDistance: 300
-        speedCapCloseMaxSpeed: .inf
+        speedCapCloseMaxSpeed: 9999999
         speedCapFarDistance: 800
         speedCapFarMaxSpeed: 1.5
         maximumSpeed: 30
@@ -478,7 +478,7 @@
         # Distance-based speed throttling: small bytes throttle faster (more timid)
         distanceSpeedCapEnabled: 1.0
         speedCapCloseDistance: 300
-        speedCapCloseMaxSpeed: .inf
+        speedCapCloseMaxSpeed: 9999999
         speedCapFarDistance: 800
         speedCapFarMaxSpeed: 1.0
         maximumSpeed: 30
@@ -563,7 +563,7 @@
         # Distance-based speed throttling: large bytes throttle slowly (aggressive pursuit)
         distanceSpeedCapEnabled: 1.0
         speedCapCloseDistance: 500
-        speedCapCloseMaxSpeed: .inf
+        speedCapCloseMaxSpeed: 9999999
         speedCapFarDistance: 1200
         speedCapFarMaxSpeed: 4.0
         maximumSpeed: 50
@@ -604,7 +604,7 @@
         # Distance-based speed throttling: large bytes throttle slowly (aggressive pursuit)
         distanceSpeedCapEnabled: 1.0
         speedCapCloseDistance: 500
-        speedCapCloseMaxSpeed: .inf
+        speedCapCloseMaxSpeed: 9999999
         speedCapFarDistance: 1200
         speedCapFarMaxSpeed: 3.0
         maximumSpeed: 50
