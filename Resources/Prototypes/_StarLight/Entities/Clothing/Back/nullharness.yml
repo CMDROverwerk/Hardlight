@@ -13,6 +13,6 @@
       slots: BACK
       sprite: Clothing/Back/Backpacks/ertsec.rsi
     - type: SelfUnremovableClothing
-    - type: NullHarness
+    - type: NullSpaceDrainer
     - type: StaticPrice
       price: 200
