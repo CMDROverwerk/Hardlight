@@ -129,6 +129,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.4 # stupid
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -206,6 +211,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.65 # medium-rank: reduced lead to encourage escape
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -248,6 +258,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.65 # medium-rank: reduced lead to encourage escape
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -288,6 +303,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.65 # medium-rank: reduced lead to encourage escape
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -385,6 +405,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.4 # bad shot
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -421,6 +446,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.4 # bad shot
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -457,6 +487,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.4
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -496,6 +531,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.8 # strong lead but reduced, lets players dodge more
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
@@ -532,6 +572,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.8 # strong lead but reduced, lets players dodge more
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 500
         targetKey: TargetCoordinates
       services:
@@ -568,6 +613,11 @@
         shutdownState: TaskFinished
         removeKeyOnFinish: false
         leadingAccuracy: 0.8 # strong lead but reduced, lets players dodge more
+        hitscanBurstEnabled: true
+        hitscanBurstMinDuration: 0.35
+        hitscanBurstMaxDuration: 0.9
+        hitscanReaimMinDelay: 0.12
+        hitscanReaimMaxDelay: 0.3
         maxTargetingRange: 1000
         targetKey: TargetCoordinates
       services:
