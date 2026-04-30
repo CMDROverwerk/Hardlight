@@ -31,8 +31,15 @@ public partial class ShipShieldsSystem
 
     private void OnEmitterMapInit(EntityUid uid, ShipShieldEmitterComponent component, MapInitEvent args)
     {
-        // Clean up any stale shield references from save/load
-        // The Update loop will recreate shields as needed
+        // Clean up any stale shield references and orphaned runtime shields from save/load.
+        // This guarantees a fresh spawn on the next update tick even if old shield entities
+        // were serialized in bad transform state (e.g. legacy world-origin placement).
+        var parent = Transform(uid).GridUid;
+        if (parent is null)
+            RemoveEmitterShield(uid, component);
+        else
+            RemoveEmitterShield(uid, component, parent.Value);
+
         component.Shield = null;
         component.Shielded = null;
         component.Recharging = false;
