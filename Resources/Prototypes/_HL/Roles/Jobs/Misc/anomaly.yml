@@ -8,7 +8,7 @@
   icon: "JobIconNoId"
   joinNotifyCrew: false
   whitelisted: true
-  setPreference: false
+  setPreference: true
   access:
     - Maintenance
   accessGroups:
