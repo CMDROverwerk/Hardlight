@@ -1716,6 +1716,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({playerDbId}, {id}) ON 
         {
             await using var db = await GetDb();
 
+           // HL - Its paints me to do this.
             var dbPlayer = await db.DbContext.Player
                 .SingleOrDefaultAsync(p => p.UserId == player);
 
@@ -1730,6 +1731,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({playerDbId}, {id}) ON 
                     LastSeenUserName = player.ToString(),
                 });
             }
+            // HL
 
             var exists = await db.DbContext.RoleWhitelists
                 .Where(w => w.PlayerUserId == player)
