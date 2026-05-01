@@ -943,11 +943,19 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 continue;
 
             // Ghosts can see all shields regardless of detection range.
-            // Non-ghosts should see shields for any radar-visible target (partial or full detection).
+            // For regular users, match the same visibility rule used by radar blips.
             var isGhost = _playerManager.LocalEntity is { } localEnt && EntManager.HasComponent<GhostComponent>(localEnt);
-            var detectionLevel = (_consoleEntity == null || isGhost) ? DetectionLevel.Detected : GetGridDetected(parentGridUid);
-            if (detectionLevel == DetectionLevel.Undetected)
-                continue;
+
+            if (!isGhost && _consoleEntity != null)
+            {
+                EntManager.TryGetComponent<IFFComponent>(parentGridUid, out var iff);
+                var hideLabel = iff != null && (iff.Flags & IFFFlags.HideLabel) != 0x0;
+                var detectionLevel = GetGridDetected(parentGridUid);
+                var detected = detectionLevel != DetectionLevel.Undetected || !hideLabel;
+
+                if (!detected)
+                    continue;
+            }
 
             var shieldFixture = fixtures.Fixtures.TryGetValue("shield", out var fixture) ? fixture
                 : fixtures.Fixtures.TryGetValue("internalShield", out fixture) ? fixture
