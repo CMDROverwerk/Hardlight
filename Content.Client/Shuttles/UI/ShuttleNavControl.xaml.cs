@@ -943,15 +943,35 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             if (detectionLevel != DetectionLevel.Detected)
                 continue;
 
-            var shieldFixture = fixtures.Fixtures.TryGetValue("shield", out var fixture) ? fixture : null;
+            var shieldFixture = fixtures.Fixtures.TryGetValue("shield", out var fixture) ? fixture
+                : fixtures.Fixtures.TryGetValue("internalShield", out fixture) ? fixture
+                : null;
 
-            if (shieldFixture == null || shieldFixture.Shape is not ChainShape)
+            if (shieldFixture == null)
                 continue;
 
-            ChainShape chain = (ChainShape) shieldFixture.Shape;
+            Vector2[] verticies;
+            int count;
 
-            var count = chain.Count;
-            var verticies = chain.Vertices;
+            switch (shieldFixture.Shape)
+            {
+                case ChainShape chain:
+                    count = chain.Count;
+                    verticies = chain.Vertices;
+                    break;
+                case PolygonShape poly:
+                    count = poly.VertexCount + 1;
+                    verticies = new Vector2[count];
+                    for (var i = 0; i < poly.VertexCount; i++)
+                        verticies[i] = poly.Vertices[i];
+                    verticies[count - 1] = poly.Vertices[0]; // close the loop
+                    break;
+                default:
+                    continue;
+            }
+
+            if (count < 2)
+                continue;
 
             var center = _transform.WithEntityId(xform.Coordinates, xform.GridUid.Value).Position;
             var parentWorldMatrix = _transform.GetWorldMatrix(parentGridUid);
