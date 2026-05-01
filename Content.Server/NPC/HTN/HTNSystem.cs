@@ -21,6 +21,7 @@ using Content.Server.Worldgen; // Frontier
 using Content.Server.Worldgen.Components; // Frontier
 using Content.Server.Worldgen.Systems; // Frontier
 using Robust.Server.GameObjects; // Frontier
+using Robust.Shared;
 
 namespace Content.Server.NPC.HTN;
 
