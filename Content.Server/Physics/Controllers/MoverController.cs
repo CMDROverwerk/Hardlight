@@ -160,6 +160,13 @@ public sealed class MoverController : SharedMoverController
                 continue;
             }
 
+            // perf: if the physics body is asleep and no movement keys are held there is nothing
+            // HandleMobMovement can do this tick (no velocity changes, no friction, no rotation
+            // lerp progress). Waking the body or receiving input will re-enable processing the
+            // next tick naturally.
+            if (!body.Awake && mover.HeldMoveButtons == MoveButtons.None)
+                continue;
+
             HandleMobMovement((uid, mover), frameTime);
         }
 
