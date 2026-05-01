@@ -12,13 +12,13 @@ public sealed partial class ShipAutoFTLComponent : Component
     /// <summary>
     /// Distance from any player station below which this ship will automatically FTL away.
     /// </summary>
-    [DataField]
+    [DataField("ftlTriggerDistance")]
     public float FTLTriggerDistance = 4500f;
 
     /// <summary>
     /// Distance to FTL to (away from the triggering station).
     /// </summary>
-    [DataField]
+    [DataField("ftlTargetDistance")]
     public float FTLTargetDistance = 10000f;
 
     /// <summary>
