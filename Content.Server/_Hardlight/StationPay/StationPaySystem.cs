@@ -50,6 +50,8 @@ public sealed class StationPaySystem : EntitySystem
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
         SubscribeLocalEvent<RoleAddedEvent>(OnRoleAddedEvent);
         SubscribeLocalEvent<RoleRemovedEvent>(OnRoleRemovedEvent);
+        SubscribeLocalEvent<JobTrackingComponent, MindAddedMessage>(OnJobMindAdded);
+        SubscribeLocalEvent<JobTrackingComponent, MindRemovedMessage>(OnJobMindRemoved);
 
         /*
          * TODO: account for disconnecting players
@@ -184,18 +186,38 @@ public sealed class StationPaySystem : EntitySystem
         _scheduledPayouts.Remove((EntityUid)args.Mind.OwnedEntity);
     }
 
-    private void PayoutFor(EntityUid uid, int secondsWorked)
+    // Keep station-pay scheduling aligned with mind/body transfers.
+    private void OnJobMindAdded(EntityUid uid, JobTrackingComponent component, MindAddedMessage args)
+    {
+        if (!HasComp<BankAccountComponent>(uid)
+            || !GetJobForEntity(uid, out _)
+            || !_player.TryGetSessionById(args.Mind.Comp.UserId, out var session)
+            || session.Status != SessionStatus.InGame
+            || session.AttachedEntity != uid)
+        {
+            return;
+        }
+
+        TrySchedulePayout(uid);
+    }
+
+    private void OnJobMindRemoved(EntityUid uid, JobTrackingComponent component, MindRemovedMessage args)
+    {
+        _scheduledPayouts.Remove(uid);
+    }
+
+    private bool PayoutFor(EntityUid uid, int secondsWorked)
     {
         if (!_scheduledPayouts.ContainsKey(uid))
         {
             //Log.Debug($"[stationpay] Attemped payout for {uid}, but no scheduled payout was found");
-            return;
+            return false;
         }
 
         if (!GetJobForEntity(uid, out var jobId))
         {
             //Log.Debug($"[stationpay] Attemped payout for {uid}, but no valid job found");
-            return;
+            return false;
         }
 
         var employedTime = (int)(secondsWorked / (double)PayoutDelay);
@@ -204,29 +226,19 @@ public sealed class StationPaySystem : EntitySystem
         if (employedTime <= 0)
         {
             //Log.Debug($"[stationpay] Skipping payout for {uid} due to employedTime <= 0 (secondsWorked: {secondsWorked})");
-            return;
+            return false;
         }
 
         var rate = _jobPayoutRates[(ProtoId<JobPrototype>)jobId];
         var amount = employedTime * rate;
         //Log.Info($"Paying entity {uid} ${amount} for {secondsWorked} seconds of work as {jobId.Value.Id}.");
 
+        if (!_player.TryGetSessionByEntity(uid, out var session)
+            || session.Status != SessionStatus.InGame)
+            return false;
+
         if (_bank.TryBankDeposit(uid, amount))
         {
-            if (!TryComp<MindContainerComponent>(uid, out var mc)
-                || !mc.HasMind
-                || !TryComp<MindComponent>(mc.Mind.Value, out var mind))
-            {
-                //Log.Debug($"[stationpay] Skipping payout for {uid} due to no mind present");
-                return;
-            }
-
-            if (!_player.TryGetSessionById(mind.UserId, out var session))
-            {
-                //Log.Debug($"[stationpay] Skipping payout for {uid} due to no session");
-                return;
-            }
-
             var job = _prototypeManager.Index<JobPrototype>(jobId);
             var message = Loc.GetString("stationpay-notify-payment",
                 ("pay", amount),
@@ -243,7 +255,11 @@ public sealed class StationPaySystem : EntitySystem
                 EntityUid.Invalid,
                 false,
                 session.Channel);
+
+            return true;
         }
+
+        return false;
         /* else
             Log.Error("[stationpay] Failed to deposit station pay for uid: " + uid); */
     }
@@ -311,7 +327,8 @@ public sealed class StationPaySystem : EntitySystem
         for (var i = 0; i < _duePayoutsScratch.Count; i++)
         {
             var (uid, oldScheduled) = _duePayoutsScratch[i];
-            var newScheduled = oldScheduled + PayoutDelay;
+            var payoutSucceeded = PayoutFor(uid, PayoutDelay);
+            var newScheduled = payoutSucceeded ? oldScheduled + PayoutDelay : oldScheduled;
 
             // Find insertion index in ascending order. Most rescheduled entries land at the end,
             // so search from the back for amortized O(1).
@@ -319,8 +336,6 @@ public sealed class StationPaySystem : EntitySystem
             while (insertIdx > 0 && _scheduledPayouts.GetAt(insertIdx - 1).Value > newScheduled)
                 insertIdx--;
             _scheduledPayouts.Insert(insertIdx, uid, newScheduled);
-
-            PayoutFor(uid, PayoutDelay);
         }
 
         base.Update(frameTime);
