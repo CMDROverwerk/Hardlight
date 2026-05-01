@@ -5,16 +5,16 @@
   id: BaseMobFelionoid
   abstract: true
   components:
-  - type: LanguageKnowledge
-    speaks:
-    - GalacticCommon
-    - Nekomimetic
-    understands:
-    - GalacticCommon
-    - Nekomimetic
-    - Cat
-  - type: Absorbable
-    # copied from felinid
+  # - type: LanguageKnowledge # HL: component not available in this codebase
+  #   speaks:
+  #   - GalacticCommon
+  #   - Nekomimetic
+  #   understands:
+  #   - GalacticCommon
+  #   - Nekomimetic
+  #   - Cat
+  # - type: Absorbable # HL: component not available in this codebase
+  # copied from felinid
   - type: Sprite
     scale: 0.8, 0.8
   - type: HumanoidAppearance
