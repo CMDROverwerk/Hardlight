@@ -14,7 +14,6 @@
     - type: GoblinAccent # Frontier
     - type: LizardAccent
     - type: MothAccent
-    - type: FelionoidAccent
     - type: ReplacementAccent
       accent: dwarf
 

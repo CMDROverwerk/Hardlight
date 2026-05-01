@@ -5,15 +5,15 @@
   id: BaseMobFelionoid
   abstract: true
   components:
-#  - type: LanguageKnowledge
-#    speaks:
-#    - GalacticCommon
-#    - Nekomimetic
-#    understands:
-#    - GalacticCommon
-#    - Nekomimetic
-#    - Cat
-#  - type: Absorbable
+  - type: LanguageKnowledge
+    speaks:
+    - GalacticCommon
+    - Nekomimetic
+    understands:
+    - GalacticCommon
+    - Nekomimetic
+    - Cat
+  - type: Absorbable
     # copied from felinid
   - type: Sprite
     scale: 0.8, 0.8
@@ -101,7 +101,6 @@
     sprite: _Starlight/Mobs/Species/Felionoid/parts.rsi
     state: felionoid
     requiredLegs: 2
-  - type: FelionoidAccent
   - type: MobThresholds
     thresholds:
       0: Alive
