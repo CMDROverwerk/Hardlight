@@ -1,33 +1,21 @@
 - type: entity
-  parent: ClothingMaskBandanaBase
+  parent: ClothingMaskBaseButcherable
   id: ClothingGaiterBase
   description: A slightly worn neck gaiter, it's loose enough to be worn comfortably like a scarf. Commonly used by outdoorsmen and mercenaries, both to keep warm and keep debris away from the face.
   abstract: true
   components:
-  - type: FoldableClothing
-    foldedEquippedPrefix: ""
-    foldedSlots:
-    - MASK
-    unfoldedSlots:
-    - NECK
-    foldedHideLayers:
-    - Snout
-    unfoldedHideLayers: []
-  - type: Mask
-    enabled: false
-  - type: Sprite
-    layers:
-    - state: icon
-      map: [ "unfoldedLayer" ]
-    - state: icon
-      map: ["foldedLayer"]
-      visible: false
-  - type: IngestionBlocker
+  - type: Clothing
+    slots: [mask, neck]
   - type: IdentityBlocker
     coverage: MOUTH
+  - type: HideLayerClothing
+    slots:
+    - Snout
+    hideOnToggle: true
   - type: Tag
     tags:
     - ClothMade
+    - WhitelistChameleon
 
 - type: entity
   parent: ClothingGaiterBase
