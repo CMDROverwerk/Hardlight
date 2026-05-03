@@ -34,7 +34,6 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     //private const float DeflectionSpread = 25f;
     private const float EmitterUpdateRate = 1.5f;
-    private const float ShieldCleanupRate = 5f;
 
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
     [Dependency] private readonly FixtureSystem _fixtureSystem = default!;
@@ -44,17 +43,10 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<ShipWeaponProjectileComponent> _shipWeaponProjectileQuery;
-    private float _shieldCleanupAccumulator;
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-
-        _shieldCleanupAccumulator += frameTime;
-        while (_shieldCleanupAccumulator >= ShieldCleanupRate)
-        {
-            _shieldCleanupAccumulator -= ShieldCleanupRate;
-            CleanupAndAlignShields();
-        }
 
         var query = EntityQueryEnumerator<ShipShieldEmitterComponent, ApcPowerReceiverComponent>();
         while (query.MoveNext(out var uid, out var emitter, out var power))
@@ -153,6 +145,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         SubscribeLocalEvent<ShipShieldComponent, HitScanReflectAttemptEvent>(OnShieldHitscanHit); // Mono - intercept ship-weapon hitscans
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown); // Mono
         SubscribeLocalEvent<ShipShieldedComponent, MapInitEvent>(OnShieldedMapInit);
+        SubscribeLocalEvent<MapGridComponent, GridFixtureChangeEvent>(OnShieldedGridShapeChanged);
 
         InitializeCommands();
         InitializeEmitters();
@@ -511,6 +504,14 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _transformSystem.SetLocalPosition(shieldUid, shieldBounds.Center);
     }
 
+    private void OnShieldedGridShapeChanged(EntityUid uid, MapGridComponent component, ref GridFixtureChangeEvent args)
+    {
+        if (!TryComp<ShipShieldedComponent>(uid, out var shielded))
+            return;
+
+        RefreshShieldForGrid(uid, component, shielded);
+    }
+
     private Box2 GetShieldBounds(EntityUid gridUid, MapGridComponent mapGrid)
     {
         var gotTile = false;
@@ -555,42 +556,113 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         return new Box2(minX, minY, maxX, maxY);
     }
 
-    private void CleanupAndAlignShields()
+    private void RefreshShieldForGrid(EntityUid gridUid, MapGridComponent mapGrid, ShipShieldedComponent shielded)
     {
-        var shieldQuery = EntityQueryEnumerator<ShipShieldComponent>();
-        while (shieldQuery.MoveNext(out var shieldUid, out var shieldComp))
+        if (!Exists(shielded.Shield)
+            || !TryComp<ShipShieldComponent>(shielded.Shield, out var shieldComp)
+            || shieldComp.Shielded != gridUid)
         {
-            if (!IsValidShieldEntity(shieldUid, shieldComp.Source, shieldComp.Shielded))
+            if (shielded.Source is { } source && TryComp<ShipShieldEmitterComponent>(source, out var emitter))
             {
-                QueueDel(shieldUid);
-                continue;
+                emitter.Shield = null;
+                emitter.Shielded = null;
             }
 
-            if (!Exists(shieldComp.Shielded) || !HasComp<MapGridComponent>(shieldComp.Shielded))
-            {
-                QueueDel(shieldUid);
-                continue;
-            }
-
-            if (!TryComp<ShipShieldedComponent>(shieldComp.Shielded, out var shielded)
-                || shielded.Shield != shieldUid
-                || shielded.Source != shieldComp.Source)
-            {
-                QueueDel(shieldUid);
-                continue;
-            }
-
-            if (shieldComp.Source is { } source)
-            {
-                if (!Exists(source) || !HasComp<ShipShieldEmitterComponent>(source))
-                {
-                    QueueDel(shieldUid);
-                    continue;
-                }
-            }
-
-            EnsureShieldAligned(shieldUid, shieldComp.Shielded);
+            RemComp<ShipShieldedComponent>(gridUid);
+            return;
         }
+
+        var expectedBounds = GetShieldBounds(gridUid, mapGrid);
+        EnsureShieldAligned(shielded.Shield, gridUid);
+
+        if (!NeedsShieldFixtureRefresh(shielded.Shield, expectedBounds))
+            return;
+
+        RebuildShieldFixtures(shielded.Shield, mapGrid);
+    }
+
+    private bool NeedsShieldFixtureRefresh(EntityUid shieldUid, Box2 shieldBounds)
+    {
+        if (!TryComp<TransformComponent>(shieldUid, out var xform))
+            return true;
+
+        if ((xform.LocalPosition - shieldBounds.Center).LengthSquared() > 0.01f)
+            return true;
+
+        if (!TryComp<FixturesComponent>(shieldUid, out var fixtures))
+            return true;
+
+        if (_fixtureSystem.GetFixtureOrNull(shieldUid, "internalShield", fixtures) == null)
+            return true;
+
+        var fixture = _fixtureSystem.GetFixtureOrNull(shieldUid, "shield", fixtures);
+        if (fixture?.Shape is not ChainShape chain)
+            return true;
+
+        var actualBounds = GetShapeBounds(chain.Vertices);
+        var padding = TryComp<ShipShieldVisualsComponent>(shieldUid, out var visuals) ? visuals.Padding : 50f;
+        var expectedWidth = shieldBounds.Width + padding;
+        var expectedHeight = shieldBounds.Height + padding;
+        var expectedBounds = new Box2(-expectedWidth / 2f, -expectedHeight / 2f, expectedWidth / 2f, expectedHeight / 2f);
+
+        return Math.Abs(actualBounds.Width - expectedBounds.Width) > 0.1f
+            || Math.Abs(actualBounds.Height - expectedBounds.Height) > 0.1f;
+    }
+
+    private void RebuildShieldFixtures(EntityUid shieldUid, MapGridComponent mapGrid)
+    {
+        if (!TryComp<PhysicsComponent>(shieldUid, out var physics)
+            || !TryComp<FixturesComponent>(shieldUid, out var fixtures))
+            return;
+
+        var bounds = GetShieldBounds(Comp<ShipShieldComponent>(shieldUid).Shielded, mapGrid);
+        var padding = TryComp<ShipShieldVisualsComponent>(shieldUid, out var visuals) ? visuals.Padding : 50f;
+
+        _fixtureSystem.DestroyFixture(shieldUid, "shield", updates: false, body: physics, manager: fixtures);
+        _fixtureSystem.DestroyFixture(shieldUid, "internalShield", updates: false, body: physics, manager: fixtures);
+
+        var chain = GenerateOvalFixture(shieldUid, "shield", physics, bounds, padding);
+        CreateInternalShieldFixture(shieldUid, physics, chain);
+        _fixtureSystem.FixtureUpdate(shieldUid, manager: fixtures, body: physics);
+        _physicsSystem.WakeBody(shieldUid, body: physics);
+    }
+
+    private void CreateInternalShieldFixture(EntityUid shieldUid, PhysicsComponent shieldPhysics, ChainShape chain)
+    {
+        List<Vector2> roughPoly = new();
+
+        var interval = chain.Count / PhysicsConstants.MaxPolygonVertices;
+
+        int i = 0;
+        while (i < PhysicsConstants.MaxPolygonVertices)
+        {
+            roughPoly.Add(chain.Vertices[i * interval]);
+            i++;
+        }
+
+        var internalPoly = new PolygonShape();
+        internalPoly.Set(roughPoly);
+
+        _fixtureSystem.TryCreateFixture(shieldUid, internalPoly, "internalShield",
+            hard: true,
+            collisionLayer: (int)CollisionGroup.BulletImpassable,
+            updates: false,
+            body: shieldPhysics);
+    }
+
+    private static Box2 GetShapeBounds(IReadOnlyList<Vector2> vertices)
+    {
+        var min = vertices[0];
+        var max = vertices[0];
+
+        for (var i = 1; i < vertices.Count; i++)
+        {
+            var vertex = vertices[i];
+            min = Vector2.Min(min, vertex);
+            max = Vector2.Max(max, vertex);
+        }
+
+        return new Box2(min, max);
     }
     // HardLight end
 
