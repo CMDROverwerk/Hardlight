@@ -33,6 +33,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     //private const float DeflectionSpread = 25f;
     private const float EmitterUpdateRate = 1.5f;
+    private const float ShieldCleanupRate = 5f;
 
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
     [Dependency] private readonly FixtureSystem _fixtureSystem = default!;
@@ -41,9 +42,17 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<ShipWeaponProjectileComponent> _shipWeaponProjectileQuery;
+    private float _shieldCleanupAccumulator;
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        _shieldCleanupAccumulator += frameTime;
+        if (_shieldCleanupAccumulator >= ShieldCleanupRate)
+        {
+            _shieldCleanupAccumulator -= ShieldCleanupRate;
+            CleanupAndAlignShields();
+        }
 
         var query = EntityQueryEnumerator<ShipShieldEmitterComponent, ApcPowerReceiverComponent>();
         while (query.MoveNext(out var uid, out var emitter, out var power))
@@ -380,6 +389,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         if (emitter.Shield is { } shieldUid && IsValidShieldEntity(shieldUid, emitterUid, gridUid))
         {
             emitter.Shielded = gridUid;
+            EnsureShieldAligned(shieldUid, gridUid);
             return true;
         }
 
@@ -393,6 +403,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         {
             emitter.Shield = shielded.Shield;
             emitter.Shielded = gridUid;
+            EnsureShieldAligned(shielded.Shield, gridUid);
             return true;
         }
 
@@ -484,6 +495,47 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         var fixture = _fixtureSystem.GetFixtureOrNull(shieldUid, "shield", fixtures);
         return fixture != null;
+    }
+
+    private void EnsureShieldAligned(EntityUid shieldUid, EntityUid gridUid)
+    {
+        if (!TryComp<MapGridComponent>(gridUid, out var mapGrid))
+            return;
+
+        _transformSystem.SetParent(shieldUid, gridUid);
+        _transformSystem.SetLocalPosition(shieldUid, mapGrid.LocalAABB.Center);
+    }
+
+    private void CleanupAndAlignShields()
+    {
+        var shieldQuery = EntityQueryEnumerator<ShipShieldComponent>();
+        while (shieldQuery.MoveNext(out var shieldUid, out var shieldComp))
+        {
+            if (!Exists(shieldComp.Shielded) || !HasComp<MapGridComponent>(shieldComp.Shielded))
+            {
+                QueueDel(shieldUid);
+                continue;
+            }
+
+            if (!TryComp<ShipShieldedComponent>(shieldComp.Shielded, out var shielded)
+                || shielded.Shield != shieldUid
+                || shielded.Source != shieldComp.Source)
+            {
+                QueueDel(shieldUid);
+                continue;
+            }
+
+            if (shieldComp.Source is { } source)
+            {
+                if (!Exists(source) || !HasComp<ShipShieldEmitterComponent>(source))
+                {
+                    QueueDel(shieldUid);
+                    continue;
+                }
+            }
+
+            EnsureShieldAligned(shieldUid, shieldComp.Shielded);
+        }
     }
     // HardLight end
 
