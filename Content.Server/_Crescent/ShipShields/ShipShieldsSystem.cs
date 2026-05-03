@@ -48,7 +48,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         base.Update(frameTime);
 
         _shieldCleanupAccumulator += frameTime;
-        if (_shieldCleanupAccumulator >= ShieldCleanupRate)
+        while (_shieldCleanupAccumulator >= ShieldCleanupRate)
         {
             _shieldCleanupAccumulator -= ShieldCleanupRate;
             CleanupAndAlignShields();
@@ -511,6 +511,12 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         var shieldQuery = EntityQueryEnumerator<ShipShieldComponent>();
         while (shieldQuery.MoveNext(out var shieldUid, out var shieldComp))
         {
+            if (!IsValidShieldEntity(shieldUid, shieldComp.Source, shieldComp.Shielded))
+            {
+                QueueDel(shieldUid);
+                continue;
+            }
+
             if (!Exists(shieldComp.Shielded) || !HasComp<MapGridComponent>(shieldComp.Shielded))
             {
                 QueueDel(shieldUid);
