@@ -22,6 +22,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged;
 using Robust.Shared.Prototypes;
 using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.GameObjects;
 using SpaceArtilleryComponent = Content.Server._Mono.SpaceArtillery.Components.SpaceArtilleryComponent;
 
 
@@ -39,6 +40,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     [Dependency] private readonly FixtureSystem _fixtureSystem = default!;
     [Dependency] private readonly PhysicsSystem _physicsSystem = default!;
     [Dependency] private readonly PvsOverrideSystem _pvsSys = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<ShipWeaponProjectileComponent> _shipWeaponProjectileQuery;
@@ -313,6 +315,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             return EntityUid.Invalid;
 
         var prototype = ShipShieldPrototype;
+        var shieldBounds = GetShieldBounds(entity, mapGrid);
 
         // HardLight: spawn in nullspace first, then parent to the grid before positioning.
         // Previously the shield was spawned at Transform(entity).Coordinates (map-space) and
@@ -335,9 +338,9 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         // Parent first so SetLocalPosition is interpreted in grid-local space.
         _transformSystem.SetParent(shield, entity);
-        _transformSystem.SetLocalPosition(shield, mapGrid.LocalAABB.Center);
+        _transformSystem.SetLocalPosition(shield, shieldBounds.Center);
 
-        var chain = GenerateOvalFixture(shield, "shield", shieldPhysics, mapGrid, shieldVisuals.Padding);
+        var chain = GenerateOvalFixture(shield, "shield", shieldPhysics, shieldBounds, shieldVisuals.Padding);
 
         List<Vector2> roughPoly = new();
 
@@ -502,8 +505,54 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         if (!TryComp<MapGridComponent>(gridUid, out var mapGrid))
             return;
 
+        var shieldBounds = GetShieldBounds(gridUid, mapGrid);
+
         _transformSystem.SetParent(shieldUid, gridUid);
-        _transformSystem.SetLocalPosition(shieldUid, mapGrid.LocalAABB.Center);
+        _transformSystem.SetLocalPosition(shieldUid, shieldBounds.Center);
+    }
+
+    private Box2 GetShieldBounds(EntityUid gridUid, MapGridComponent mapGrid)
+    {
+        var gotTile = false;
+        var minX = 0;
+        var minY = 0;
+        var maxX = 0;
+        var maxY = 0;
+
+        var tileEnumerator = _map.GetAllTilesEnumerator(gridUid, mapGrid, ignoreEmpty: true);
+        while (tileEnumerator.MoveNext(out var tileRef))
+        {
+            if (tileRef == null)
+                continue;
+
+            var tile = tileRef.Value;
+            var x = tile.GridIndices.X;
+            var y = tile.GridIndices.Y;
+
+            if (!gotTile)
+            {
+                minX = x;
+                minY = y;
+                maxX = x + 1;
+                maxY = y + 1;
+                gotTile = true;
+                continue;
+            }
+
+            if (x < minX)
+                minX = x;
+            if (y < minY)
+                minY = y;
+            if (x + 1 > maxX)
+                maxX = x + 1;
+            if (y + 1 > maxY)
+                maxY = y + 1;
+        }
+
+        if (!gotTile)
+            return mapGrid.LocalAABB;
+
+        return new Box2(minX, minY, maxX, maxY);
     }
 
     private void CleanupAndAlignShields()
@@ -545,14 +594,14 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     }
     // HardLight end
 
-    private ChainShape GenerateOvalFixture(EntityUid uid, string name, PhysicsComponent physics, MapGridComponent mapGrid, float padding)
+    private ChainShape GenerateOvalFixture(EntityUid uid, string name, PhysicsComponent physics, Box2 shieldBounds, float padding)
     {
         float radius;
         float scale;
         var scaleX = true;
 
-        var height = mapGrid.LocalAABB.Height + padding;
-        var width = mapGrid.LocalAABB.Width + padding;
+        var height = shieldBounds.Height + padding;
+        var width = shieldBounds.Width + padding;
 
         if (width > height)
         {
