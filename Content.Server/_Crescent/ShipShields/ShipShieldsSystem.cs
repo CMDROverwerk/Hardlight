@@ -80,7 +80,28 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             var parent = Transform(uid).GridUid;
 
             if (parent == null)
+            {
+                // Emitters that are no longer on a grid must not keep a live shield behind.
+                RemoveEmitterShield(uid, emitter);
                 continue; // HardLight: return<continue
+            }
+
+            // If the emitter moved to a different grid, tear down old links before we evaluate
+            // create/remove logic for the new parent grid.
+            if (emitter.Shielded is { } previousGrid && previousGrid != parent.Value)
+                RemoveEmitterShield(uid, emitter, previousGrid);
+
+            // A grid can only have one ShipShieldedComponent marker/source. If another valid
+            // emitter already owns this grid's shield, do not let this emitter churn ownership.
+            if (TryComp<ShipShieldedComponent>(parent.Value, out var gridShielded)
+                && gridShielded.Source is { } ownerEmitter
+                && ownerEmitter != uid
+                && IsValidShieldEntity(gridShielded.Shield, ownerEmitter, parent.Value))
+            {
+                emitter.Shield = null;
+                emitter.Shielded = null;
+                continue;
+            }
 
             if (emitter.Damage > emitter.DamageLimit)
                 emitter.OverloadAccumulator = emitter.DamageOverloadTimePunishment;
@@ -130,6 +151,9 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     {
         if (!IsValidShieldEntity(component.Shield, component.Source, uid))
         {
+            if (Exists(component.Shield))
+                QueueDel(component.Shield);
+
             RemComp<ShipShieldedComponent>(uid);
             return;
         }
@@ -269,7 +293,10 @@ public sealed partial class ShipShieldsSystem : EntitySystem
                 return existingShielded.Shield;
             }
 
-            // Stale reference; remove the dead component so we fall through to recreate.
+            // Stale reference; ensure any orphaned shield entity is removed before recreate.
+            if (Exists(existingShielded.Shield))
+                QueueDel(existingShielded.Shield);
+
             RemComp<ShipShieldedComponent>(entity);
         }
 
@@ -440,8 +467,17 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         if (shieldComp.Shielded != gridUid)
             return false;
 
-        if (sourceUid != null && shieldComp.Source != sourceUid)
-            return false;
+        if (sourceUid != null)
+        {
+            if (!Exists(sourceUid.Value))
+                return false;
+
+            if (!HasComp<ShipShieldEmitterComponent>(sourceUid.Value))
+                return false;
+
+            if (shieldComp.Source != sourceUid)
+                return false;
+        }
 
         if (!TryComp<FixturesComponent>(shieldUid, out var fixtures))
             return false;
