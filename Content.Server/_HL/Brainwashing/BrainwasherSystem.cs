@@ -10,6 +10,8 @@ using Content.Shared.DoAfter;
 using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
 using Content.Shared.Mindshield.Components;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.StatusEffect;
 using Content.Shared.Verbs;
 using Robust.Server.Audio;
@@ -19,7 +21,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._HL.Brainwashing;
 
-public sealed class BrainwashVizorSystem : SharedBrainwashVizorSystem
+public sealed class BrainwasherSystem : SharedBrainwasherSystem
 {
     [Dependency] private readonly SharedBrainwashedSystem _sharedBrainwashedSystem = default!;
     [Dependency] private readonly DoAfterSystem _doAfterSystem = default!;
@@ -34,13 +36,14 @@ public sealed class BrainwashVizorSystem : SharedBrainwashVizorSystem
     [Dependency] private readonly PopupSystem _popupSystem = default!;
     public override void Initialize()
     {
-        SubscribeLocalEvent<BrainwashVizorComponent, GetVerbsEvent<Verb>>(ConfigureVerb);
-        SubscribeLocalEvent<BrainwashVizorComponent, ClothingGotEquippedEvent>(OnEquipped);
-        SubscribeLocalEvent<BrainwashVizorComponent, ClothingGotUnequippedEvent>(OnUnequipped);
-        SubscribeLocalEvent<BrainwashVizorComponent, EngagedEvent>(Engaged);
+        SubscribeLocalEvent<BrainwasherComponent, GetVerbsEvent<Verb>>(ConfigureVerb);
+        SubscribeLocalEvent<BrainwasherComponent, GetVerbsEvent<InnateVerb>>(BrainwashingVerb);
+        SubscribeLocalEvent<BrainwasherComponent, ClothingGotEquippedEvent>((uid, component, args) => StartBrainwashing(uid, args.Wearer, component));
+        SubscribeLocalEvent<BrainwasherComponent, ClothingGotUnequippedEvent>(OnUnequipped);
+        SubscribeLocalEvent<BrainwasherComponent, EngagedEvent>(Engaged);
     }
 
-    private void OnUnequipped(EntityUid uid, BrainwashVizorComponent component, ClothingGotUnequippedEvent args)
+    private void OnUnequipped(EntityUid uid, BrainwasherComponent component, ClothingGotUnequippedEvent args)
     {
         if (component.DoAfter == null)
             return;
@@ -49,7 +52,7 @@ public sealed class BrainwashVizorSystem : SharedBrainwashVizorSystem
         component.DoAfter = null;
     }
 
-    private void Engaged(EntityUid uid, BrainwashVizorComponent component, EngagedEvent args)
+    private void Engaged(EntityUid uid, BrainwasherComponent component, EngagedEvent args)
     {
         component.DoAfter = null; // Informs the component the doAfter doesn't exist anymore
 
@@ -62,14 +65,13 @@ public sealed class BrainwashVizorSystem : SharedBrainwashVizorSystem
         if (userNetEntity == null || brainwashedComponent == null)
             return;
 
-        var userIsMindshielded = HasComp<MindShieldComponent>(user);
-        if (userIsMindshielded)
+        if (!component.BypassMindshield && HasComp<MindShieldComponent>(user))
         {
             _popupSystem.PopupCoordinates("Installation failed!", user.ToCoordinates());
             return;
         }
 
-        _audioSystem.PlayPvs(brainwashedComponent.EngageSound, uid, new AudioParams());
+        _audioSystem.PlayPvs(component.EngageSound, uid, new AudioParams());
         _statusEffectsSystem.TryAddStatusEffect<FlashedComponent>(user,
             _flashSystem.FlashedKey,
             TimeSpan.FromSeconds(5),
@@ -84,35 +86,53 @@ public sealed class BrainwashVizorSystem : SharedBrainwashVizorSystem
         RaiseNetworkEvent(brainwashedEvent, user);
     }
 
-    private void OnEquipped(EntityUid uid, BrainwashVizorComponent component, ClothingGotEquippedEvent args)
+    private void StartBrainwashing(EntityUid uid, EntityUid target, BrainwasherComponent component)
     {
-        if (!_consentSystem.HasConsent(args.Wearer, "MindControl"))
+        if (!_consentSystem.HasConsent(target, "MindControl") || HasComp<SiliconLawBoundComponent>(uid))
             return;
+
         TryComp<BrainwashedComponent>(uid, out var brainwashedComponent);
-        TryGetNetEntity(args.Wearer, out var netEntity);
-        TryComp<DoAfterComponent>(args.Wearer, out var doAfterComponent);
+        TryGetNetEntity(target, out var netEntity);
+        TryComp<DoAfterComponent>(target, out var doAfterComponent);
         if (netEntity == null || component.DoAfter != null || doAfterComponent == null || brainwashedComponent == null)
             return;
 
         var doAfterArgs = new DoAfterArgs(_entityManager,
-            args.Wearer,
-            TimeSpan.FromSeconds(3),
+            target,
+            component.ChardingDuration,
             new EngagedEvent(netEntity.Value),
             uid)
         {
             RequireCanInteract = false,
         };
+
+        if (HasComp<MobStateComponent>(uid))
+        {
+            doAfterArgs = new DoAfterArgs(_entityManager,
+            uid,
+            component.ChardingDuration,
+            new EngagedEvent(netEntity.Value),
+            uid)
+            {
+                RequireCanInteract = false,
+                BreakOnMove = true,
+                BreakOnDamage = true,
+            };
+        }
+
         var startDoAfterSuccess = _doAfterSystem.TryStartDoAfter(doAfterArgs, out var doAfterId, doAfterComponent);
         if (!startDoAfterSuccess)
             return;
         component.DoAfter = doAfterId;
-        _audioSystem.PlayPvs(brainwashedComponent.ChargingSound, uid, new AudioParams());
+        _audioSystem.PlayPvs(component.ChargingSound, uid, new AudioParams());
     }
 
-    private void ConfigureVerb(EntityUid uid, BrainwashVizorComponent component, GetVerbsEvent<Verb> args)
+    private void ConfigureVerb(EntityUid uid, BrainwasherComponent component, GetVerbsEvent<Verb> args)
     {
-        if (!args.CanAccess || !args.CanInteract)
+        if (!args.CanAccess || !args.CanInteract
+            || HasComp<MobStateComponent>(uid) && args.User != uid)
             return;
+
         args.Verbs.Add(new Verb
         {
             Act = () =>
@@ -126,9 +146,30 @@ public sealed class BrainwashVizorSystem : SharedBrainwashVizorSystem
                 _euiManager.OpenEui(ui, session);
                 ui.UpdateCompulsions(brainwashedComponent, uid);
             },
-            Text = "Configure Neuralyzer",
+            Text = component.ConfigureText,
             Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/sentient.svg.192dpi.png")),
             Priority = 1
         });
+    }
+
+    private void BrainwashingVerb(EntityUid uid, BrainwasherComponent component, GetVerbsEvent<InnateVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.User != uid
+            || HasComp<SiliconLawBoundComponent>(uid))
+            return;
+
+        if (uid != args.Target && _consentSystem.HasConsent(args.Target, "MindControl"))
+        {
+            args.Verbs.Add(new InnateVerb
+            {
+                Act = () =>
+                {
+                    StartBrainwashing(args.User, args.Target, component);
+                },
+                Text = "Brainwash",
+                Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/sentient.svg.192dpi.png")),
+                Priority = 1
+            });
+        }
     }
 }

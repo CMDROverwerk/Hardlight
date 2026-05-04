@@ -594,3 +594,6 @@
   - type: Xenoborg
   - type: BypassLock
     bypassDelay: 15 # We don't want people to easily be able to remove xenoborg brains.
+  - type: Brainwasher
+    bypassMindshield: true
+    chardingDuration: 10
