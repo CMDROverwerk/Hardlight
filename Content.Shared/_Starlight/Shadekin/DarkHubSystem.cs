@@ -54,6 +54,7 @@ public sealed class DarkHubSystem : EntitySystem
             if (!warpPointComp.Enabled)
                 continue;
 
+            // HL - We now look for if the gateway is part of the station to avoid issues.
             if (xform.GridUid == EntityUid.Invalid || !HasComp<StationMemberComponent>(xform.GridUid))
                 return;
 
