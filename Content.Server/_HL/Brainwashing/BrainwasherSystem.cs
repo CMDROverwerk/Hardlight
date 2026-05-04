@@ -11,7 +11,7 @@ using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Silicons.Laws.Components;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.StatusEffect;
 using Content.Shared.Verbs;
 using Robust.Server.Audio;
@@ -60,9 +60,8 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
             return;
 
         var user = _entityManager.GetEntity(args.Wearer);
-        TryComp<BrainwashedComponent>(uid, out var brainwashedComponent);
         TryGetNetEntity(user, out var userNetEntity);
-        if (userNetEntity == null || brainwashedComponent == null)
+        if (userNetEntity == null)
             return;
 
         if (!component.BypassMindshield && HasComp<MindShieldComponent>(user))
@@ -77,10 +76,8 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
             TimeSpan.FromSeconds(5),
             true);
         _stun.TrySlowdown(user, TimeSpan.FromSeconds(5), true, 0, 0);
-        TryComp<BrainwashedComponent>(user, out var newBrainwashedComponent);
-        if (newBrainwashedComponent == null)
-            AddComp<BrainwashedComponent>(user);
-        _sharedBrainwashedSystem.SetCompulsions(user, brainwashedComponent.Compulsions);
+        EnsureComp<BrainwashedComponent>(user, out var newBrainwashedComponent);
+        _sharedBrainwashedSystem.SetCompulsions(user, newBrainwashedComponent, component.Compulsions);
         var brainwashedEvent = new BrainwashedEvent();
         RaiseLocalEvent(user, brainwashedEvent);
         RaiseNetworkEvent(brainwashedEvent, user);
@@ -88,15 +85,14 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
 
     private void StartBrainwashing(EntityUid uid, EntityUid target, BrainwasherComponent component)
     {
-        if (!_consentSystem.HasConsent(target, "MindControl") || HasComp<SiliconLawBoundComponent>(uid))
+        if (!_consentSystem.HasConsent(target, "MindControl") || HasComp<BorgChassisComponent>(target))
             return;
 
-        TryComp<BrainwashedComponent>(uid, out var brainwashedComponent);
         TryGetNetEntity(target, out var netEntity);
-        TryComp<DoAfterComponent>(target, out var doAfterComponent);
-        if (netEntity == null || component.DoAfter != null || doAfterComponent == null || brainwashedComponent == null)
+        if (netEntity == null || component.DoAfter != null)
             return;
 
+        TryComp<DoAfterComponent>(target, out var doAfterComponent);
         var doAfterArgs = new DoAfterArgs(_entityManager,
             target,
             component.ChardingDuration,
@@ -108,6 +104,10 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
 
         if (HasComp<MobStateComponent>(uid))
         {
+            doAfterComponent = null;
+            if (TryComp<DoAfterComponent>(uid, out var newdoAfterComponent))
+                doAfterComponent = newdoAfterComponent;
+
             doAfterArgs = new DoAfterArgs(_entityManager,
             uid,
             component.ChardingDuration,
@@ -120,9 +120,13 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
             };
         }
 
+        if (doAfterComponent == null)
+            return;
+
         var startDoAfterSuccess = _doAfterSystem.TryStartDoAfter(doAfterArgs, out var doAfterId, doAfterComponent);
         if (!startDoAfterSuccess)
             return;
+
         component.DoAfter = doAfterId;
         _audioSystem.PlayPvs(component.ChargingSound, uid, new AudioParams());
     }
@@ -138,13 +142,10 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
             Act = () =>
             {
                 var ui = new BrainwashEditor(_sharedBrainwashedSystem);
-                TryComp<BrainwashedComponent>(uid, out var brainwashedComponent);
-                if (brainwashedComponent == null)
-                    return;
                 if (!_playerManager.TryGetSessionByEntity(args.User, out var session))
                     return;
                 _euiManager.OpenEui(ui, session);
-                ui.UpdateCompulsions(brainwashedComponent, uid);
+                ui.UpdateCompulsions(component, uid);
             },
             Text = component.ConfigureText,
             Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/sentient.svg.192dpi.png")),
@@ -155,7 +156,7 @@ public sealed class BrainwasherSystem : SharedBrainwasherSystem
     private void BrainwashingVerb(EntityUid uid, BrainwasherComponent component, GetVerbsEvent<InnateVerb> args)
     {
         if (!args.CanAccess || !args.CanInteract || args.User != uid
-            || HasComp<SiliconLawBoundComponent>(uid))
+            || HasComp<BorgChassisComponent>(args.Target))
             return;
 
         if (uid != args.Target && _consentSystem.HasConsent(args.Target, "MindControl"))

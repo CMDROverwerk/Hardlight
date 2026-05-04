@@ -597,3 +597,6 @@
   - type: Brainwasher
     bypassMindshield: true
     chardingDuration: 10
+    configureText: Configure Brainwashing Module
+    engageSound:
+      path: /Audio/Machines/warning_buzzer_xenoborg.ogg
