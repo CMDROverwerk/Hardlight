@@ -10,20 +10,19 @@
   moduleWhitelist:
     tags:
     - BorgModuleGeneric
-    - BorgModuleScience #until sciborgs are added
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
+    - BorgModuleScience # until sciborgs are added
+    - BorgModuleSyndicate # HardLight
+    - BorgModuleSyndicateAssault # HardLight
+    - XenoborgModuleGeneric # HardLight
 
   defaultModules:
   - BorgModuleTool
-  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
 
   # Visual
-  inventoryTemplateId: borgShortHL #HL
+  inventoryTemplateId: borgShortHL # HardLight
   spritePath: Mobs/Silicon/Chassis/generic/default.rsi
 
   # Pet
@@ -44,23 +43,22 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleEngineering
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
+    - BorgModuleSyndicate # HardLight
+    - BorgModuleSyndicateAssault # HardLight
+    - XenoborgModuleGeneric # HardLight
 
   defaultModules:
   - BorgModuleTool
   - BorgModuleConstruction
-  - BorgModuleRCDShipyard # Frontier: RCD<RCDShipyard
+  - BorgModuleRCD
   - BorgModuleCable
-  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Engineering
   - Science
 
   # Visual
-  inventoryTemplateId: borgShortHL #HL
+  inventoryTemplateId: borgShortHL # HardLight
   spritePath: Mobs/Silicon/Chassis/engineering/default.rsi
 
   # Pet
@@ -81,23 +79,22 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleCargo
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
+    - BorgModuleSyndicate # HardLight
+    - BorgModuleSyndicateAssault # HardLight
+    - XenoborgModuleGeneric # HardLight
 
   defaultModules:
   - BorgModuleTool
   - BorgModuleMining
-  - BorgModuleGrapplingGun
+  - BorgModuleTraversal
   - BorgModuleAppraisal
-  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Supply
   - Science
 
   # Visual
-  inventoryTemplateId: borgTallHL #HL
+  inventoryTemplateId: borgTallHL # HardLight
   spritePath: Mobs/Silicon/Chassis/mining/default.rsi
   spriteBodyMovementState: borg_moving
 
@@ -119,22 +116,21 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleJanitor
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
+    - BorgModuleSyndicate # HardLight
+    - BorgModuleSyndicateAssault # HardLight
+    - XenoborgModuleGeneric # HardLight
 
   defaultModules:
   - BorgModuleTool # Starlight
-  - BorgModuleLightReplacer
+  - BorgModuleCustodial
   - BorgModuleCleaning
-  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
   - Service
 
   # Visual
-  inventoryTemplateId: borgShortHL # HL
+  inventoryTemplateId: borgShortHL # HardLight
   spritePath: Mobs/Silicon/Chassis/janitor/default.rsi
   spriteBodyMovementState: borg_moving
 
@@ -156,16 +152,15 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleMedical
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
+    - BorgModuleSyndicate # HardLight
+    - BorgModuleSyndicateAssault # HardLight
+    - XenoborgModuleGeneric # HardLight
 
   defaultModules:
   - BorgModuleTool # Starlight
-  - BorgModuleTreatment
-  # - BorgModuleAdvancedTreatment # Frontier
-  # - BorgModuleDefibrillator # Frontier
-  - BorgModuleJetpack # Frontier
+  - BorgModuleTopicals
+  - BorgModuleChemical
+  - BorgModuleRescue
 
   radioChannels:
   - Science
@@ -176,13 +171,18 @@
   - type: ShowHealthBars
     damageContainers:
     - Biological
-    - Synth #HL
+    - Synth # HardLight
   - type: ShowHealthIcons
     damageContainers:
     - Biological
+  # HardLight start
+  - type: SurgerySpeedModifier
+    speedModifier: 1.75
+  - type: Sanitized
+  # HardLight end
 
   # Visual
-  inventoryTemplateId: borgDutchHL # HL
+  inventoryTemplateId: borgDutchHL # HardLight
   spritePath: Mobs/Silicon/Chassis/medical/default.rsi
   spriteBodyMovementState: borg_moving
 
@@ -208,9 +208,9 @@
     tags:
     - BorgModuleGeneric
     - BorgModuleService
-    - BorgModuleSyndicate # Hardlight
-    - BorgModuleSyndicateAssault # Hardlight
-    - XenoborgModuleGeneric # Hardlight
+    - BorgModuleSyndicate # HardLight
+    - BorgModuleSyndicateAssault # HardLight
+    - XenoborgModuleGeneric # HardLight
 
   defaultModules:
   - BorgModuleTool # Starlight
@@ -219,14 +219,18 @@
   - BorgModuleClowning
   - BorgModuleBureaucracy # Frontier
   - BorgModuleNFService # Frontier
-  - BorgModuleJetpack # Frontier
 
   radioChannels:
   - Science
   - Service
 
+  addComponents: # HardLight
+  - type: FabricateActions # HardLight
+    actions:
+    - ActionFabricatePaper
+
   # Visual
-  inventoryTemplateId: borgTallHL # HL
+  inventoryTemplateId: borgTallHL # HardLight
   spritePath: Mobs/Silicon/Chassis/service/default.rsi
 
   # Pet
