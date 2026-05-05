@@ -32,7 +32,7 @@
         - ReagentId: Fiber
           Quantity: 10
   - type: Fiber
-    fiberMaterial: fibers-cloth
+    fiberMaterial: fibers-durathread
     fiberColor: fibers-white
   - type: ProtectedFromStepTriggers
   - type: FootstepModifier
