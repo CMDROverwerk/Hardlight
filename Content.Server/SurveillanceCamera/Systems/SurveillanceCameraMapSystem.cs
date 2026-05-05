@@ -17,7 +17,12 @@ public sealed class SurveillanceCameraMapSystem : EntitySystem
         // SurveillanceCameraMapComponent.Cameras dictionary doesn't accumulate dead entries
         // across the round (each entry is replicated to every observer of the grid via PVS,
         // so leaks here grow per-tick network payload as cameras are destroyed/recreated).
-        SubscribeLocalEvent<SurveillanceCameraComponent, ComponentShutdown>(OnCameraShutdown);
+        // We listen on EntityTerminating rather than ComponentShutdown because
+        // SurveillanceCameraSystem already owns the (SurveillanceCameraComponent, ComponentShutdown)
+        // subscription slot and Robust's directed bus only allows one handler per (comp, event) pair.
+        // EntityTerminating fires before the entity is removed, so the transform/grid lookup below
+        // still resolves correctly.
+        SubscribeLocalEvent<SurveillanceCameraComponent, EntityTerminatingEvent>(OnCameraTerminating);
 
         SubscribeNetworkEvent<RequestCameraMarkerUpdateMessage>(OnRequestCameraMarkerUpdate);
     }
@@ -70,7 +75,7 @@ public sealed class SurveillanceCameraMapSystem : EntitySystem
         UpdateCameraMarker((uid, comp));
     }
 
-    private void OnCameraShutdown(EntityUid uid, SurveillanceCameraComponent comp, ComponentShutdown args)
+    private void OnCameraTerminating(EntityUid uid, SurveillanceCameraComponent comp, ref EntityTerminatingEvent args)
     {
         // HardLight: walk the transform once to find the owning grid/map, then remove this
         // camera's NetEntity from the marker dictionary if present. Guarded so it works
