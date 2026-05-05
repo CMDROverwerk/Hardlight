@@ -86,17 +86,6 @@
 
 - type: entity
   parent: ClothingGaiterBase
-  id: ClothingGaiterBlue
-  name: blue neck gaiter
-  components:
-  - type: Sprite
-    sprite: _HL/Clothing/Neck/Gaiter/blue.rsi
-    state: icon
-  - type: Clothing
-    sprite: _HL/Clothing/Neck/Gaiter/blue.rsi
-
-- type: entity
-  parent: ClothingGaiterBase
   id: ClothingGaiterGray
   name: gray neck gaiter
   components:
