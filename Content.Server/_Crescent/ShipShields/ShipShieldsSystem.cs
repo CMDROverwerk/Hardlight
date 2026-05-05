@@ -145,7 +145,15 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         SubscribeLocalEvent<ShipShieldComponent, HitScanReflectAttemptEvent>(OnShieldHitscanHit); // Mono - intercept ship-weapon hitscans
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown); // Mono
         SubscribeLocalEvent<ShipShieldedComponent, MapInitEvent>(OnShieldedMapInit);
-        SubscribeLocalEvent<MapGridComponent, GridFixtureChangeEvent>(OnShieldedGridShapeChanged);
+        // HardLight: key the grid-shape-change sub on ShipShieldedComponent rather than
+        // MapGridComponent. PointCannonSystem already owns the
+        // (MapGridComponent, GridFixtureChangeEvent) slot and Robust's directed bus only
+        // allows one handler per (component, event) pair, so subscribing on MapGridComponent
+        // here threw 'Duplicate Subscriptions' at startup. The event is raised directed on the
+        // grid entity, which is also the entity that carries ShipShieldedComponent, so this
+        // is functionally identical and the existing handler's TryComp guard is preserved
+        // as a defensive no-op.
+        SubscribeLocalEvent<ShipShieldedComponent, GridFixtureChangeEvent>(OnShieldedGridShapeChanged);
 
         InitializeCommands();
         InitializeEmitters();
@@ -504,9 +512,9 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _transformSystem.SetLocalPosition(shieldUid, shieldBounds.Center);
     }
 
-    private void OnShieldedGridShapeChanged(EntityUid uid, MapGridComponent component, ref GridFixtureChangeEvent args)
+    private void OnShieldedGridShapeChanged(EntityUid uid, ShipShieldedComponent shielded, ref GridFixtureChangeEvent args)
     {
-        if (!TryComp<ShipShieldedComponent>(uid, out var shielded))
+        if (!TryComp<MapGridComponent>(uid, out var component))
             return;
 
         RefreshShieldForGrid(uid, component, shielded);
