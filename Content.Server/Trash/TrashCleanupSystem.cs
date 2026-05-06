@@ -208,6 +208,10 @@ public sealed class TrashCleanupSystem : EntitySystem
         if (HasComp<StationMemberComponent>(gridUid))
             return true;
 
+        // A grid with a world loader is an active world-loading anchor and should never be trash-cleaned.
+        if (HasComp<WorldLoaderComponent>(gridUid))
+            return true;
+
         // Protect grids with important components that indicate they shouldn't be deleted
         if (HasComp<WorldControllerComponent>(gridUid) || HasComp<CleanupProtectedGridComponent>(gridUid))
             return true;
