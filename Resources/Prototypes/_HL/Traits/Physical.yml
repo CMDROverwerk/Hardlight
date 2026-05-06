@@ -231,7 +231,7 @@
   - type: SizeAttribute
     tall: true
   - type: TallWhitelist
-    scale: 1.3
+    scale: 1.5
     borgScale: 1.1
     borgFixtureRadius: 0.45
     densityMultiplier: 1.25
@@ -254,7 +254,7 @@
     multiplier: 3
   - type: CrawlUnderObjects
     sneakSpeedModifier: 0.55
-    squeezeRadiusScale: 0.9
+    squeezeRadiusScale: 0.65
     unsqueezedRadiusScale: 1.05
 
 - type: trait
