@@ -23,9 +23,18 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: Detailed description
-      description: Explain exactly what happens, what should happen instead, and any error messages.
-      placeholder: "When I do X, Y occurs. Expected Z to happen. Error log: ..."
+      label: What happened?
+      description: Describe what actually occurred, including any error messages.
+      placeholder: "When I do X, Y occurs. Error log: ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+      description: Describe the correct behavior.
+      placeholder: "Z should have happened instead."
     validations:
       required: true
 
@@ -63,6 +72,15 @@ body:
       placeholder: "e.g., v1.2.3 or latest main branch commit hash"
     validations:
       required: true
+
+  - type: input
+    id: context
+    attributes:
+      label: Server / Round ID / Timestamp
+      description: If applicable – helps us match server logs.
+      placeholder: "e.g., Hardlight-Main, Round 4821, 2026-05-06 ~14:30 UTC"
+    validations:
+      required: false
 
   - type: textarea
     id: logs
