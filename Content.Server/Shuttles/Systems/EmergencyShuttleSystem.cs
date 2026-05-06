@@ -178,8 +178,12 @@ public sealed partial class EmergencyShuttleSystem : EntitySystem
 
         _nextColcommValidation = _timing.CurTime + ColcommValidationInterval;
 
+        var singletonValid = _singletonColcommMap != null && _singletonColcommGrid != null
+            && Exists(_singletonColcommMap.Value) && Exists(_singletonColcommGrid.Value);
+        var needsRespawn = false;
+
         var query = AllEntityQuery<StationColcommComponent>();
-        while (query.MoveNext(out var stationUid, out var colcomm))
+        while (query.MoveNext(out var _, out var colcomm))
         {
             if (colcomm.Entity != null && Exists(colcomm.Entity.Value))
             {
@@ -188,18 +192,48 @@ public sealed partial class EmergencyShuttleSystem : EntitySystem
                 if (TryComp(colcomm.Entity.Value, out TransformComponent? xform) && xform.MapUid != null)
                     colcomm.MapEntity = xform.MapUid;
 
+                if (!singletonValid)
+                {
+                    _singletonColcommGrid = colcomm.Entity;
+                    _singletonColcommMap = colcomm.MapEntity;
+                    singletonValid = _singletonColcommMap != null && _singletonColcommGrid != null
+                        && Exists(_singletonColcommMap.Value) && Exists(_singletonColcommGrid.Value);
+                }
+
+                continue;
+            }
+
+            if (singletonValid)
+            {
+                colcomm.Entity = _singletonColcommGrid;
+                colcomm.MapEntity = _singletonColcommMap;
                 continue;
             }
 
             colcomm.Entity = null;
-            if (colcomm.MapEntity != null && !Exists(colcomm.MapEntity.Value))
-                colcomm.MapEntity = null;
-
-            AddColcomm(stationUid, colcomm);
-
-            if (TryComp<StationEmergencyShuttleComponent>(stationUid, out var emergency))
-                AddEmergencyShuttle((stationUid, emergency, colcomm));
+            colcomm.MapEntity = null;
+            needsRespawn = true;
         }
+
+        if (needsRespawn)
+            RespawnColcommViaSpawnPath();
+    }
+
+    private void RespawnColcommViaSpawnPath()
+    {
+        _singletonColcommMap = null;
+        _singletonColcommGrid = null;
+        _singletonColcommShuttle = null;
+
+        var query = AllEntityQuery<StationColcommComponent>();
+        while (query.MoveNext(out var _, out var colcomm))
+        {
+            colcomm.Entity = null;
+            colcomm.MapEntity = null;
+        }
+
+        // Reuse the normal startup flow to restore ColComm + shuttle consistently.
+        SetupEmergencyShuttle();
     }
 
     /// <summary>
