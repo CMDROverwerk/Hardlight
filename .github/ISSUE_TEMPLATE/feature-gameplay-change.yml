@@ -21,6 +21,15 @@ body:
       required: true
 
   - type: textarea
+    id: core_goal
+    attributes:
+      label: Core goal
+      description: What is the primary goal this proposal must achieve?
+      placeholder: "State the central outcome so discussion stays focused on solving this goal."
+    validations:
+      required: true
+
+  - type: textarea
     id: description
     attributes:
       label: Detailed description
