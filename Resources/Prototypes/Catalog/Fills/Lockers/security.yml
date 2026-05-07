@@ -52,6 +52,9 @@
     - id: BaseMagazineRiotgun
     - id: MagazineRiotGunStinger
     - id: MagazineRiotGunTearGas
+    - id: BluespaceAnchorFlatpack
+      amount: !type:ConstantNumberSelector
+        value: 2
     - !type:AllSelector
       rolls: !type:ConstantNumberSelector
         value: 2
@@ -226,7 +229,7 @@
       value: 5
     children:
     - id: NFWeaponEnergySubMachineGunDisabler # HL
-    
+
 
 - type: entity
   parent: [GunSafeBaseSecure, BaseC2ContrabandUnredeemable ] # Frontier: BaseSecurityContraband<BaseC2ContrabandUnredeemable

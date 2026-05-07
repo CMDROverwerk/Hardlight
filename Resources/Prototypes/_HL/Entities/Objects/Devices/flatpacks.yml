@@ -1,0 +1,8 @@
+- type: entity
+  parent: BaseNFFlatpack
+  id: BluespaceAnchorFlatpack
+  name: bluespace anchor flatpack
+  description: A flatpack used for constructing a bluespace anchor.
+  components:
+  - type: Flatpack
+    entity: BluespaceAnchor
