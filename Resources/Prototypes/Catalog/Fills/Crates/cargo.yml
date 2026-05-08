@@ -312,7 +312,7 @@
       prob: 0.0005
       orGroup: Plushies
     - id: PlushieLoming
-      prob: 0.1*
+      prob: 0.1
     #useful
     - id: AmeJar
       prob: 0.01
