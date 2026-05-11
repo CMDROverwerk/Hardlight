@@ -68,9 +68,12 @@ public sealed class ShipSaveNullSpaceTest
     [Test]
     [TestCase("ClothingEyesGlassesNullSpace", TestName = "NullSpaceGogglesStripped")]
     [TestCase("BluespaceFlasher",             TestName = "BluespaceFlasherStripped")]
+    [TestCase("BluespaceFlasherFlatpack",     TestName = "BluespaceFlasherFlatpackStripped")]
     [TestCase("ClothingNullHarness",          TestName = "NullHarnessStripped")]
     [TestCase("ClothingNullSpaceTeleporter",  TestName = "NullSpaceTeleporterStripped")]
     [TestCase("BluespaceAnchor",              TestName = "BluespaceAnchorStripped")]
+    [TestCase("BluespaceAnchorFlatpack",      TestName = "BluespaceAnchorFlatpackStripped")]
+    [TestCase("GrenadeDePhase",               TestName = "GrenadeDePhaseStripped")]
     public void NullSpaceItemRemovedFromShipSave(string protoId)
     {
         var root = BuildSaveWithProto(protoId);

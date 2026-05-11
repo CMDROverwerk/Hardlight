@@ -143,9 +143,12 @@ public static class ShipSaveYamlSanitizer
         // NullSpace items
         "ClothingEyesGlassesNullSpace",
         "BluespaceFlasher",
+        "BluespaceFlasherFlatpack",
         "ClothingNullHarness",
         "ClothingNullSpaceTeleporter",
         "BluespaceAnchor",
+        "BluespaceAnchorFlatpack",
+        "GrenadeDePhase",
     };
 
     // Entity-level exclusion by component signature.
