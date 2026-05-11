@@ -34,10 +34,11 @@
     FoodBoxDonut: 2
     SecurityStimpack: 4 # _CD
     TrackingImplanter: 5
-    ClothingEyesGlassesNullSpace: 4
-    BluespaceFlasherFlatpack: 4
-    GrenadeDePhase: 4
-    ClothingNullHarness: 4
+    ClothingEyesGlassesNullSpace: 3 # HL
+    NullspaceLocator: 3 # HL
+    BluespaceFlasherFlatpack: 4 # HL
+    GrenadeDePhase: 5 # HL
+    ClothingNullHarness: 5 # HL
   # contrabandInventory: # Frontier
   #   WeaponMeleeNeedle: 2 # Frontier
   #   FoodDonutHomer: 12 # Frontier
