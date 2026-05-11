@@ -64,6 +64,8 @@
         tags:
           - GhostOnlyWarp
     - type: DarkLight
+    - type: Dispellable
+      disabled: true
 
 - type: entity
   id: ShadekinTrapSpawn
