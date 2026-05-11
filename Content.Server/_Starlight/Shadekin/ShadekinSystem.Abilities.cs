@@ -28,13 +28,23 @@ public sealed partial class ShadekinSystem : EntitySystem
 
     private void OnCreateShadeAction(EntityUid uid, BrighteyeComponent component, BrighteyeCreateShadeActionEvent args)
     {
+        if (TryComp<ShadegenComponent>(uid, out var shadegen))
+        {
+            RemComp(uid, shadegen);
+            args.Handled = true;
+            return;
+        }
+
+        if (HasComp<NullSpaceComponent>(uid))
+            return;
+
         if (OnAttemptEnergyUse(uid, component, component.CreateShadeCost))
         {
-            var shadegen = SpawnAttachedTo("ShadekinShadegen", Transform(uid).Coordinates);
-            _transform.SetParent(shadegen, uid);
-
-            args.Handled = true;
+            EnsureComp<ShadegenComponent>(uid);
+            _audio.PlayPvs(component.ShadegenSound, uid);
         }
+
+        args.Handled = true;
     }
 
     #endregion

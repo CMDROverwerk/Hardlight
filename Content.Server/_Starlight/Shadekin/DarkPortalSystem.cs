@@ -31,7 +31,8 @@ public sealed class DarkPortalSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DarkPortalComponent, ComponentStartup>(OnInit);
-
+        SubscribeLocalEvent<DarkPortalComponent, NullSpaceShuntEvent>(NullSpaceShunt);
+        SubscribeLocalEvent<DarkPortalComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<DarkPortalComponent, GetVerbsEvent<InteractionVerb>>(OnGetInteractionVerbs);
         SubscribeLocalEvent<DarkPortalComponent, OnAttemptPortalEvent>(OnAttemptPortal);
         SubscribeLocalEvent<DarkPortalComponent, ExaminedEvent>(OnExamined);
@@ -43,6 +44,20 @@ public sealed class DarkPortalSystem : EntitySystem
         while (query.MoveNext(out var target, out var portal))
             if (portal.Hub)
                 _link.TryLink(uid, target);
+    }
+
+    private void NullSpaceShunt(EntityUid uid, DarkPortalComponent component, NullSpaceShuntEvent args)
+    {
+        SpawnAtPosition(component.ShadekinShadow, Transform(uid).Coordinates);
+        QueueDel(uid);
+    }
+
+    private void OnComponentShutdown(EntityUid uid, DarkPortalComponent component, ref ComponentShutdown args)
+    {
+        if (component.Brighteye is null || !TryComp<BrighteyeComponent>(component.Brighteye.Value, out var brighteye))
+            return;
+
+        OnPortalShutdown(component.Brighteye.Value, brighteye);
     }
 
     public void OnPortalShutdown(EntityUid uid, BrighteyeComponent component)
@@ -80,7 +95,7 @@ public sealed class DarkPortalSystem : EntitySystem
 
     private void OnGetInteractionVerbs(EntityUid uid, DarkPortalComponent component, ref GetVerbsEvent<InteractionVerb> args)
     {
-        if (!args.CanAccess || component.Brighteye != args.User || !TryComp<AnomalyComponent>(uid, out var anomaly))
+        if (!args.CanAccess || component.Brighteye != args.User)
             return;
 
         var user = args.User;

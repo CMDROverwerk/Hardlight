@@ -22,10 +22,7 @@
     layers:
     - state: big
       color: "#6c15ae"
-  - type: Stealth
-    minVisibility: 0.8
-    maxVisibility: 0.8
-    lastVisibility: 0.8
+      shader: unshaded
   - type: NullSpaceBlocker
     bypassPVS: true
     unphaseOnCollide: false
@@ -58,10 +55,7 @@
     layers:
     - state: big
       color: "#6c15ae"
-  # - type: Stealth
-    # minVisibility: 0.8
-    # maxVisibility: 0.8
-    # lastVisibility: 0.8
+      shader: unshaded
   - type: NullSpaceBlocker
     bypassPVS: true
   - type: Visibility

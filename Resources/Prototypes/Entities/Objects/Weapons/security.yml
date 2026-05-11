@@ -252,6 +252,7 @@
     - type: TriggerOnProximity
       enabled: true
       cooldown: 5
+      triggerSpeed: 0
       shape: !type:PhysShapeCircle
         radius: 6.2
       whitelist:

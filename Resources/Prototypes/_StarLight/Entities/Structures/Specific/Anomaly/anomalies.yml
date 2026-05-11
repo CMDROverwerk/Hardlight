@@ -3,6 +3,8 @@
   name: dark portal
   description: The portal to the dark...
   parent: BasePortal
+  placement:
+    mode: SnapgridCenter
   components:
     - type: Portal
       arrivalSound: /Audio/Items/hiss.ogg
@@ -11,6 +13,7 @@
       randomTeleport: false
     - type: DarkPortal
     - type: Sprite
+      noRot: true
       sprite: _Starlight/Structures/Specific/Anomalies/dark.rsi
       layers:
         - state: portal
@@ -21,7 +24,6 @@
       color: "#793a80dd"
     - type: DarkLight
     - type: Shadegen
-      range: 5
     - type: AmbientSound
       range: 5
       volume: -5

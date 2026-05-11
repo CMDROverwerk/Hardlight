@@ -29,7 +29,7 @@ public sealed partial class ShadekinComponent : Component
     public SortedDictionary<FixedPoint2, ShadekinState> Thresholds = new();
 
     [DataField]
-    public SoundSpecifier? CutoffSound = new SoundPathSpecifier("/Audio/_HL/Effects/ma cutoff.ogg");
+    public SoundSpecifier CutoffSound = new SoundPathSpecifier("/Audio/_HL/Effects/ma cutoff.ogg");
 }
 
 [Serializable, NetSerializable]
@@ -104,7 +104,7 @@ public sealed partial class BrighteyeComponent : Component
     public int DarkTrapCost = 80;
 
     [DataField]
-    public int CreateShadeCost = 50;
+    public int CreateShadeCost = 100;
 
     [DataField]
     public EntProtoId ShadekinShadow = "ShadekinShadow";
@@ -114,6 +114,9 @@ public sealed partial class BrighteyeComponent : Component
 
     [DataField]
     public EntProtoId ShadekinTrap = "ShadekinTrapSpawn";
+
+    [DataField]
+    public SoundSpecifier ShadegenSound = new SoundPathSpecifier("/Audio/_Starlight/Effects/Shadekin/nullphase.ogg");
 }
 
 public sealed class OnAttemptEnergyUseEvent : CancellableEntityEventArgs

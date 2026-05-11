@@ -229,7 +229,7 @@ public sealed class VoreSystem : EntitySystem
 
         if (HasComp<NullSpaceComponent>(uid))
         {
-            _popups.PopupEntity(Loc.GetString("vore-attempt-phasenom", ("entity", uid), ("prey", target)), uid, PopupType.LargeCaution);
+            _popups.PopupEntity(Loc.GetString("vore-attempt-phasenom", ("entity", uid), ("prey", target)), target, PopupType.LargeCaution);
 
             _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, length, new VoreDoAfterEvent(), uid, target: target)
             {

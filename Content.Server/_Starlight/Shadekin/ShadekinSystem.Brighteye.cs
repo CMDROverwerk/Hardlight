@@ -76,6 +76,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     private void NullSpaceShunt(EntityUid uid, BrighteyeComponent component, NullSpaceShuntEvent args)
     {
         component.Energy = 0;
+        RemComp<ShadegenComponent>(uid);
         Dirty(uid, component);
     }
 
