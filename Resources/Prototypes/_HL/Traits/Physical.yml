@@ -484,3 +484,4 @@
     ignoreSymmetry: true
   - type: BuckleOnMapInit
     prototype: VehicleWheelchair
+  - type: LegsParalyzed # _HL: both-legs case stays paralyzed; one-leg traits get the stumble system instead
