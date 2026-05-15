@@ -1,68 +1,41 @@
 # region FRONTIER - IGNORED
-
 # Tier 1
 
 - type: technology
   id: SalvageWeapons
   name: research-technology-salvage-weapons
   icon:
-    sprite: _NF/Objects/Weapons/Guns/Basic/kinetic_accelerator.rsi # Frontier: _NF prefix
+    sprite: Objects/Weapons/Guns/Basic/kinetic_accelerator.rsi
     state: icon
   discipline: Arsenal
   tier: 1
   cost: 5000
   recipeUnlocks:
-  - NFWeaponPka # Frontier: WeaponProtoKineticAccelerator<NFWeaponPka
+  # - WeaponProtoKineticAccelerator # Frontier: moved to NFWeaponPka
   - ShuttleGunKineticCircuitboard
-  #- ShuttleGunKineticCircuitboard
-  - ShuttleGunKineticCircuitboard
-  - WeaponTurretM25Circuitboard # Mono
   # These are roundstart but not replenishable for salvage
-  - WeaponCrusher
-  - WeaponCrusherDagger
-  # This is not roundstart since its a direct upgrade
-  - WeaponCrusherGlaive
-  - MechEquipmentKineticAccelerator # Goobstation
-
-#Frontier: restricted arsenal research ;Monolith: readded :)
 
 - type: technology
   id: DraconicMunitions
   name: research-technology-draconic-munitions
   icon:
-    sprite: Structures/Storage/tanks.rsi
-    state: fueltank
+    sprite: Objects/Weapons/Guns/Ammunition/Boxes/pistol.rsi
+    state: incendiarydisplay
   discipline: Arsenal
-  tier: 2
+  tier: 1
   cost: 10000
   recipeUnlocks:
-  - Magazine45_ACPPistolIncendiary
-  - Magazine45_ACPSubMachineGunIncendiary
-  - AmmoBox45_ACPIncendiary
-  - Magazine9x19mmPistolIncendiary
-  - Magazine9x19mmSubMachineGunIncendiary
-  - SpeedLoader9x19mmIncendiary
-  - AmmoBox9x19mmIncendiary
-  - Magazine57x28mmPistolIncendiary
-  - Magazine57x28mmSubMachineGunIncendiary
-  - AmmoBox57x28mmIncendiary
-  - Magazine46x30mmPistolIncendiary
-  - Magazine46x30mmSubMachineGunIncendiary
-  - AmmoBox46x30mmIncendiary
-  - Magazine45_magnumPistolIncendiary
-  - SpeedLoader45_magnumIncendiary
-  - AmmoBox45_magnumIncendiary
-  - Magazine762x39mmIncendiary
-  - AmmoBox762x39mmIncendiary
-  - Magazine556x45mmIncendiary
-  - SpeedLoader556x45mmIncendiary
-  - AmmoBox556x45mmIncendiary
-  - Magazine762x54mmRIncendiary
-  - AmmoBox762x54mmRIncendiary
-  - Magazine762x51mmIncendiary
-  - AmmoBox762x51mmIncendiary
-  - Magazine12_gaugeIncendiary
-  - AmmoBox12_gaugeIncendiary
+  - BoxShotgunIncendiary
+  - MagazineRifleIncendiary
+  - MagazinePistolIncendiary
+  - MagazinePistolSubMachineGunIncendiary
+  - MagazineLightRifleIncendiary
+  - SpeedLoaderMagnumIncendiary
+  - MagazineShotgunIncendiary
+  - MagazineBoxPistolIncendiary
+  - MagazineBoxMagnumIncendiary
+  - MagazineBoxLightRifleIncendiary
+  - MagazineBoxRifleIncendiary
 
 - type: technology
   id: WeaponizedLaserManipulation
@@ -73,11 +46,23 @@
   discipline: Arsenal
   tier: 1
   cost: 7500
-  recipeUnlocks: # Frontier
-  - WeaponLaserCarbine # Frontier
-  - WeaponMechCombatFiredartLaser # Goobstation
+  recipeUnlocks:
+  - WeaponLaserCarbine
 
-#Frontier: restricted arsenal research ;Monolith: readded :)
+- type: technology
+  id: NonlethalAmmunition
+  name: research-technology-nonlethal-ammunition
+  icon:
+    sprite: Objects/Weapons/Guns/Ammunition/Casings/shotgun_shell.rsi
+    state: beanbag
+  discipline: Arsenal
+  tier: 1
+  cost: 5000
+  recipeUnlocks:
+  - MagazineShotgunBeanbag
+  - BoxShellTranquilizer
+  - BoxBeanbag
+  - WeaponDisabler
 
 - type: technology
   id: UraniumMunitions
@@ -86,37 +71,19 @@
     sprite: Objects/Materials/Sheets/other.rsi
     state: uranium
   discipline: Arsenal
-  tier: 2
+  tier: 1
   cost: 7500
   recipeUnlocks:
-  - Magazine45_ACPPistolUranium
-  - Magazine45_ACPSubMachineGunUranium
-  - AmmoBox45_ACPUranium
-  - Magazine9x19mmPistolUranium
-  - Magazine9x19mmSubMachineGunUranium
-  - SpeedLoader9x19mmUranium
-  - AmmoBox9x19mmUranium
-  - Magazine57x28mmPistolUranium
-  - Magazine57x28mmSubMachineGunUranium
-  - AmmoBox57x28mmUranium
-  - Magazine46x30mmPistolUranium
-  - Magazine46x30mmSubMachineGunUranium
-  - AmmoBox46x30mmUranium
-  - Magazine45_magnumPistolUranium
-  - SpeedLoader45_magnumUranium
-  - AmmoBox45_magnumUranium
-  - Magazine762x39mmUranium
-  - AmmoBox762x39mmUranium
-  - Magazine556x45mmUranium
-  - SpeedLoader556x45mmUranium
-  - AmmoBox556x45mmUranium
-  - Magazine762x54mmRUranium
-  - AmmoBox762x54mmRUranium
-  - Magazine762x51mmUranium
-  - AmmoBox762x51mmUranium
-  - Magazine12_gaugeUranium
-  - AmmoBox12_gaugeUranium
-  - WeaponMechCombatDisabler # Goobstation
+  - MagazineRifleUranium
+  - MagazinePistolUranium
+  - MagazinePistolSubMachineGunUranium
+  - MagazineLightRifleUranium
+  - SpeedLoaderMagnumUranium
+  - MagazineBoxPistolUranium
+  - MagazineBoxMagnumUranium
+  - MagazineBoxLightRifleUranium
+  - MagazineBoxRifleUranium
+  - BoxShotgunUranium
 
 - type: technology
   id: AdvancedRiotControl
@@ -127,11 +94,11 @@
   discipline: Arsenal
   tier: 1
   cost: 8000
-  recipeUnlocks: # Frontier
-  - Truncheon # Frontier
-  - TelescopicShield # Frontier
-  - HoloprojectorSecurity # Frontier
-  - WeaponDisablerSMG # Frontier
+  recipeUnlocks:
+  - Truncheon
+  - TelescopicShield
+  - HoloprojectorSecurity
+  - WeaponDisablerSMG
 
 - type: technology
   id: ExplosiveTechnology
@@ -174,8 +141,20 @@
   discipline: Arsenal
   tier: 2
   cost: 10000
-  recipeUnlocks: # Frontier
-  - WeaponLaserCannon # Frontier
+  recipeUnlocks:
+  - WeaponLaserCannon
+
+- type: technology
+  id: WaveParticleHarnessing
+  name: research-technology-wave-particle-harnessing
+  icon:
+    sprite: Objects/Weapons/Guns/Battery/xray.rsi
+    state: icon
+  discipline: Arsenal
+  tier: 2
+  cost: 10000
+  recipeUnlocks:
+  - WeaponXrayCannon
 
 - type: technology
   id: KineticModifications
@@ -190,23 +169,6 @@
   - PKAUpgradeDamage
   - PKAUpgradeRange
   - PKAUpgradeFireRate
-  - WeaponMechCombatSolarisLaser # Goobstation
-
-
-
-- type: technology
-  id: WaveParticleHarnessing
-  name: research-technology-wave-particle-harnessing
-  icon:
-    sprite: Objects/Weapons/Guns/Battery/xray.rsi
-    state: icon
-  discipline: Arsenal
-  tier: 2
-  cost: 10000
-  recipeUnlocks: # Frontier
-  - WeaponXrayCannon # Frontier
-
-# End Frontier: restricted arsenal research
 
 - type: technology
   id: BasicShuttleArmament
@@ -221,17 +183,26 @@
   - PowerCageRechargerCircuitboard
   - PowerCageSmall
   - PowerCageMedium
-  - Magazine40mmEmpty
-  - 40mmGrenadeFlash
-  - 40mmGrenadeThermobaric
-  - 40mmGrenadeEMP #Frontier
-  - PowerCageHigh #frontier
-  - MagRailgun # HL
-  #  - ShuttleGunSvalinnMachineGunCircuitboard # Frontier
-  #  - ShuttleGunPerforatorCircuitboard # Frontier
-  #  - ShuttleGunFriendshipCircuitboard # Frontier
+  - MagazineGrenadeEmpty
+  - GrenadeFlash
+  - GrenadeBlast
+  - ShuttleGunSvalinnMachineGunCircuitboard
+  - ShuttleGunPerforatorCircuitboard
+  - ShuttleGunFriendshipCircuitboard
   technologyPrerequisites:
   - SalvageWeapons
+
+- type: technology
+  id: DualWieldingTechnology
+  name: research-technology-dual-wielding-technology
+  icon:
+    sprite: Clothing/Back/Specific/harmpack.rsi
+    state: icon
+  discipline: Arsenal
+  tier: 2
+  cost: 10000
+  recipeUnlocks:
+  - ClothingBackpackHarmpack
 
 # Tier 3
 
@@ -245,9 +216,8 @@
   tier: 3
   cost: 15000
   recipeUnlocks:
-  - WeaponAdvancedLaser # Frontier
+  - WeaponAdvancedLaser
   - PortableRecharger
-  - WeaponMechCombatImmolationGun # Goobstation
 
 - type: technology
   id: ThermalWeaponry
@@ -258,8 +228,8 @@
   discipline: Arsenal
   tier: 3
   cost: 15000
-  recipeUnlocks: # Frontier
-  - WeaponTemperatureGun # Frontier
+  recipeUnlocks:
+  - WeaponTemperatureGun
 
 - type: technology
   id: AdvancedShuttleWeapon
@@ -271,21 +241,8 @@
   tier: 3
   cost: 15000
   recipeUnlocks:
-  - NFWeaponEnergyPistolLaserSvalinn
-#  - NFBlueprintWeaponLaserSvalinn # Frontier
-
-# - type: technology #Frontier
-#  id: AdvancedShuttleWeapon
-#  name: research-technology-advanced-shuttle-weapon
-#  icon:
-#    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/40mm_grenade_cartridge.rsi
-#    state: icon
-#  discipline: Arsenal
-#  tier: 3
-#  cost: 15000
-#  recipeUnlocks:
-#  - 40mmGrenadeEMP
-#  - PowerCageHigh
-#  - ShuttleGunDusterCircuitboard # Frontier
-#  technologyPrerequisites:
-#  - BasicShuttleArmament
+  - GrenadeEMP
+  - PowerCageHigh
+  - ShuttleGunDusterCircuitboard
+  technologyPrerequisites:
+  - BasicShuttleArmament
