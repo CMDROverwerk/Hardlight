@@ -283,7 +283,19 @@ namespace Content.Server.Preferences.Managers
 
         private async Task<PlayerPreferences> GetOrCreatePreferencesAsync(NetUserId userId, CancellationToken cancel)
         {
-            var prefs = await _db.GetPlayerPreferencesAsync(userId, cancel);
+            PlayerPreferences? prefs;
+            try
+            {
+                prefs = await _db.GetPlayerPreferencesAsync(userId, cancel);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _sawmill.Error($"Preference load failed safely for user {userId}: {ex}");
+                throw new UserDbDataManager.UserDbLoadException(
+                    "Your character data could not be loaded safely. Please contact server staff for profile recovery.",
+                    ex);
+            }
+
             if (prefs is null)
             {
                 // No prefs found, create new defaults.
