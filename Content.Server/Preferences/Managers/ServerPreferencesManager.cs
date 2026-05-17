@@ -326,6 +326,15 @@ namespace Content.Server.Preferences.Managers
                     prefsData.Prefs = prefs;
                     prefsData.PrefsLoaded = true;
 
+                    // Validate all profiles before sending to client to ensure species loadouts are normalized
+                    var collection = IoCManager.Instance!;
+                    var validatedChars = new Dictionary<int, ICharacterProfile>();
+                    foreach (var (slot, profile) in prefs.Characters)
+                    {
+                        validatedChars[slot] = profile.Validated(session, collection);
+                    }
+                    prefs = new PlayerPreferences(validatedChars, prefs.SelectedCharacterIndex, prefs.AdminOOCColor);
+
                     var msg = new MsgPreferencesAndSettings
                     {
                         Preferences = prefs,
