@@ -1,0 +1,33 @@
+﻿- type: entity
+  parent: [ClothingOuterStorageBase, DrinkBottleVisualsOpenable, DrinkBottlePlasticBaseFull]
+  id: ClothingOuterBeerJacket
+  name: beer jacket
+  description: A plastic jacket full of warm beer, what could go wrong?z
+  components:
+  - type: Item
+    size: Small
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: Beer
+          Quantity: 30
+  - type: Label
+    currentLabel: reagent-name-beer
+  - type: Drink
+  - type: Sprite
+    sprite: _HL/Clothing/OuterClothing/beerjacket.rsi
+    layers:
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
+    - state: icon-1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    maxFillLevels: 5
+    fillBaseName: icon-
+  - type: Sealable
+  - type: Clothing
+    sprite: _HL/Clothing/OuterClothing/beerjacket.rsi

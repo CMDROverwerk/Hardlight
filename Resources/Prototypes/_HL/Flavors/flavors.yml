@@ -22,3 +22,14 @@
   id: nebuladream
   flavorType: Complex
   description: flavor-complex-nebula-dream
+
+- type: flavor
+  id: monsterblack
+  flavorType: Complex
+  description: like liquid power
+
+- type: flavor
+  id: monsterwhite
+  flavorType: Complex
+  description: like raw electric charge
+

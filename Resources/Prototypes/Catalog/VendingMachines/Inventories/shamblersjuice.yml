@@ -10,6 +10,8 @@
     DrinkLemonLimeCranberryCan: 2
     DrinkFourteenLokoCan: 2
     DrinkNNNCan: 3 #Floofstation
+    EnergyDrinkMonster: 2 #HL
+    EnergyDrinkMonsterWhite: 2 #HL
   contrabandInventory:
     DrinkChangelingStingCan: 2
   emaggedInventory:

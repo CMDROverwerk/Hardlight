@@ -1,0 +1,33 @@
+﻿- type: reagent
+  id: MonsterEnergy
+  name: reagent-name-monster
+  parent: BaseDrink
+  desc: reagent-desc-monster
+  physicalDesc: reagent-physical-desc-strong-smelling
+  flavor: monsterblack
+  color: "#009B20"
+  recognizable: true
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:SatiateHunger
+        factor: 2
+
+- type: reagent
+  id: MonsterEnergyWhite
+  name: reagent-name-monster-white
+  parent: BaseDrink
+  desc: reagent-desc-monster-white
+  physicalDesc: reagent-physical-desc-strong-smelling
+  flavor: monsterwhite
+  color: "#E8FFFB"
+  recognizable: true
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:SatiateHunger
+        factor: 2

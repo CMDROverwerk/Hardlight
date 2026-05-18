@@ -9,6 +9,8 @@
     DrinkSolDryCan: 2
     DrinkFourteenLokoCan: 2
     DrinkNNNCan: 3 #Floofstation
+    EnergyDrinkMonster: 2 #HL
+    EnergyDrinkMonsterWhite: 2 #HL
   contrabandInventory:
     DrinkSpaceMountainWindBottleFull: 2
     DrinkSpaceUpBottleFull: 2

@@ -12,6 +12,8 @@
     DrinkNNNCan: 3 #Floofstation
   # contrabandInventory: # Frontier
   #   FoodBurgerCarp: 2 # Frontier
+    EnergyDrinkMonster: 2 #HL
+    EnergyDrinkMonsterWhite: 2 #HL
   emaggedInventory:
     DrinkNukieCan: 2
     DrinkChangelingStingCan: 2

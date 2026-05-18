@@ -29,3 +29,39 @@
   - type: Icon
     sprite: _HL/Objects/Consumable/Drinks/nebuladream.rsi
     state: icon
+
+- type: entity
+  parent: DrinkCanBaseFull
+  id: EnergyDrinkMonster
+  name: Monster Energy Original
+  description: Free the beast. Holding this can makes you feel powerful, like the monster is inside you.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: MonsterEnergy
+          Quantity: 30
+  - type: Sprite
+    sprite: _HL/Objects/Consumable/Drinks/blackmonster.rsi
+  - type: Item
+    sprite: _HL/Objects/Consumable/Drinks/blackmonster.rsi
+
+- type: entity
+  parent: DrinkCanBaseFull
+  id: EnergyDrinkMonsterWhite
+  name: Monster Energy White
+  description: Free the beast. Holding this can makes you feel at the peak of humanity, in touch with your true self. With it, anything is possible.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: MonsterEnergyWhite
+          Quantity: 30
+  - type: Sprite
+    sprite: _HL/Objects/Consumable/Drinks/whitemonster.rsi
+  - type: Item
+    sprite: _HL/Objects/Consumable/Drinks/whitemonster.rsi
