@@ -297,6 +297,7 @@
     id: GeneratorRTG # Frontier
 # Mono - no board so it's probably fine?
   - type: ShipRepairable
+    repairTo: GeneratorRTG
     repairTime: 10
     repairCost: 20
 
