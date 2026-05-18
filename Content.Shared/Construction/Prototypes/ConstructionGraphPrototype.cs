@@ -135,7 +135,7 @@ namespace Content.Shared.Construction.Prototypes
                 var current = frontier.Dequeue();
                 foreach (var edge in current.Edges)
                 {
-                    if (validEdges != null && validEdges.Any() && !validEdges.Contains(edge)) continue; //Tosses out edge if it has tag requirements not present in the entity
+                    if (validEdges != null && validEdges.Any() && !validEdges.Contains(edge)) continue; //Hardlight: Tosses out edge if it has tag requirements not present in the entity
                     var edgeNode = _nodes[edge.Target];
                     if(cameFrom.ContainsKey(edgeNode)) continue;
                     frontier.Enqueue(edgeNode);
