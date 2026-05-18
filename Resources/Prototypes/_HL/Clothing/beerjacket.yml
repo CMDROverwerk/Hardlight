@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [ClothingOuterStorageBase, DrinkBottleVisualsOpenable, DrinkBottlePlasticBaseFull]
   id: ClothingOuterBeerJacket
   name: beer jacket
@@ -9,10 +9,10 @@
   - type: SolutionContainerManager
     solutions:
       drink:
-        maxVol: 30
+        maxVol: 150
         reagents:
         - ReagentId: Beer
-          Quantity: 30
+          Quantity: 150
   - type: Label
     currentLabel: reagent-name-beer
   - type: Drink
