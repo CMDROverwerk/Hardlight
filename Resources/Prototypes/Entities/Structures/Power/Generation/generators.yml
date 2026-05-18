@@ -295,6 +295,10 @@
             acts: [ "Destruction" ]
   - type: PirateBountyItem # Frontier
     id: GeneratorRTG # Frontier
+# Mono - no board so it's probably fine?
+  - type: ShipRepairable
+    repairTime: 10
+    repairCost: 20
 
 - type: entity
   parent: GeneratorRTG
