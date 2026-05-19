@@ -36,3 +36,18 @@
         amount: 1
       - id: SyntheticBorgArmorLightShield
         amount: 1
+
+- type: entity
+  id: CrateNullspaceDeterrenceKit
+  parent: CrateSecgear
+  name: nullspace deterrence kit crate
+  description: Contains enough equipment to shield a large area from nullspace travel.
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingEyesGlassesNullSpace
+      amount: 3
+    - id: ClothingNullHarness
+      amount: 3
+    - id: BluespaceFlasher
+      amount: 1
