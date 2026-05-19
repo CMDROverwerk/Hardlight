@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   id: NullspaceLocatorUnpowered
   parent: BaseItem
   name: nullspace locator
@@ -25,7 +25,7 @@
   - type: ItemToggle
   - type: ProximityBeeper
   - type: ProximityDetector
-    range: 20
+    range: 10
     criteria:
       components:
       - NullPhase
@@ -51,7 +51,7 @@
 
 - type: entity
   name: bluespace flash
-  parent: [BaseItem, BaseC2Contraband] # Frontier: BaseSecurityScienceCommandContraband<BaseC1Contraband
+  parent: [BaseItem, BaseC1Contraband] # Frontier: BaseSecurityScienceCommandContraband<BaseC1Contraband
   id: BluespaceFlash
   description: An nullspace flashbulb with a trigger, which causes the victim to be dazed and leave nullspace for a moment.
   components:
