@@ -1,6 +1,6 @@
 - type: entity
-  name: colonial officer's sabre #HardLight rename
-  parent: [ BaseSword, BaseCentcommContraband ]
+  name: colonial officer's sabre # HardLight rename
+  parent: [ BaseSword, BaseColcommContraband ] # HardLight change centcom to colcom contra
   id: NavyOfficerSabre
   description: A ceremonial weapon belonging to a high ranking Colonial Command official. #HardLight rename
   components:
@@ -15,7 +15,7 @@
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
   - type: Reflect
-    reflectProb: .6
+    reflectProb: .2 # HardLight change from .6 to .2, if someone wants to fuck with colcomm they should get to suffer the consequences. cap saber is .1 
     spread: 90
   - type: Item
     sprite: _Goobstation/Objects/Weapons/Melee/ccsabre.rsi

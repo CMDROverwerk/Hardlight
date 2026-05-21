@@ -111,21 +111,22 @@
       tags:
       - SecurityUplink
 
-#- type: listing
-#  id: UplinkSecurityNavyOfficerSword
-#  name:  uplink-security-navyofficersword-name
-#  description: uplink-security-navyofficersword-desc
-#  productEntity: ClothingBeltSheathFilledNavy
-#  icon: { sprite: _Mono/Objects/Weapons/Melee/ccsabre.rsi, state: icon }
-#  cost:
+- type: listing
+  id: UplinkSecurityNavyOfficerSword
+  name:  uplink-security-navyofficersword-name
+  description: uplink-security-navyofficersword-desc
+  productEntity: ClothingBeltSheathFilledNavy
+  icon: { sprite: _Goobstation/Objects/Weapons/Melee/ccsabre.rsi, state: icon } # HardLight point it to the correct sprite location
+  cost:
 #    FederationMilitaryCredit: 2 #From 10 to 2
-#  categories:
-#    - UplinkSecurityWeapons
-#  conditions:
-#    - !type:StoreWhitelistCondition
-#      whitelist:
-#        tags:
-#          - SecurityUplink
+    FrontierUplinkCoin: 1000
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
 
 # - type: listing
 #   id: UplinkSecurityAuroraExosuit
