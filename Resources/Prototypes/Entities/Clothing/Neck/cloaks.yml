@@ -98,7 +98,7 @@
 - type: entity
   parent: ClothingNeckBase
   id: ClothingNeckCloakNanotrasen
-  name: collonial command cloak
+  name: colonial command cloak
   description: A stately green cloak to represent CC.
   components:
   - type: Sprite
