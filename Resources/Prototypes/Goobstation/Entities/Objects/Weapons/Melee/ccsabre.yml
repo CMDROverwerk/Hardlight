@@ -1,7 +1,7 @@
 - type: entity
   name: colonial officer's sabre # HardLight rename
   parent: [ BaseSword, BaseColcommContraband ] # HardLight change centcom to colcom contra
-  id: NavyOfficerSabre
+  id: CCOfficerSabre
   description: A ceremonial weapon belonging to a high ranking Colonial Command official. #HardLight rename
   components:
   - type: Sprite
@@ -21,5 +21,5 @@
     sprite: _Goobstation/Objects/Weapons/Melee/ccsabre.rsi
   - type: Tag
     tags:
-    - CaptainSabre
+    - CCSabre # HardLight CaptainSabre to CCSabre
   - type: DisarmMalus

@@ -112,10 +112,10 @@
       - SecurityUplink
 
 - type: listing
-  id: UplinkSecurityNavyOfficerSword
-  name:  uplink-security-navyofficersword-name
-  description: uplink-security-navyofficersword-desc
-  productEntity: ClothingBeltSheathFilledNavy
+  id: UplinkSecurityCCOfficerSword
+  name:  uplink-security-ccofficersword-name
+  description: uplink-security-ccofficersword-desc
+  productEntity: ClothingBeltOrnateSheathFilled
   icon: { sprite: _Goobstation/Objects/Weapons/Melee/ccsabre.rsi, state: icon } # HardLight point it to the correct sprite location
   cost:
 #    FederationMilitaryCredit: 2 #From 10 to 2
