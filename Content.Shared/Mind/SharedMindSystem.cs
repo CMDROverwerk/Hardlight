@@ -24,7 +24,6 @@ using Robust.Shared.Player;
 using Robust.Shared.Random; // Starlight
 using Robust.Shared.Utility;
 using Robust.Shared.Enums;
-using Content.Shared._Starlight.Language;
 
 namespace Content.Shared.Mind;
 
