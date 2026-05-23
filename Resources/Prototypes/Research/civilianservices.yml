@@ -103,7 +103,7 @@
   - FatExtractorMachineCircuitboard
   - BiogeneratorMachineCircuitboard # Frontier BiofabricatorMachineCircuitboard<BiogeneratorMachineCircuitboard
   - BiomassReclaimerMachineCircuitboard
-  - SlopDispenserMachineCircuitboard
+  # - SlopDispenserMachineCircuitboard # HardLight
 
 # Tier 2
 
