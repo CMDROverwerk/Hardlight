@@ -1,0 +1,5 @@
+# A way to put science unlocks into the protolathe, I guess
+- type: latheRecipePack
+  id: NFCookingBagPack
+  recipes:
+  - NFCookingBag
