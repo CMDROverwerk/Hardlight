@@ -321,10 +321,10 @@
   id: FatExtractorMachineCircuitboard
   result: FatExtractorMachineCircuitboard
 
-#- type: latheRecipe # HardLight removed
-#  parent: [ BaseCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
-#  id: SlopDispenserMachineCircuitboard
-#  result: SlopDispenserMachineCircuitboard
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
+  id: SlopDispenserMachineCircuitboard
+  result: SlopDispenserMachineCircuitboard
 
 ## Supply
 
