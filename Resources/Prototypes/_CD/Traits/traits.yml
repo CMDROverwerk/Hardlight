@@ -3,7 +3,7 @@
   name: trait-synthetic-name
   description: trait-synthetic-desc
   category: Physical
-  cost: 0 # HardLight: 4<0; Why did this cost 4?
+  cost: 4 # HardLight: 4<0; Why did this cost 4?
   speciesBlacklist: # HardLight
   - IPC
   - Synth
