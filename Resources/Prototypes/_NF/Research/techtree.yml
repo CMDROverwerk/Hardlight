@@ -1083,6 +1083,7 @@
   - BoozeDispenserMachineCircuitboard
   - SodaDispenserMachineCircuitboard
   - ImpCoffeeMachineCircuitboard
+  - NFCookingBag
   technologyPrerequisites:
   - NFAdvancedHydroponicsEquipment
   position: 1, 24
