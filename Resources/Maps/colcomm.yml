@@ -72128,7 +72128,7 @@ entities:
       containers:
         solution@food: !type:ContainerSlot
           ent: 23111
-- proto: FoodMealTonkatsuNoodles
+- proto: FoodMealTonkotsuNoodles
   entities:
   - uid: 10741
     components:

@@ -68483,7 +68483,7 @@ entities:
       parent: 10733
     - type: Physics
       canCollide: False
-- proto: FoodMealTonkatsuNoodles
+- proto: FoodMealTonkotsuNoodles
   entities:
   - uid: 10741
     components:
