@@ -2574,18 +2574,6 @@
     FoodTacoShell: 1
     FoodMeatDragonCutlet: 2
     FoodChiliPepper: 1
-  recipeType: Oven
-
-- type: microwaveMealRecipe
-  id: RecipeTacoDragon
-  name: draco recipe
-  result: FoodTacoDragon
-  time: 10
-  group: Savory
-  solids:
-    FoodTacoShell: 1
-    FoodMeatDragonCutlet: 2
-    FoodChiliPepper: 1
   recipeType: # Frontier
   - Oven # Frontier
 
