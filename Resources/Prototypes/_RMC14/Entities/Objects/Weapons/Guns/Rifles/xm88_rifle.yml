@@ -105,7 +105,7 @@
     damage:
       types:
         Piercing: 100
-        Structural: 8100
+        Structural: 1010
     armorPenetration: 80
     penetrationThreshold: 360
     penetrationDamageTypeRequirement:
