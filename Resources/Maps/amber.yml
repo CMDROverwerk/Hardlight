@@ -4,8 +4,8 @@ meta:
   engineVersion: 274.0.0
   forkId: ""
   forkVersion: ""
-  time: 05/25/2026 01:38:03
-  entityCount: 24466
+  time: 05/30/2026 04:22:32
+  entityCount: 24475
 maps:
 - 1
 grids:
@@ -14774,6 +14774,19 @@ entities:
           Quantity: 1
     - type: ContainedSolution
       containerName: hvcable
+  - uid: 19993
+    components:
+    - type: MetaData
+      name: solution - vat_oil
+    - type: Transform
+      parent: 16238
+    - type: Solution
+      solution:
+        maxVol: 100
+        name: vat_oil
+        reagents: []
+    - type: ContainedSolution
+      containerName: vat_oil
   - uid: 20090
     components:
     - type: MetaData
@@ -23783,6 +23796,8 @@ entities:
     - type: InstantAction
       originalIconColor: '#FFFFFFFF'
   - uid: 31
+    mapInit: true
+    paused: true
     components:
     - type: Transform
       parent: 30
@@ -78595,7 +78610,7 @@ entities:
   - uid: 9334
     components:
     - type: Transform
-      pos: -7.544902,17.78299
+      pos: -6.4807577,19.817616
       parent: 2
     - type: SolutionContainerManager
       solutions: null
@@ -96135,9 +96150,13 @@ entities:
   - uid: 11548
     components:
     - type: Transform
+      anchored: False
       rot: 3.141592653589793 rad
       pos: -3.5,-44.5
       parent: 2
+    - type: Physics
+      canCollide: True
+      bodyType: Dynamic
     - type: AtmosPipeColor
       color: '#0335FCFF'
   - uid: 11549
@@ -103794,9 +103813,13 @@ entities:
   - uid: 12559
     components:
     - type: Transform
+      anchored: False
       rot: -1.5707963267948966 rad
       pos: -34.5,-37.5
       parent: 2
+    - type: Physics
+      canCollide: True
+      bodyType: Dynamic
     - type: AtmosPipeColor
       color: '#0335FCFF'
   - uid: 12560
@@ -103962,9 +103985,13 @@ entities:
   - uid: 12580
     components:
     - type: Transform
+      anchored: False
       rot: -1.5707963267948966 rad
       pos: -35.5,-37.5
       parent: 2
+    - type: Physics
+      canCollide: True
+      bodyType: Dynamic
     - type: AtmosPipeColor
       color: '#0335FCFF'
   - uid: 12581
@@ -128941,6 +128968,14 @@ entities:
       parent: 2
     - type: Fixtures
       fixtures: {}
+  - uid: 24467
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -40.5,-6.5
+      parent: 2
+    - type: Fixtures
+      fixtures: {}
 - proto: IntercomElectronics
   entities:
   - uid: 16216
@@ -129196,13 +129231,35 @@ entities:
     - type: Transform
       pos: -8.5,-30.5
       parent: 2
-- proto: KitchenElectricGrill
+- proto: KitchenDeepFryer
   entities:
-  - uid: 16237
+  - uid: 16238
     components:
     - type: Transform
-      pos: -7.5,-33.5
+      pos: -7.5,-30.5
       parent: 2
+    - type: SolutionContainerManager
+      solutions: null
+      containers:
+      - vat_oil
+    - type: ContainerContainer
+      containers:
+        vat_entities: !type:Container
+          showEnts: False
+          occludes: True
+          ents: []
+        machine_board: !type:Container
+          showEnts: False
+          occludes: True
+          ents: []
+        machine_parts: !type:Container
+          showEnts: False
+          occludes: True
+          ents: []
+        solution@vat_oil: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: 19993
 - proto: KitchenElectricRange
   entities:
   - uid: 19931
@@ -129217,10 +129274,10 @@ entities:
       parent: 2
 - proto: KitchenMicrowave
   entities:
-  - uid: 16238
+  - uid: 16237
     components:
     - type: Transform
-      pos: -7.5,-30.5
+      pos: -7.5,-33.5
       parent: 2
   - uid: 16240
     components:
@@ -129381,7 +129438,7 @@ entities:
   - uid: 30
     components:
     - type: Transform
-      pos: 28.348837,11.900307
+      pos: 28.249466,10.66308
       parent: 2
     - type: HandheldLight
       toggleActionEntity: 31
@@ -131271,7 +131328,7 @@ entities:
   - uid: 16408
     components:
     - type: Transform
-      pos: -7.5553236,17.54324
+      pos: -6.3088827,17.567616
       parent: 2
 - proto: MachineAnomalyGenerator
   entities:
@@ -132416,7 +132473,7 @@ entities:
   - uid: 16578
     components:
     - type: Transform
-      pos: -18.531181,-50.325314
+      pos: -17.976664,-50.309624
       parent: 2
   - uid: 16579
     components:
@@ -135283,13 +135340,6 @@ entities:
     components:
     - type: Transform
       pos: -47.5,-26.5
-      parent: 2
-- proto: PottedPlantRD
-  entities:
-  - uid: 16914
-    components:
-    - type: Transform
-      pos: 28.5,-35.5
       parent: 2
 - proto: PowerCellHigh
   entities:
@@ -138481,6 +138531,48 @@ entities:
       containers:
         solution@injector: !type:ContainerSlot
           ent: 24251
+- proto: PrinterDoc
+  entities:
+  - uid: 24468
+    components:
+    - type: Transform
+      pos: -8.5,-25.5
+      parent: 2
+  - uid: 24469
+    components:
+    - type: Transform
+      pos: -53.5,-23.5
+      parent: 2
+  - uid: 24470
+    components:
+    - type: Transform
+      pos: -21.5,10.5
+      parent: 2
+  - uid: 24471
+    components:
+    - type: Transform
+      pos: -7.5,17.5
+      parent: 2
+  - uid: 24472
+    components:
+    - type: Transform
+      pos: 28.5,11.5
+      parent: 2
+  - uid: 24473
+    components:
+    - type: Transform
+      pos: 28.5,-35.5
+      parent: 2
+  - uid: 24474
+    components:
+    - type: Transform
+      pos: -15.5,-48.5
+      parent: 2
+  - uid: 24475
+    components:
+    - type: Transform
+      pos: -18.5,-50.5
+      parent: 2
 - proto: Protolathe
   entities:
   - uid: 17446
@@ -156896,11 +156988,6 @@ entities:
     - type: Transform
       pos: -8.5,-30.5
       parent: 2
-  - uid: 19993
-    components:
-    - type: Transform
-      pos: -7.5,-30.5
-      parent: 2
   - uid: 19994
     components:
     - type: Transform
@@ -158193,6 +158280,11 @@ entities:
       parent: 2
 - proto: TablePlasmaGlass
   entities:
+  - uid: 16914
+    components:
+    - type: Transform
+      pos: 28.5,-35.5
+      parent: 2
   - uid: 20240
     components:
     - type: Transform
