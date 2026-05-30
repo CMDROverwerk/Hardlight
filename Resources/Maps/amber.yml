@@ -4,8 +4,8 @@ meta:
   engineVersion: 274.0.0
   forkId: ""
   forkVersion: ""
-  time: 05/30/2026 04:22:32
-  entityCount: 24475
+  time: 05/30/2026 15:38:53
+  entityCount: 24470
 maps:
 - 1
 grids:
@@ -38031,7 +38031,7 @@ entities:
   - uid: 2090
     components:
     - type: Transform
-      pos: -16.012146,-48.421722
+      pos: -16.460573,-48.464657
       parent: 2
   - uid: 2091
     components:
@@ -74371,12 +74371,6 @@ entities:
     - type: Transform
       pos: 18.439327,1.646283
       parent: 2
-  - uid: 9120
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 27.426058,10.683699
-      parent: 2
   - uid: 9121
     components:
     - type: Transform
@@ -74533,6 +74527,14 @@ entities:
     - type: Transform
       pos: 34.5,-50.5
       parent: 2
+  - uid: 20212
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 27.5,11.5
+      parent: 2
+    - type: Physics
+      bodyType: KinematicController
 - proto: ChairRitual
   entities:
   - uid: 9146
@@ -89186,7 +89188,7 @@ entities:
       desc: The Detective's undercover drink of choice. He never could stomach gin...
       name: Manhattan glass
     - type: Transform
-      pos: -7.242668,17.584934
+      pos: -6.4510717,17.570766
       parent: 2
     - type: SolutionContainerManager
       solutions: null
@@ -89656,7 +89658,7 @@ entities:
   - uid: 10879
     components:
     - type: Transform
-      pos: -6.7736864,17.657902
+      pos: -6.6229467,17.586391
       parent: 2
     - type: SolutionContainerManager
       solutions: null
@@ -90009,7 +90011,7 @@ entities:
   - uid: 10894
     components:
     - type: Transform
-      pos: -6.961279,17.855957
+      pos: -6.7635717,17.789516
       parent: 2
     - type: SolutionContainerManager
       solutions: null
@@ -90086,7 +90088,7 @@ entities:
   - uid: 10899
     components:
     - type: Transform
-      pos: -6.5131397,17.855957
+      pos: -6.2948217,17.820766
       parent: 2
     - type: SolutionContainerManager
       solutions: null
@@ -94399,12 +94401,7 @@ entities:
   - uid: 11353
     components:
     - type: Transform
-      pos: -15.489538,-48.309826
-      parent: 2
-  - uid: 11354
-    components:
-    - type: Transform
-      pos: -15.2811,-48.58085
+      pos: -16.273073,-48.495907
       parent: 2
   - uid: 11355
     components:
@@ -94425,6 +94422,11 @@ entities:
     components:
     - type: Transform
       pos: -27.376095,3.9398522
+      parent: 2
+  - uid: 20335
+    components:
+    - type: Transform
+      pos: -16.398073,-48.277157
       parent: 2
 - proto: FoodBanana
   entities:
@@ -127011,12 +127013,12 @@ entities:
   - uid: 15994
     components:
     - type: Transform
-      pos: -18.202019,-50.432945
+      pos: -18.52664,-50.551888
       parent: 2
   - uid: 15995
     components:
     - type: Transform
-      pos: -21.216204,10.476481
+      pos: -20.733759,10.507105
       parent: 2
 - proto: HandheldGeneticAnalyzer
   entities:
@@ -129438,7 +129440,7 @@ entities:
   - uid: 30
     components:
     - type: Transform
-      pos: 28.249466,10.66308
+      pos: 28.329556,11.694763
       parent: 2
     - type: HandheldLight
       toggleActionEntity: 31
@@ -131328,7 +131330,7 @@ entities:
   - uid: 16408
     components:
     - type: Transform
-      pos: -6.3088827,17.567616
+      pos: -7.50107,17.57782
       parent: 2
 - proto: MachineAnomalyGenerator
   entities:
@@ -131917,10 +131919,10 @@ entities:
       parent: 2
 - proto: MaintenanceInsulsSpawner
   entities:
-  - uid: 16505
+  - uid: 11354
     components:
     - type: Transform
-      pos: -53.5,-23.5
+      pos: -54.5,-23.5
       parent: 2
   - uid: 16507
     components:
@@ -132473,7 +132475,7 @@ entities:
   - uid: 16578
     components:
     - type: Transform
-      pos: -17.976664,-50.309624
+      pos: -18.542265,-50.333138
       parent: 2
   - uid: 16579
     components:
@@ -138533,6 +138535,17 @@ entities:
           ent: 24251
 - proto: PrinterDoc
   entities:
+  - uid: 9120
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 27.5,10.5
+      parent: 2
+  - uid: 16914
+    components:
+    - type: Transform
+      pos: -25.5,-50.5
+      parent: 2
   - uid: 24468
     components:
     - type: Transform
@@ -138553,11 +138566,6 @@ entities:
     - type: Transform
       pos: -7.5,17.5
       parent: 2
-  - uid: 24472
-    components:
-    - type: Transform
-      pos: 28.5,11.5
-      parent: 2
   - uid: 24473
     components:
     - type: Transform
@@ -138567,11 +138575,6 @@ entities:
     components:
     - type: Transform
       pos: -15.5,-48.5
-      parent: 2
-  - uid: 24475
-    components:
-    - type: Transform
-      pos: -18.5,-50.5
       parent: 2
 - proto: Protolathe
   entities:
@@ -146133,7 +146136,7 @@ entities:
   - uid: 18849
     components:
     - type: Transform
-      pos: -17.983162,-50.297432
+      pos: -18.12039,-50.380013
       parent: 2
 - proto: RiotBulletShield
   entities:
@@ -158108,12 +158111,6 @@ entities:
     - type: Transform
       pos: -6.5,17.5
       parent: 2
-  - uid: 20212
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: -7.5,17.5
-      parent: 2
 - proto: TableFancyRed
   entities:
   - uid: 20213
@@ -158280,11 +158277,6 @@ entities:
       parent: 2
 - proto: TablePlasmaGlass
   entities:
-  - uid: 16914
-    components:
-    - type: Transform
-      pos: 28.5,-35.5
-      parent: 2
   - uid: 20240
     components:
     - type: Transform
@@ -158479,6 +158471,11 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 16.5,-52.5
+      parent: 2
+  - uid: 16505
+    components:
+    - type: Transform
+      pos: 28.5,11.5
       parent: 2
   - uid: 20269
     components:
@@ -158830,11 +158827,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -2.5,-44.5
       parent: 2
-  - uid: 20335
-    components:
-    - type: Transform
-      pos: -53.5,-23.5
-      parent: 2
   - uid: 20336
     components:
     - type: Transform
@@ -158847,21 +158839,10 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 41.5,-10.5
       parent: 2
-  - uid: 20338
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 28.5,11.5
-      parent: 2
   - uid: 20339
     components:
     - type: Transform
       pos: -16.5,-48.5
-      parent: 2
-  - uid: 20340
-    components:
-    - type: Transform
-      pos: -15.5,-48.5
       parent: 2
   - uid: 20341
     components:
@@ -158957,12 +158938,6 @@ entities:
     components:
     - type: Transform
       pos: -4.5,-44.5
-      parent: 2
-  - uid: 20358
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -21.5,10.5
       parent: 2
   - uid: 20359
     components:
@@ -159739,7 +159714,7 @@ entities:
   - uid: 20456
     components:
     - type: Transform
-      pos: -53.583843,-23.123
+      pos: -52.893787,-23.259052
       parent: 2
 - proto: ToyFigurineEngineer
   entities:
