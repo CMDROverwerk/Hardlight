@@ -63,7 +63,7 @@
     Gasp:
       path: /Audio/_Starlight/Voice/Resomi/resomi_gasp.ogg
     DefaultDeathgasp:
-      collection: DeathGasp
+      path: /Audio/_Starlight/Voice/Resomi/resomi_deathgrasp.ogg
     Sigh:
       path: /Audio/_Starlight/Voice/Resomi/resomi_sigh.ogg
     Crying:
