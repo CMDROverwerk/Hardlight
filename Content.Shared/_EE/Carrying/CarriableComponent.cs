@@ -10,7 +10,7 @@ namespace Content.Shared.Carrying // HL: Moved this to Shared so the client can 
         ///     Number of free hands required
         ///     to carry the entity
         /// </summary>
-        [AutoNetworkedField]
+        [DataField, AutoNetworkedField]
         public int FreeHandsRequired = 2;
 
         public CancellationTokenSource? CancelToken;
