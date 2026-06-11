@@ -857,6 +857,7 @@ namespace Content.Server.GameTicking
             }
         }
 
+        // Hardlight start
         /// <summary>
         ///     Goes through a list and deletes specified prototype entities.
         /// </summary>
@@ -877,6 +878,7 @@ namespace Content.Server.GameTicking
                 }
             }
         }
+        // Hardlight end
 
         /// <summary>
         ///     Cleanup that has to run to clear up anything from the previous round.
@@ -918,7 +920,7 @@ namespace Content.Server.GameTicking
             QueueDeleteEntities(
                 "RescueBeacon",
                 "NukeDisk",
-                "PinpointerNuclear",
+                "PinpointerNuclear", // todo: make old pinpointers have a defunct state instead of just deleting them for better rp.
                 "HandTeleporter",
                 "BoxFolderQmClipboard",
                 "DoorRemoteArmory",
@@ -930,13 +932,16 @@ namespace Content.Server.GameTicking
                 "DoorRemoteService",
                 "DoorRemoteCustom",
                 "DoorRemoteCommand",
-                "PinpointerMothership",
+                "PinpointerMothership", // todo: same here as nuke pinpointer
                 "Demag",
-                "EncryptionKeySyndie"
+                "EncryptionKeySyndie", // The syndicate rotates their encryption! Your old ones won't work :3
+                "ShadowPortal", // Don't want shadow anomaly shenanigans on CC
+                "ShadowKudzu",
+                "ShadowKudzuWeak",
+                "ShadowTree"
                 );
 
             // Clear up any game rules.
-
             ClearGameRules();
             CurrentPreset = null;
 
