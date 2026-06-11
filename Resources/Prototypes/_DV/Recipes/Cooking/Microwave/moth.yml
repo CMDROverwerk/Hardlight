@@ -156,21 +156,6 @@
     FoodAmbrosiaVulgaris: 1 #Herbs
   recipeType: Assembler # HardLight
 
-- type: microwaveMealRecipe
-  id: RecipeMothKachumbariSalad
-  name: kachumbari salad recipe
-  result: FoodMothKachumbariSalad
-  time: 10
-  group: Salad
-  reagents:
-    JuiceLime: 5
-  solids:
-    FoodMothSaladBase: 1
-    FoodChiliPepper: 1
-    FoodOnionRed: 1
-    FoodAmbrosiaVulgaris: 1 #Herbs
-  recipeType: Assembler # HardLight
-
 # Confectionary
 
 - type: microwaveMealRecipe
