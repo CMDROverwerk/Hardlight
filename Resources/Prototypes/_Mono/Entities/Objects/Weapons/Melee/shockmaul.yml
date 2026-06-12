@@ -17,13 +17,15 @@
       types:
         Blunt: 15
         Structural: 25
-    bluntStaminaDamageFactor: 1.5
     wideAnimationRotation: 270
   - type: Wieldable
+  - type: SpeedModifiedOnWield
+    walkModifier: 0.9
+    sprintModifier: 0.9
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 15
+        Blunt: 30
         Shock: 10
         Structural: 175
   - type: Defibrillator
