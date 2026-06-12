@@ -919,7 +919,6 @@ namespace Content.Server.GameTicking
             // Hardlight - Delete specified entities before new map loads, items that have the potential to break round progression
             QueueDeleteEntities(
                 "RescueBeacon",
-                "NukeDisk",
                 "PinpointerNuclear", // todo: make old pinpointers have a defunct state instead of just deleting them for better rp.
                 "HandTeleporter",
                 "BoxFolderQmClipboard",
