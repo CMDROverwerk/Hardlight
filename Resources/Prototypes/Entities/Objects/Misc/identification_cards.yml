@@ -976,3 +976,12 @@
   components:
   - type: PresetIdCard
     job: ServiceQuadBorg
+
+# HardLight
+- type: entity
+  parent: PassengerIDCard
+  id: CyborgIDCard
+  name: cyborg ID card
+  components:
+  - type: PresetIdCard
+    job: Borg

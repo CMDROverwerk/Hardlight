@@ -36,3 +36,10 @@
   supervisors: job-supervisors-rd
   jobEntity: PlayerBorgBattery
   applyTraits: false
+  startingGear: BorgGear #HardLight
+
+# HardLight
+- type: startingGear
+  id: BorgGear
+  equipment:
+    id: CyborgPDA

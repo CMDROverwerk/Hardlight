@@ -1694,3 +1694,13 @@
   components:
   - type: Pda
     id: ServiceQuadborgIDCard
+
+# HardLight
+- type: entity
+  parent: PassengerPDA
+  id: CyborgPDA
+  name: cyborg PDA
+  description: State laws.
+  components:
+  - type: Pda
+    id: CyborgIDCard
