@@ -242,10 +242,8 @@ public sealed partial class GuideReagentEmbed : BoxContainer, IDocumentTag, ISea
         {
             SpoilConditionsContainer.Visible = false;
         }
-        // Hardlight end
     }
 
-    // Hardlight start
     private string GetSpoilConditionsGuidebookText(ReagentPrototype reagent)
     {
         var bloodOnly = reagent.SpoilConditions?.BloodstreamPreserve ?? false;
