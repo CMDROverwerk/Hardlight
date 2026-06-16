@@ -51,7 +51,7 @@ namespace Content.Tests.Shared.Chemistry
   color: ""#ffffff""
   spoilConditions:
     bloodstreamPreserve: true
-    spoilTime: ""00:05:00""
+    spoilTime: 300
     spoilsInto: InertNanites
     allowedBloodTypes:
       - Blood
