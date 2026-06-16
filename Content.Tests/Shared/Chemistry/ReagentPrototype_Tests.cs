@@ -66,7 +66,6 @@ namespace Content.Tests.Shared.Chemistry
             var proto = (YamlMappingNode)rootNode[0];
 
             var serializationManager = IoCManager.Resolve<ISerializationManager>();
-            serializationManager.Initialize();
 
             var newReagent = serializationManager.Read<ReagentPrototype>(new MappingDataNode(proto));
 
