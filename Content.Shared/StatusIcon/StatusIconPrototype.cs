@@ -128,6 +128,22 @@ public sealed partial class JobIconPrototype : StatusIconPrototype, IInheritingP
 }
 
 /// <summary>
+/// StatusIcons for noncon
+/// </summary>
+[Prototype]
+public sealed partial class NonconIconPrototype : StatusIconPrototype, IInheritingPrototype
+{
+    /// <inheritdoc />
+    [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<NonconIconPrototype>))]
+    public string[]? Parents { get; private set; }
+
+    /// <inheritdoc />
+    [NeverPushInheritance]
+    [AbstractDataField]
+    public bool Abstract { get; private set; }
+}
+
+/// <summary>
 /// StatusIcons for the med HUD
 /// </summary>
 [Prototype]

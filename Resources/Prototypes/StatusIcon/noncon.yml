@@ -1,0 +1,30 @@
+- type: nonconIcon
+  id: nonconIcon
+  priority: 4
+  locationPreference: Left
+  abstract: true
+  isShaded: true
+
+# Aggressor icon
+- type: nonconIcon
+  id: NonconIconAggressor
+  parent: nonconIcon
+  icon:
+    sprite: /Textures/Interface/Misc/noncon.rsi
+    state: noncon_aggressor
+
+# Victim icon
+- type: nonconIcon
+  id: NonconIconVictim
+  parent: nonconIcon
+  icon:
+    sprite: /Textures/Interface/Misc/noncon.rsi
+    state: noncon_victim
+
+# Either / both icon
+- type: nonconIcon
+  id: NonconIconEither
+  parent: nonconIcon
+  icon:
+    sprite: /Textures/Interface/Misc/noncon.rsi
+    state: noncon_either
