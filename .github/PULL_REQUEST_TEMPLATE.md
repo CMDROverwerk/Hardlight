@@ -4,6 +4,7 @@
 
 ## Why / Balance
 <!-- Discuss how this would affect game balance or explain why it was changed. Link any relevant discussions or issues. -->
+<!-- If your PR closes an open issue put `closes #issuenumber` here so that the accompanying issue is automatically closed-->
 
 ## Technical details
 <!-- Summary of code changes for easier review. -->
