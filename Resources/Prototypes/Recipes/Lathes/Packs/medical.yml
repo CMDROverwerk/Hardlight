@@ -106,6 +106,7 @@
   - SynthLeftHand
   - SynthRightHand
   - SynthHeadEmpty # Hardlight change
+  - SynthStomach # HL: Add Stomach to surgery
 
 # Shitmed
 - type: latheRecipePack
