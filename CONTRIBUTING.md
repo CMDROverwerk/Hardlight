@@ -1,87 +1,166 @@
 # Branch Structure
+
 ## Public Branches
-These branches are on the HardLight github and should generally never directly merged or pushed into (neither on a fork or on the official github)
-* prod
-    * This is the version the game server is running on
-    * It should always be only comprised of tested and validated code
-    * direct merges into prod are prohibited
-    * Merges into prod happen weekly and are only comprised of code from master that has been individually tested by multiple people
-    * PRs into prod are from the master branch with an exception for hotfixes
-    * Changelogs are read from PRs going into prod
-    * Hotfix PRs into prod need to be reviewed for code quality *and* tested by at least one additional reviewer. See [[#Testing Guidelines]]
-* master
-    * This is the branch the test server is running on (once available)
-        * The test server is publicly available for whitelisted players
-        * The test server will be updated and restarted daily (if changes exist)
-    * PRs into master have to be tested by the developer for stability and functionality and only need to be reviewed by sighting the changed files for code quality. See [[#Testing Guidelines]] and [[#PR Guidelines]]
-    * features merged into master can be announced in upcoming-content on the discord
-## Fork Branches
-These branches are created on forks and are meant for general development. You are free to merge or push into these branches whenever you feel like it. It is recommended to delete the branch after merging it into master. Branches can be restored if needed
-* feature
-    * A feature branch explicitly adds *new* features to the game or adds/changes capabilities to features that are already in the game.
-    * Feature branches are personal branches by developers branching off of the master branch and getting PRd back into master.
-* bugfix
-    * Bugfix branches are personal branches meant to fix issues that have been found on the master branch
-    * They branch off of master and go back into master once the bug is deemed to be fixed
-* hotfix
-    * Hotfix branches are personal branches that are meant to fix an issue that has been found on the prod branch
-    * They branch off of prod and are getting PRd into master *and* prod alike
 
+### master
 
-## General recommendation for branch names
-for easier organization on local branches, you can use a forward slash (/) to structure your branches. These branches will be automatically categorized by most git GUIs.
-It is also recommended to add issue numbers (if applicable) to the respective branches
-Examples:
-* feature/12355-new-antag
-* bugfix/12355-new-antag-avali
-* hotfix/12358-cryosleep-spawn
+- This is the primary development branch.
+- Despite this branch not being lockstep with production, this is the canonical branch.
+- All normal development by default targets `master`, or as you will push to it, `refs/for/master`.
+- Features merged into `master` may be announced in `#upcoming-content`.
 
+## Personal Branches
 
-# PR Guidelines
-* PRs need to come from one of the aforementioned fork branches. You cannot PR from your own master or prod branch into HardLight
-* All content of a PR should be related to one topic.
-* The title and body of a PR need to follow guidelines
-    * The title needs to be prefixed with one of the following prefixes
-      * **feat**: A new feature
-      * **bugfix**: A bug fix
-      * **hotfix**: A hot fix
-      * **build**: Changes that affect the build system or external dependencies
-      * **conf**: Changes to configurations
-      * **docs**: Documentation only changes
-      * **perf**: A code change that improves performance
-      * **refactor**: A code change that neither fixes a bug nor adds a feature
-      * **style**: Changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc)
-      * **test**: Adding missing tests or correcting existing tests
-      * **chore**: Updates and similar tasks, No production code change
-    * The title should include the related issue number(s) (if applicable) and be a concise summary of the changes
-    * The body should follow the standardized body with every applicable category filled out
-* Refactors and cleanups must be in a separate PR
-* A PR needs to be classified for size by a maintainer before getting merged
-* A PR needs to be tested thoroughly by the developer before submission. See [[#Testing Guidelines]]
-* A PR is not considered *submitted* while it is in draft or has the *do not merge* tag
-* Keep your PR as small and concise as possible. If you need to implement/port things for your main feature to work, PR these implementations/ports individually first
+Branches on your own system are entirely up to you.
+So long as when you push, the ancestry is intentional, how you went about it is not remotely our concern.
+Ideally, you development targets an up-to-date version of `master`, however part of the workflow includes rebasing your changes onto `master` during merge, so this is hardly a soft requirement.
+However, should you neglect to maintain recency with `master`, and find yourself in a merge conflict, you will be expected to resolve it. Maintainers can assist if they like.
 
+# General Branch Naming
+
+As mentioned in branch structure, personal branches are entirely up to you.
+So long as you do not mess up your own history and push unintentional changes, you are free to name your branches as you see fit.
+However, should you not know better and desire some advice on branching, we recommend you name, and make branches _before_ you start working on a change.
+Generally speaking a name should be descriptive enough to remind you oh what a branch was for at a glance.
+If you enjoy organization, or know you will have a large sum of branches, you may organize them into a hierarchy. A `/` will be treated as a directory separator, and branches will be sorted accordingly. This can be used in many ways, and you should use a format that works for you.
+Example of branches utilizing a hierarchy:
+
+- `prototyping/pocketwatch`
+- `prototyping/foldedsuits`
+- `largesystems/hurricanes`
+- `silly/gofish`
+- `silly/terrariastylegolf`
+- `silly/vibrationaccentfrommassagegun`
+
+# Change Guidelines
+
+## General
+
+### Breakdown
+
+- Each commit should represent a change ranging from atomic, up to topical, and no broader.
+- Refactors, cleanups, and unrelated fixes belong in separate changes.
+- Keep the commit scoped to your change, specifically avoid "might as well while I'm here" inclusions.
+- Changes that rely on another change of yours, like adding a feature, and the rework it uses, should maintain the relationship. (Keep them in a branch.)
+- Changes that do not have any clear relationship or reasonable explanation should not rely on one or the other. (Not in the same branch.)
+- Changes should be without known or in-dismissible fallacy before they will be merged. Should an error be found, you must edit and fix it on the same commit it was introduced.
+
+### Do's and Don'ts
+
+- `Do:` Add a pair of boots to the game in one commit.
+- `Do:` Add 6 pairs of boots to the game all in varying colors in one commit.
+- `Do:` Go back and edit a mistake you made in a commit you pushed, fix it, and then push the newly edited commit.
+- `Do:` Use `git rebase master` when you wish to ensure your change is up to date.
+- `Don't:` Rework the Cargo order console UI, and add 6 pairs of boots to the game all in varying colors in one commit.
+- `Don't:` Make an addition, realize you need to make a refactor first, perform it and then include the addition as well in the commit.
+- `Don't:` Make a commit with an error, and then fix it in a new commit.
+- `Don't:` Use `-m` when commiting, it will strip the old ID off the commit and spawn a new review.
+- `Don't:` Use `git merge master` when you wish to ensure your change is up to date. It does not update your change, it makes a new one.
+
+## Commit Message
+
+Commit messages should follow the project guidelines:\
+The first line should be an overall single sentence overview.\
+The second line should be empty.\
+The next lines should be an expanded summary. It can be any arbitrary number of lines. A summary is not needed for trivial changes.\
+Following the summary, another blank line.\
+At the bottom of your message is something called the "trailers", this includes the change ID, the changelog, pre-gerrit-reviews, etc.\
+You must add these manually, annotating exactly what users will see when they open the in-game changelog.\
+They must always be at the very bottom of your commit message, with no blank lines underneath them.
+
+The following two are examples of commits in the expected format:
+
+```
+Added the broker role
+
+The broker role is a new job where you facilitate transactions between command
+and cvivilians. This introduced the `OpenTab` system for their function of
+offering loans or disadvantageous deals.
+There is a very rare game event that can fire that will admonish the broker of
+their alignment, albeit keeping them nonviolent, where they are encouraged to
+make a deal with a syndicate agent.
+Added a component that can be prototyped to cause any punk equipment to always
+land on black on spawn on said entity. It is currently used to make the brokers
+punk jacket always spawn sleek black.
+
+Change-Add: Added broker role.
+Change-Add: Added brokter summon button in bounty app on PDAs.
+Change-Tweak: Made punk jacket always spawn black on broker.
+Change-Id: I1441bf7b5ef2125334a9d9dbbbfdaa259b905e9d
+```
+
+```
+Fixed spawn item check having wrong enum value
+
+Change-Fix: Nuked admin-spawn exploit.
+Change-Id: I374b9a0bb077852ba091680b225c54d94419e4f0
+```
+
+## Review
+
+### General expectations
+
+- Every commit is a change that will be reviewed.
+- A change is not considered ready while marked **Work In Progress**.
+- Maintainers may request a change be split if it becomes too large or covers multiple topics.
+- Maintainers may request changes be squashed if there are redundant or noncompliant commits.
+- A change must pass all `Submit Requirements` before it may be merged. `Submit Requirements` is dynamic according to factors.
+- Attempting to bypass any requirement by hastening its merge before the requirement has a chance to be applied is grounds for immediate ban from the repo.
+
+### Labels
+
+Labels are effectively review for your initial understanding. Different labels may have different scales of values all of which have different meaning.
+The following are the labels and their scores at the time of writing (Skipping 0 for convenience):
+
+- Code-Review: Anyone may vote -1-+1, but only maintainers may vote from -2+2
+  - -2: Blocks a change, as it is fundamentally broken and harmful to the code.
+  - -1: There are rectifiable issues that shall be addressed.
+  - +1: The code is up to snuff looks like, but this isn't my expertise, or I feel someone else should look too.
+  - +2: I know what I am doing, this is good and solid, LGTM.
+- Content-Review: Only directors may vote -2-+2
+  - -2: Blocks a change, as it is fundamentally broken.
+  - -1: There are rectifiable issues that shall be addressed.
+  - +1: The change is up to snuff looks like, I feel someone else should look too.
+  - +2: I know what I am doing, this is good and solid, LGTM.
+- Balance-Impact: Anyone may vote this, and doing so adds the Content-Review requirement, which blocks the change until a director votes. If the change affects balance or major gameplay, you are _expected_ to add this label (+1).
+  - -+1: This change affects gameplay or something about it in a major way, and will now be reviewed by a director
+- Changelog-Bypass: Anyone may use it, but it will only do anything for the owner.
+  - -+1: This change has no changes to the actual game itself, thus have no need to enforce a changelog trailer.
 
 # Testing Guidelines
-* When building and starting the game, no new errors or warnings shall appear in either the server or client console
-* Every aspect of your change should be tested
-    * YML entity additions/changes
-        * Every related entity needs to be spawned, used and observed for functionality
-        * The entity needs to be locally saved and loaded on a ship at least once
-        * The entity needs to be locally saved and loaded in an apartment at least once
-        * child entities of the changed entity need to be tested as well
-    * YML recipes
-        * Every construction and deconstruction recipe has to be tested at least once
-        * If the recipe has alternative construction materials, all combinations should be tested
-    * YML game rules
-        * The game rule has to be added 5 consecutive times
-            * No warnings or errors shall appear in the consoles
-    * C# Components
-        * a wide variety of entities using the component need to be spawned, used and observed
-        * an entity using the component needs to be saved and loaded on a ship
-    * New/Ported C# systems
-        * The needs are entirely based on the system itself
-        * It is required to summarize what kinds of tests have been done
-* Unit/Integration tests
-    * C# code that adds functionality needs a unit test for every public functionality
 
+Before uploading a change:
+
+- Building and starting the game must not introduce obvious regressions.
+- You must reasonably test out the functionality of your change, including any edits to your change.
+
+## Unit / Integration Tests
+
+Any new non-trivial change that is an addition should include tests alongside it.
+
+## YAML Entity Changes
+
+- Spawn, and test every changed entity.
+- Save and load changed entities on a ship.
+- Save and load changed entities in an apartment.
+- Test all child entities for completeness.
+
+## YAML Recipes
+
+- Test every construction and deconstruction recipe changed.
+- Test every valid material combination changed.
+
+## YAML Game Rules
+
+- Start the game rule at least five consecutive times.
+- No warnings or errors should appear.
+
+## C# Components
+
+- Test a representative variety of entities using the component.
+- Save and load entities using the component.
+
+## C# Systems
+
+Testing requirements depend on the system.
+The information about what testing looks like, and any nuance should probably be included in the commit message.
