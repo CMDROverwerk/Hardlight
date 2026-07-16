@@ -1,0 +1,6 @@
+[gerrit]
+host=hl.squishcat.net
+port=29418
+project=HardLight.git
+defaultbranch=master
+defaultremote=origin
