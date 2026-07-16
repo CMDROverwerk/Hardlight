@@ -18,6 +18,9 @@
     - Ammonia
     - NitrousOxide
     - Frezon
+    - BZ #Funky/Goob
+    - Healium #Funky/Goob
+    - Nitrium #Funky/Goob
     #- Helium3 TODO: fusion
     # remove everything except oxygen to maintain oxygen ratio
     overflowGases:
@@ -29,6 +32,9 @@
     - Ammonia
     - NitrousOxide
     - Frezon
+    - BZ #Funky/Goob
+    - Healium #Funky/Goob
+    - Nitrium #Funky/Goob
     #- Helium3 TODO: fusion
   - type: HLAllowStrapMovement # Hardlight
   - type: Speech

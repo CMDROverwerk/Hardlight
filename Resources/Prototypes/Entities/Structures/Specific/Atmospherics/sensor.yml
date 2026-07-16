@@ -25,10 +25,14 @@
       Ammonia: stationAmmonia
       NitrousOxide: stationNO
       Frezon: danger
+      BZ: danger #Funky/Goob
+      Healium: stationNO #
+      Nitrium: danger  #Funky/Goob
+      Pluoxium: ignore #Funky/Goob
   - type: Tag
     tags:
-      - AirSensor
-      - ForceFixRotations
+    - AirSensor
+    - ForceFixRotations
   - type: GuideHelp
     guides:
     - DeviceMonitoringAndControl
@@ -54,7 +58,7 @@
         damage: 100
       behaviors:
       - !type:DoActsBehavior
-        acts: ["Destruction"]
+        acts: [ "Destruction" ]
   - type: Physics
     canCollide: false
   - type: Fixtures
@@ -108,3 +112,4 @@
     sprite: Structures/Specific/Atmospherics/sensor.rsi
     layers:
     - state: gsensor0
+  
