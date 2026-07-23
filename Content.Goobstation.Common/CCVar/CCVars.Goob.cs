@@ -55,7 +55,7 @@ namespace Content.Goobstation.Common.CCVar;
 [CVarDefs]
 public sealed partial class GoobCVars
 {
-    /// <summary>
+   /*  /// <summary>
     ///     Whether pipes will unanchor on ANY conflicting connection. May break maps.
     ///     If false, allows you to stack pipes as long as new directions are added (i.e. in a new pipe rotation, layer or multi-Z link), otherwise unanchoring them.
     /// </summary>
@@ -603,11 +603,11 @@ public sealed partial class GoobCVars
     public static readonly CVarDef<float> ExplosionWoundMultiplier =
         CVarDef.Create("explosion.wounding_multiplier", 8f, CVar.SERVERONLY);
 
-    #endregion
+    #endregion */
 
     #region Misc
 
-    /// <summary>
+    /* /// <summary>
     /// Whether or not to automatically focus the search bar when opening the build menu.
     /// </summary>
     public static readonly CVarDef<bool> AutoFocusSearchOnBuildMenu =
@@ -657,7 +657,7 @@ public sealed partial class GoobCVars
 
     /// <summary>
     /// Whether or not to spawn space whales if the entity is too far away from the station
-    /// </summary>
+    /// </summary> */
     public static readonly CVarDef<bool> SpaceWhaleSpawn =
         CVarDef.Create("misc.space_whale_spawn", true, CVar.SERVER);
 
@@ -665,10 +665,10 @@ public sealed partial class GoobCVars
     /// The distance to spawn a space whale from the station
     /// </summary>
     public static readonly CVarDef<int> SpaceWhaleSpawnDistance =
-        CVarDef.Create("misc.space_whale_spawn_distance", 1965, CVar.SERVER);
+        CVarDef.Create("misc.space_whale_spawn_distance", 17000, CVar.SERVER);
 
     #endregion
-    /// <summary>
+    /* /// <summary>
     /// Enables or disables contraband icons.
     /// </summary>
     public static readonly CVarDef<bool> ContrabandIconsEnabled =
@@ -678,5 +678,5 @@ public sealed partial class GoobCVars
     /// Controls how often GPS updates.
     /// </summary>
     public static readonly CVarDef<float> GpsUpdateRate =
-        CVarDef.Create("gps.update_rate", 1f, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("gps.update_rate", 1f, CVar.SERVER | CVar.REPLICATED); */
 }
