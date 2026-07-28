@@ -26,6 +26,14 @@
   suffix: Synth
   description: "Effectively a Synth's brain. It's somehow smoother than yours."
   components:
+  - type: LanguageSpeaker
+  - type: LanguageKnowledge
+    speaks:
+    - GalacticCommon
+    - Machine
+    understands:
+    - GalacticCommon
+    - Machine
   - type: Sprite
     sprite: _HL/Mobs/Species/Synth/organs.rsi
     state: synth_ccu
@@ -36,15 +44,14 @@
   - type: Brain
   - type: Input
     context: "ghost"
-  - type: InputMover
   - type: Examiner
+  - type: TypingIndicator
+    proto: robot
+  - type: Speech
+    speechSounds: Pai
   - type: BlockMovement
   - type: OrganBrainSynth
   - type: BorgBrain
-  - type: Tag
-    tags:
-    - MindTransferTarget
-    - CannotSuicide
 
 - type: entity
   id: OrganSynthEyes
@@ -169,6 +176,12 @@
         - ReagentId: Nanites
           Quantity: 10
   - type: Stomach
+    specialDigestible:
+      tags:
+      - RawMaterial
+      - ConstructionMaterial
+      - Ore
+    isSpecialDigestibleExclusive: false
   - type: Metabolizer
     maxReagents: 5
     metabolizerTypes: [ Synth ]
