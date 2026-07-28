@@ -1,5 +1,5 @@
 # /tg/ gas metabolites from Funky/Goob: Credit to marc-pelletier
- 
+
 - type: reagent
   id: NitrosylPlasmide
   name: reagent-name-nitrosyl-plasmide
@@ -27,11 +27,11 @@
         key: Drowsiness
         time: 10
         type: Remove
-      - !type:GenericStatusEffect
-        conditions:
-        key: ForcedSleep
-        type: Remove
-        time: 10
+#      - !type:GenericStatusEffect HL nerf
+#        conditions:
+#        key: ForcedSleep
+#        type: Remove
+#        time: 10
       - !type:HealthChange
         damage:
           types:
