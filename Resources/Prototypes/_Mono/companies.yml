@@ -255,6 +255,20 @@
   logins:
   - Notarin
 
+- type: company
+  id: TCF
+  form: Protagonist
+  name: Tri-Feather Colonial Freeguard
+  color: "#fc7921" # Burning Orange
+  disabled: true
+  logins:
+  - FieryTech
+  - Miyokari
+  - Vonte
+  - canvera
+  - rain_enjoyer
+  - Overwerk
+
 # ====Rogue / Antag. Companies====
 - type: company
   id: TheViperGroup
