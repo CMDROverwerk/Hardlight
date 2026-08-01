@@ -45,8 +45,11 @@ public sealed class SharedGearDegradationSystem : EntitySystem
         if (args.Handled || !args.CanReach || args.Target == null)
             return;
 
-        if (TryRepair(uid, args.User, args.Target.Value, component))
-            args.Handled = true;
+        if (!HasComp<GearDegradationComponent>(args.Target.Value))
+            return;
+
+        args.Handled = true;
+        TryRepair(uid, args.User, args.Target.Value, component);
     }
 
     public bool TryRepair(EntityUid uid, EntityUid user, EntityUid target, GearRepairComponent component)
@@ -62,7 +65,7 @@ public sealed class SharedGearDegradationSystem : EntitySystem
 
         if (!IsDamaged(gearDegradationComponent))
         {
-            _popupSystem.PopupEntity(Loc.GetString("gear-repair-cant-use", ("item", uid)), uid, user);
+            _popupSystem.PopupClient(Loc.GetString("gear-repair-cant-use", ("item", uid)), uid, user);
             return false;
         }
 
@@ -104,9 +107,7 @@ public sealed class SharedGearDegradationSystem : EntitySystem
 
     private void OnDoAfter(EntityUid uid, GearDegradationComponent component, ref GearRepairDoAfterEvent args)
     {
-        var dontRepeat = args.Repeat;
-
-        if (args.Handled || args.Cancelled)
+        if (args.Handled || args.Cancelled || args.Used == null)
             return;
 
         if (!TryComp(args.Used, out GearRepairComponent? repairComponent))
@@ -116,12 +117,13 @@ public sealed class SharedGearDegradationSystem : EntitySystem
 
         _audio.PlayPredicted(repairComponent.RepairEndSound, uid, args.User);
 
+        bool stackEmpty = false;
         if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
         {
             _stacks.Use(args.Used.Value, 1, stackComp);
 
             if (_stacks.GetCount(args.Used.Value, stackComp) <= 0)
-                dontRepeat = true;
+                stackEmpty = true;
         }
         else
         {
@@ -130,10 +132,16 @@ public sealed class SharedGearDegradationSystem : EntitySystem
 
 
         // Logic to determine the whether or not to repeat the repair action
-        args.Repeat = IsDamaged(component) && !dontRepeat;
-        if (!args.Repeat)
-            _popupSystem.PopupEntity(Loc.GetString("gear-repair-finished-using", ("item", args.Used)), uid, args.User);
         args.Handled = true;
+        if (IsDamaged(component) && !stackEmpty)
+        {
+            args.Repeat = true;
+        }
+        else
+        {
+            args.Repeat = false;
+            _popupSystem.PopupClient(Loc.GetString("gear-repair-finished-using", ("item", args.Used)), uid, args.User);
+        }
     }
 
     private void OnDetailedExamine(EntityUid uid, GearDegradationComponent component, ExaminedEvent args)
