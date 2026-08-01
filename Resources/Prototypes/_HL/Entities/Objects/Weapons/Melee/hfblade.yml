@@ -11,7 +11,7 @@
     resistanceBypass: true
     damage:
       types:
-        Slash: 16
+        Slash: 20
         Structural: 25
   - type: Item
     sprite: _Mono/Objects/Weapons/Melee/hfblade.rsi
@@ -61,7 +61,7 @@
     resistanceBypass: true
     damage:
       types:
-        Radiation: 16
+        Radiation: 20
         Structural: 25
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Melee/phaseblade.rsi
