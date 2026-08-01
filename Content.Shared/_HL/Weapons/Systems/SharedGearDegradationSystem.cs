@@ -2,11 +2,13 @@ using Content.Shared._HL.Weapons.Components;
 using Content.Shared._HL.Weapons.Events;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
 using Content.Shared.Popups;
+using Content.Shared.PowerCell.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
@@ -26,6 +28,7 @@ public sealed class SharedGearDegradationSystem : EntitySystem
     [Dependency] private readonly SharedStackSystem _stacks = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private readonly SharedGunSystem _gunSystem = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlotsSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly INetManager _netManager = default!;
 
@@ -202,37 +205,31 @@ public sealed class SharedGearDegradationSystem : EntitySystem
         // Check if gun is damaged enough for a malfunction
         if (comp.CurrentHealth >= comp.MaxHealth * comp.MalfunctionThreshold)
             return;
-
-        var malfunctionChance = (1.0f - (float) comp.CurrentHealth / comp.MaxHealth) * comp.MalfunctionChanceMultiplier;
+        var healthPercentage =  (float) comp.CurrentHealth / comp.MaxHealth;
+        var malfunctionChance = (1.0f - healthPercentage) * comp.MalfunctionChanceMultiplier;
         if (!_random.Prob(malfunctionChance))
             return;
-
+        var eventArgs = args;
         //Apply a malfunction
 
-        TryComp<ChamberMagazineAmmoProviderComponent>(component, out var chamberMagazineComponent);
-
-
+        var possibleMalfunctions = new List<Action>();
+        if (healthPercentage < 0.5f)
         {
-            var option = _random.Next(0, 2);
-            switch (option)
-            {
-                case 0:
-                    if (chamberMagazineComponent != null)
-                    {
-                        _gunSystem.SetBoltClosed(component, chamberMagazineComponent, false, args.User);
-                        break;
-                    }
-                    goto case 1;
-                case 1:
-                    if (chamberMagazineComponent != null)
-                    {
-                        _gunSystem.EjectMagazine(component, chamberMagazineComponent);
-                        break;
-                    }
-
-                    break;
-            }
+            if(TryComp<ChamberMagazineAmmoProviderComponent>(component, out var chamberMagazineComponent))
+                possibleMalfunctions.Add(() => _gunSystem.SetBoltClosed(component, chamberMagazineComponent, false, eventArgs.User));
         }
+
+        if (healthPercentage < 0.1f)
+        {
+            if(TryComp<ChamberMagazineAmmoProviderComponent>(component, out var chamberMagazineComponent))
+                possibleMalfunctions.Add(() => _gunSystem.EjectMagazine(component, chamberMagazineComponent));
+
+            if (TryComp<PowerCellSlotComponent>(component, out var powerCellSlot))
+                possibleMalfunctions.Add(() => _itemSlotsSystem.TryEject(component, powerCellSlot.CellSlotId, null, out _));
+        }
+
+        if (possibleMalfunctions.Count > 0)
+            _random.Pick(possibleMalfunctions)();
     }
 
     private void Degrade(Entity<GearDegradationComponent> component)

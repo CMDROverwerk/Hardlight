@@ -26,6 +26,7 @@
     meleeCooldownOnShoot: false
     resetOnHandSelected: false
   - type: Appearance
+  - type: GearDegradation
 
 - type: entity
   parent: BaseBullet

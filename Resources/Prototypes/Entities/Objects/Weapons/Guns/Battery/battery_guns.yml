@@ -84,6 +84,7 @@
   - type: SurgeryTool # Shitmed
     endSound:
       path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+  - type: GearDegradation
 
 - type: entity
   id: BaseWeaponBatterySmall
