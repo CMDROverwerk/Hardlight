@@ -1,30 +1,30 @@
 using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared._HL.Weapons.Components;
 
-[RegisterComponent] // Frontier: removed Access(typeof(ContrabandSystem))
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState] // Frontier: removed Access(typeof(ContrabandSystem))
 public sealed partial class GearRepairComponent : Component
 {
-    [DataField("healAmount")]
+    [DataField("healAmount"), AutoNetworkedField]
     public int HealAmount = 10;
 
     /// <summary>
     ///     Sound played on repair begin
     /// </summary>
-    [DataField("healingBeginSound")]
+    [DataField("repairBeginSound"), AutoNetworkedField]
     public SoundSpecifier? RepairBeginSound = null;
 
     /// <summary>
     ///     Sound played on repair end
     /// </summary>
-    [DataField("healingEndSound")]
+    [DataField("repairEndSound"), AutoNetworkedField]
     public SoundSpecifier? RepairEndSound = null;
 
     /// <summary>
     /// How long it takes to apply the damage.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     [DataField("delay")]
     public float Delay = 2f;
-
 }

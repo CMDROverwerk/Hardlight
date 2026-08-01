@@ -66,7 +66,7 @@ public sealed class SharedGearDegradationSystem : EntitySystem
             return false;
         }
 
-        _audio.PlayPvs(component.RepairBeginSound, uid);
+        _audio.PlayPredicted(component.RepairBeginSound, uid, user);
 
         var doAfterEventArgs =
             new DoAfterArgs(EntityManager,
@@ -114,7 +114,7 @@ public sealed class SharedGearDegradationSystem : EntitySystem
 
         ApplyRepair(uid, component, repairComponent.HealAmount);
 
-        _audio.PlayPvs(repairComponent.RepairEndSound, uid);
+        _audio.PlayPredicted(repairComponent.RepairEndSound, uid, args.User);
 
         if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
         {
