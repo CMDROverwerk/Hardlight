@@ -56,6 +56,7 @@
     missChance: 0.4
     spreadMultiplier: 3
     spreadAddition: 40
+  - type: GearDegradation
 
 - type: entity
   name: Deckard (.45 magnum)

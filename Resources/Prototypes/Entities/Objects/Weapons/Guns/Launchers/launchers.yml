@@ -20,6 +20,7 @@
       ballistic-ammo: !type:Container
         ents: []
   - type: Multishot # Goobstation
+  - type: GearDegradation
 
 - type: entity
   # abstract: true # Frontier: use NF variant

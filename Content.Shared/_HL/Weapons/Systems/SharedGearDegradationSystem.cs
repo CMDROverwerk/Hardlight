@@ -210,7 +210,6 @@ public sealed class SharedGearDegradationSystem : EntitySystem
         //Apply a malfunction
 
         TryComp<ChamberMagazineAmmoProviderComponent>(component, out var chamberMagazineComponent);
-        TryComp<MagazineAmmoProviderComponent>(component, out var magazineComponent);
 
 
         {
@@ -225,9 +224,9 @@ public sealed class SharedGearDegradationSystem : EntitySystem
                     }
                     goto case 1;
                 case 1:
-                    if (magazineComponent != null)
+                    if (chamberMagazineComponent != null)
                     {
-                        _gunSystem.EjectMagazine(component, magazineComponent);
+                        _gunSystem.EjectMagazine(component, chamberMagazineComponent);
                         break;
                     }
 

@@ -68,6 +68,7 @@
     delay: 1
   - type: Multishot # Goobstation
     missChance: 0.4
+  - type: GearDegradation
 
 - type: entity
   name: L6 SAW (762x39mm)
