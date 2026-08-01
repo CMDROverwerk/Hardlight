@@ -1,3 +1,4 @@
+using Content.Shared.Preferences.Loadouts;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.Company;
@@ -33,7 +34,7 @@ public sealed partial class CompanyPrototype : IPrototype
     /// </summary>
     [DataField("color")]
     public Color Color { get; private set; } = Color.Yellow;
-    
+
     /// <summary>
     /// Whether this company should be disabled from selection in the UI.
     /// Companies with this set to true will still be assigned automatically through the job system,
@@ -47,4 +48,12 @@ public sealed partial class CompanyPrototype : IPrototype
     /// </summary>
     [DataField("logins", required: false)]
     public List<string> Logins { get; private set; } = new();
+
+
+    // HL
+    /// <summary>
+    /// Loadout for the faction/company
+    /// </summary>
+    [DataField("loadout", required: false)]
+    public ProtoId<RoleLoadoutPrototype>? Loadout { get; private set; } = null;
 }

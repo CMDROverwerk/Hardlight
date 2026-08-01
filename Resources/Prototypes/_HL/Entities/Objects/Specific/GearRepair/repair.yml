@@ -1,0 +1,36 @@
+- type: entity
+  name: repair pack
+  description:
+  parent: BaseHealingItem
+  id: RepairPack
+  suffix: Full
+  components:
+  - type: Sprite
+    state: brutepack
+  - type: Item
+    heldPrefix: brutepack
+  - type: GearRepair
+    repairBeginSound:
+      path: "/Audio/Items/Medical/brutepack_begin.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+    repairEndSound:
+      path: "/Audio/Items/Medical/brutepack_end.ogg"
+      params:
+        volume: 1.0
+        variation: 0.125
+  - type: Stack
+    stackType: RepairPack
+    count: 15
+  - type: StackPrice
+    price: 10
+
+- type: entity
+  id: RepairPack1
+  parent: RepairPack
+  suffix: Single
+  components:
+  - type: Stack
+    stackType: RepairPack
+    count: 1

@@ -1,0 +1,6 @@
+- type: stack
+  id: RepairPack
+  name: stack-repairpack
+  icon: { sprite: "/Textures/Objects/Specific/Medical/medical.rsi", state: gauze }
+  spawn: RepairPack
+  maxCount: 15

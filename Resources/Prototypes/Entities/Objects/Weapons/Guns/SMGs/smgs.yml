@@ -60,6 +60,7 @@
   - type: StaticPrice
     price: 500
   - type: Multishot # Goobstation
+  - type: GearDegradation
 
 - type: entity
   name: Atreides (57x28mm)

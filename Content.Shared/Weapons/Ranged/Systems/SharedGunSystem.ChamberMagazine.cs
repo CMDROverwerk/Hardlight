@@ -287,9 +287,9 @@ public abstract partial class SharedGunSystem
             if (component.BoltClosed != null)
             {
                 if (component.BoltClosed == true)
-                    boltState = Loc.GetString("gun-chamber-bolt-open-state");
-                else
                     boltState = Loc.GetString("gun-chamber-bolt-closed-state");
+                else
+                    boltState = Loc.GetString("gun-chamber-bolt-open-state");
                 args.PushMarkup(Loc.GetString("gun-chamber-bolt", ("bolt", boltState),
                     ("color", component.BoltClosed.Value ? Color.FromHex("#94e1f2") : Color.FromHex("#f29d94"))));
             }

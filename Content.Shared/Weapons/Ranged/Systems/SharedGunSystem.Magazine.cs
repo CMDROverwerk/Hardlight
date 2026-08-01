@@ -199,7 +199,7 @@ public abstract partial class SharedGunSystem
         Appearance.SetData(uid, AmmoVisuals.AmmoMax, capacity, appearance);
     }
 
-    private void EjectMagazine(EntityUid uid, MagazineAmmoProviderComponent component)
+    public void EjectMagazine(EntityUid uid, MagazineAmmoProviderComponent component)
     {
         var ent = GetMagazineEntity(uid);
 
