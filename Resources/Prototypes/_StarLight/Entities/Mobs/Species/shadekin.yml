@@ -15,6 +15,7 @@
     - type: Carriable
     - type: Hunger
     - type: Thirst
+    - type: LayingDown
     - type: Genetics # Funkystation - Genetics
       mutationSlots: 8
     - type: Shadekin
