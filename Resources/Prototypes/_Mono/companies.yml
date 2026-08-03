@@ -21,6 +21,29 @@
   disabled: true
 
 - type: company
+  id: GorlexMarauders
+  form: Antagonist
+  name: Gorlex Marauders
+  color: "#880808" # blood red
+  disabled: true
+
+- type: company
+  id: Spinward
+  form: Antagonist
+  name: Spinward Syndicate
+  color: "#7E2E40" # light red.
+  disabled: true
+  # Lore Purposes.
+
+- type: company
+  id: TSWF
+  form: Antagonist
+  name: The Space Wizard Federation
+  color: "#C52DAF" # Ourple
+  disabled: true
+  # IITT'SS WIZARD TIME MOTHERFUCKER- IF WIZARDS ARE REAPPLIED TO HARDLIGHT, COMPANY WILL APPLY.
+
+- type: company
   id: CC
   form: Protagonist
   name: Colonial Command
@@ -218,12 +241,6 @@
   color: "#EDA500" # Gold
 
 - type: company
-  id: UNSA
-  form: Protagonist
-  name: United Nation Sectors of America
-  color: "#89CFF0" # Light Blue
-
-- type: company
   id: CERUL
   form: Protagonist
   name: Cerulean Collective
@@ -306,7 +323,7 @@
 - type: company
   id: Gorlex
   form: Antagonist
-  name: Gorlex Marauders
+  name: Gorlex LOKI Division 
   color: "#880808" # blood red
   disabled: true # GLORY TO THE LOKI DIVISION.
   logins:
@@ -316,6 +333,9 @@
   - Ultrakillmodder
   - Borgoz
   - Rotund_Raccoon
+  - Miyokari
+  - RoseMane
+  - TreeeSauce
   
 - type: company
   id: AID
