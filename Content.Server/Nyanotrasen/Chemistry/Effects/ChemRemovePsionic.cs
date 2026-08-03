@@ -1,28 +1,29 @@
-using Content.Shared.Chemistry.Reagent;
 using Content.Server.Abilities.Psionics;
-using JetBrains.Annotations;
-using Robust.Shared.Prototypes;
 using Content.Shared.EntityEffects;
+using Content.Shared._HL.EntityEffects.Effects; // HardLight
 
+#region HardLight-edit start
 namespace Content.Server.Chemistry.ReagentEffects
 {
     /// <summary>
-    /// Rerolls psionics once.
+    /// Removes psionics once.
     /// </summary>
-    [UsedImplicitly]
-    public sealed partial class ChemRemovePsionic : EntityEffect
+    public sealed partial class ChemRemovePsionicSystem : EntitySystem
     {
-        protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-            => Loc.GetString("reagent-effect-guidebook-chem-remove-psionic", ("chance", Probability));
-
-        public override void Effect(EntityEffectBaseArgs args)
+        public override void Initialize()
         {
-            if (args is EntityEffectReagentArgs reagentArgs && reagentArgs.Scale.Float() != 1f)
+            base.Initialize();
+
+            SubscribeLocalEvent<ExecuteEntityEffectEvent<ChemRemovePsionic>>(OnExecute);
+        }
+
+        private void OnExecute(ref ExecuteEntityEffectEvent<ChemRemovePsionic> args)
+        {
+            if (args.Args is EntityEffectReagentArgs reagentArgs && reagentArgs.Scale.Float() != 1f)
                 return;
 
-            var psySys = args.EntityManager.EntitySysManager.GetEntitySystem<PsionicAbilitiesSystem>();
-
-            psySys.RemoveAllPsionicPowers(args.TargetEntity);
+            EntityManager.System<PsionicAbilitiesSystem>().RemoveAllPsionicPowers(args.Args.TargetEntity);
         }
     }
 }
+#endregion

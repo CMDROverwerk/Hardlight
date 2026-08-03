@@ -24,6 +24,7 @@ using Content.Server.Traits.Assorted;
 using Content.Server.Zombies;
 using Content.Shared.Atmos;
 using Content.Shared.Audio;
+using Content.Shared.Chat; // HardLight
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.EntityEffects.EffectConditions;
 using Content.Shared.EntityEffects.Effects.PlantMetabolism;
@@ -143,7 +144,7 @@ public sealed class EntityEffectSystem : EntitySystem
             return;
         }
 
-        var breathingState = _respirator.IsBreathing((args.Args.TargetEntity, respiratorComp));
+        var breathingState = _respirator.CanBreathe(args.Args.TargetEntity, respiratorComp); // HardLight: IsBreathing>CanBreathe; temporary fix
         args.Result = args.Condition.IsBreathing == breathingState;
     }
 

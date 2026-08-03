@@ -1,29 +1,29 @@
 using Content.Server.Traits.Assorted;
 using Content.Shared.EntityEffects;
-using JetBrains.Annotations;
-using Robust.Shared.Prototypes;
+using Content.Shared._HL.EntityEffects.Effects; // HardLight
 
 namespace Content.Server._CD.EntityEffects.Effects;
 
-
-[UsedImplicitly]
-public sealed partial class ResetParacusia : EntityEffect
+#region HardLight-edit start
+public sealed partial class ResetParacusiaSystem : EntitySystem
 {
-    [DataField("TimerReset")]
-    public int TimerReset = 600;
-
-    protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-        => Loc.GetString("reagent-effect-guidebook-reset-paracusia", ("chance", Probability));
-
-    public override void Effect(EntityEffectBaseArgs args)
+    public override void Initialize()
     {
-        if (args is EntityEffectReagentArgs reagentArgs)
+        base.Initialize();
+
+        SubscribeLocalEvent<ExecuteEntityEffectEvent<ResetParacusia>>(OnExecute);
+    }
+
+    private void OnExecute(ref ExecuteEntityEffectEvent<ResetParacusia> args)
+    {
+        if (args.Args is EntityEffectReagentArgs reagentArgs)
         {
             if (reagentArgs.Scale.Float() != 1f)
                 return;
         }
 
-        var sys = args.EntityManager.EntitySysManager.GetEntitySystem<ParacusiaSystem>();
-        sys.SetIncidentDelay(args.TargetEntity, new TimeSpan(0, 0, TimerReset));
+        EntityManager.System<ParacusiaSystem>()
+            .SetIncidentDelay(args.Args.TargetEntity, new TimeSpan(0, 0, args.Effect.TimerReset));
     }
 }
+#endregion

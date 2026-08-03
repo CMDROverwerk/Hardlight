@@ -1,45 +1,31 @@
-using Content.Server.EntityEffects.Effects.StatusEffects;
+using Content.Shared.EntityEffects.Effects.StatusEffects;
 using Content.Shared.EntityEffects;
+using Content.Shared._HL.EntityEffects.Effects;
 using Content.Shared.Traits.Assorted;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.EntityEffects.Effects;
 
-public sealed partial class Painkillers : EntityEffect
+public sealed partial class PainkillersSystem : EntitySystem
 {
-    [DataField]
-    public StatusEffectMetabolismType Type = StatusEffectMetabolismType.Add;
-
-    protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
+    public override void Initialize()
     {
-        switch (Type)
-        {
-            case StatusEffectMetabolismType.Set:
-            case StatusEffectMetabolismType.Add:
-            {
-                return Loc.GetString("reagent-effect-guidebook-painkillers");
-            }
+        base.Initialize();
 
-            case StatusEffectMetabolismType.Remove:
-            {
-                return Loc.GetString("reagent-effect-guidebook-painkillers-remove");
-            }
-        }
-
-        return "This should never happen!";
+        SubscribeLocalEvent<ExecuteEntityEffectEvent<Painkillers>>(OnExecute);
     }
 
-    public override void Effect(EntityEffectBaseArgs args)
+    private void OnExecute(ref ExecuteEntityEffectEvent<Painkillers> args)
     {
-        var manager = args.EntityManager;
-        switch (Type)
+        switch (args.Effect.Type)
         {
             case StatusEffectMetabolismType.Set:
             case StatusEffectMetabolismType.Add:
             {
-                if (!manager.HasComponent<PainNumbnessComponent>(args.TargetEntity))
+                if (!TryComp<PainNumbnessComponent>(args.Args.TargetEntity, out var numbness))
                 {
-                    manager.AddComponent<PainNumbnessComponent>(args.TargetEntity);
+                    numbness = AddComp<PainNumbnessComponent>(args.Args.TargetEntity);
+                    numbness.Permanent = false;
+                    Dirty(args.Args.TargetEntity, numbness);
                 }
 
                 break;
@@ -47,12 +33,10 @@ public sealed partial class Painkillers : EntityEffect
 
             case StatusEffectMetabolismType.Remove:
             {
-                if (manager.TryGetComponent<PainNumbnessComponent>(args.TargetEntity, out var numbness))
+                if (TryComp<PainNumbnessComponent>(args.Args.TargetEntity, out var numbness))
                 {
                     if (!numbness.Permanent)
-                    {
-                        manager.RemoveComponent<PainNumbnessComponent>(args.TargetEntity);
-                    }
+                        RemComp<PainNumbnessComponent>(args.Args.TargetEntity);
                 }
 
                 break;

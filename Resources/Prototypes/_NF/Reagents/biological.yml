@@ -66,7 +66,6 @@
         - !type:Polymorph
           prototype: ArtifactMonkey
           conditions:
-            - !type:NFIsHumanoid
             - !type:ReagentThreshold
               min: 50
         - !type:AdjustReagent

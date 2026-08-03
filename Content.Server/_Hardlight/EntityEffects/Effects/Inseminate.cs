@@ -1,26 +1,29 @@
 using Content.Shared.EntityEffects;
-using Content.Shared.Animals.Components; // HL: Moved the LewdEggLayingComponent to Shared
+using Content.Shared._HL.EntityEffects.Effects;
+using Content.Shared.Animals.Components; // Moved the LewdEggLayingComponent to Shared
 using Content.Server.Animals.Systems;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.EntityEffects.Effects
 {
     /// <summary>
     /// Attempts to find an egglaying or pregnancy component and triggers their effects
     /// </summary>
-    public sealed partial class Inseminate : EntityEffect
+    public sealed partial class InseminateSystem : EntitySystem
     {
-        public override void Effect(EntityEffectBaseArgs args)
+        public override void Initialize()
         {
-            var entman = args.EntityManager;
-            if (entman.TryGetComponent(args.TargetEntity, out LewdEggLayingComponent? egglaying))
-            {
-                float amt = (args is EntityEffectReagentArgs reagentArgs) ? (float) reagentArgs.Quantity : 1.0f;
-                entman.System<LewdEggLayingSystem>().Inseminate(args.TargetEntity, amt, egglaying);
-            }
+            base.Initialize();
+
+            SubscribeLocalEvent<ExecuteEntityEffectEvent<Inseminate>>(OnExecute);
         }
 
-        protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-            => Loc.GetString("reagent-effect-guidebook-inseminate", ("chance", Probability));
+        private void OnExecute(ref ExecuteEntityEffectEvent<Inseminate> args)
+        {
+            if (TryComp(args.Args.TargetEntity, out LewdEggLayingComponent? egglaying))
+            {
+                var amt = args.Args is EntityEffectReagentArgs reagentArgs ? (float) reagentArgs.Quantity : 1.0f;
+                EntityManager.System<LewdEggLayingSystem>().Inseminate(args.Args.TargetEntity, amt, egglaying);
+            }
+        }
     }
 }

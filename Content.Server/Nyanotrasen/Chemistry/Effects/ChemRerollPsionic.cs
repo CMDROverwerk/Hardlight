@@ -1,31 +1,27 @@
-using Content.Shared.Chemistry.Reagent;
 using Content.Server.Psionics;
-using JetBrains.Annotations;
-using Robust.Shared.Prototypes;
 using Content.Shared.EntityEffects;
+using Content.Shared._HL.EntityEffects.Effects;
 
+#region HardLight-edit start
 namespace Content.Server.Chemistry.ReagentEffects
 {
     /// <summary>
     /// Rerolls psionics once.
     /// </summary>
-    [UsedImplicitly]
-    public sealed partial class ChemRerollPsionic : EntityEffect
+    public sealed partial class ChemRerollPsionicSystem : EntitySystem
     {
-        protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-            => Loc.GetString("reagent-effect-guidebook-chem-reroll-psionic", ("chance", Probability));
-
-        /// <summary>
-        /// Reroll multiplier.
-        /// </summary>
-        [DataField("bonusMultiplier")]
-        public float BonusMuliplier = 1f;
-
-        public override void Effect(EntityEffectBaseArgs args)
+        public override void Initialize()
         {
-            var psySys = args.EntityManager.EntitySysManager.GetEntitySystem<PsionicsSystem>();
+            base.Initialize();
 
-            psySys.RerollPsionics(args.TargetEntity, bonusMuliplier: BonusMuliplier);
+            SubscribeLocalEvent<ExecuteEntityEffectEvent<ChemRerollPsionic>>(OnExecute);
+        }
+
+        private void OnExecute(ref ExecuteEntityEffectEvent<ChemRerollPsionic> args)
+        {
+            EntityManager.System<PsionicsSystem>()
+                .RerollPsionics(args.Args.TargetEntity, bonusMuliplier: args.Effect.BonusMultiplier);
         }
     }
 }
+#endregion

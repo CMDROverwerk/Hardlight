@@ -224,7 +224,7 @@ public sealed class BloodstreamSystem : EntitySystem
             // Check all metabolism effects for ChangeBloodReagent
             foreach (var metabolism in reagentProto.Metabolisms?.Values ?? [])
             {
-                if (metabolism.Effects?.Any(effect => effect is ChangeBloodReagent) == true)
+                if (metabolism.Effects?.Any(effect => effect is Content.Server.EntityEffects.Effects.ChangeBloodReagent) == true) // HardLight: added Content.Server.EntityEffects.Effects.ChangeBloodReagent; temporary fix
                 {
                     _bloodAffectingReagents.Add(reagentProto.ID);
                     break; // Found one, no need to check other metabolisms

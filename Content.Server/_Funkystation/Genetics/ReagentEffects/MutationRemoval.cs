@@ -1,48 +1,44 @@
 using Content.Server._Funkystation.Genetics.Systems;
 using Content.Shared.EntityEffects;
-using Robust.Shared.Prototypes;
+using Content.Shared._HL.EntityEffects.Effects; // HardLight
 using Robust.Shared.Random;
 using Content.Server._Funkystation.Genetics.Components;
 
 namespace Content.Server._Funkystation.Genetics.ReagentEffects;
 
-public sealed partial class MutationRemoval : EntityEffect
+#region HardLight-edit start
+public sealed partial class MutationRemovalSystem : EntitySystem
 {
-    [DataField] public float Chance = 1.0f;
-    [DataField] public int MinRemovals = 1;
-    [DataField] public int MaxRemovals = 1;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
-    protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-        => Loc.GetString("reagent-effect-guidebook-mutation-removal", ("chance", Probability));
-
-    public override void Effect(EntityEffectBaseArgs args)
+    public override void Initialize()
     {
-        if (args.TargetEntity is not { Valid: true } entity)
+        base.Initialize();
+
+        SubscribeLocalEvent<ExecuteEntityEffectEvent<MutationRemoval>>(OnExecute);
+    }
+
+    private void OnExecute(ref ExecuteEntityEffectEvent<MutationRemoval> args)
+    {
+        if (args.Args.TargetEntity is not { Valid: true } entity)
             return;
 
-        var entMan = args.EntityManager;
-
-        if (!entMan.HasComponent<GeneticsComponent>(entity))
+        if (!HasComp<GeneticsComponent>(entity))
             return;
 
-        if (!entMan.TryGetComponent(entity, out GeneticsComponent? genetics) || genetics == null)
+        if (!TryComp(entity, out GeneticsComponent? genetics) || genetics == null)
             return;
 
-        var geneticsSystem = entMan.System<GeneticsSystem>();
-        var random = IoCManager.Resolve<IRobustRandom>();
+        var geneticsSystem = EntityManager.System<GeneticsSystem>();
 
-        var scale = args is EntityEffectReagentArgs reagentArgs ? reagentArgs.Scale.Float() : 1f;
-        var attempts = random.Next(MinRemovals, MaxRemovals + 1);
+        var scale = args.Args is EntityEffectReagentArgs reagentArgs ? reagentArgs.Scale.Float() : 1f;
+        var attempts = _random.Next(args.Effect.MinRemovals, args.Effect.MaxRemovals + 1);
 
-        var removalsApplied = 0;
-
-        for (int i = 0; i < attempts; i++)
+        for (var i = 0; i < attempts; i++)
         {
-            if (random.Prob(Chance * scale))
-            {
+            if (_random.Prob(args.Effect.Chance * scale))
                 geneticsSystem.RemoveRandomMutation(entity, genetics, true);
-                removalsApplied++;
-            }
         }
     }
 }
+#endregion

@@ -18,10 +18,10 @@
       - !type:Polymorph
         prototype: BarkJuiceFox
         conditions:
-        # - !type:OrganType # Frontier
-        #   type: Animal # Frontier
-        #   shouldHave: false # Frontier
-        - !type:NFIsHumanoid # Frontier
+        # HardLight
+        # - !type:OrganType
+        #   type: Animal
+        #   shouldHave: false
         - !type:ReagentThreshold
           min: 50
       - !type:AdjustReagent
@@ -41,6 +41,6 @@
   color: "#872420"
   metabolisms:
     Poison:
-      metabolismRate: 1          
+      metabolismRate: 1
       effects:
       - !type:Redeem
