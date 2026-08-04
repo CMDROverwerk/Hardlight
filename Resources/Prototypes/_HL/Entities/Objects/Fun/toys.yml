@@ -1132,3 +1132,20 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/_Starlight/Voice/Shadekin/scream_f1.ogg
+
+- type: entity
+  parent: BasePlushie
+  id: PlushieSebastion
+  name: Sebastion Plushie
+  description: An adorable stuffed toy that resembles a Sebastian Sabotage; the Syndicates stealthy mascot!
+  components:
+  - type: Sprite
+    sprite: _HL/Objects/Fun/HLtoys.rsi
+    state: Sebastion_plushie
+    scale: 0.8, 0.8
+  - type: Clothing
+    quickEquip: false
+    sprite: _HL/Objects/Fun/HLtoys.rsi
+    equippedPrefix: Sebastion
+    slots:
+    - HEAD
