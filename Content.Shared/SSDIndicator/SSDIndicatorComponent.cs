@@ -1,7 +1,6 @@
 ﻿using Content.Shared.StatusIcon;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.SSDIndicator;
 
@@ -26,11 +25,4 @@ public sealed partial class SSDIndicatorComponent : Component
     /// </summary>
     [DataField, AutoPausedField, Access(typeof(SSDIndicatorSystem))]
     public TimeSpan FallAsleepTime = TimeSpan.Zero;
-
-    /// <summary>
-    ///     Required to don't remove forced sleep from other sources
-    /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
-    [AutoNetworkedField]
-    public bool ForcedSleepAdded = false;
 }
