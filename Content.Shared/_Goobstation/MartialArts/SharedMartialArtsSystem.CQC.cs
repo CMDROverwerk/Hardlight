@@ -129,7 +129,7 @@ public partial class SharedMartialArtsSystem
         if (downed)
         {
             if (TryComp<StaminaComponent>(target, out var stamina) && stamina.Critical)
-                _statusEffectNew.TryAddStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(10)); // HardLight-edit
+                _statusEffectNew.TrySetStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(10)); // HardLight-edit
             DoDamage(ent, target, proto.DamageType, proto.ExtraDamage, out _, TargetBodyPart.Head);
             _stamina.TakeStaminaDamage(target, proto.StaminaDamage * 2 + 5, source: ent);
         }

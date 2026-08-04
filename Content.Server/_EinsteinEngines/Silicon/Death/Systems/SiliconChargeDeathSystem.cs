@@ -48,7 +48,7 @@ public sealed class SiliconDeathSystem : EntitySystem
         if (deadEvent.Cancelled)
             return;
 
-        _statusEffects.TryAddStatusEffect(uid, SleepingSystem.StatusEffectForcedSleeping); // HardLight
+        _statusEffects.TrySetStatusEffectDuration(uid, SleepingSystem.StatusEffectForcedSleeping, null); // HardLight
 
         if (TryComp(uid, out HumanoidAppearanceComponent? humanoidAppearanceComponent))
         {
