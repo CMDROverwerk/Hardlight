@@ -161,7 +161,7 @@
         - !type:ReagentThreshold
           reagent: Haloperidol
           max: 0.01
-        effectProto: StatusEffectDrowsines
+        effectProto: StatusEffectDrowsiness
         time: 10
         type: Remove
     Medicine:

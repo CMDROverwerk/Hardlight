@@ -6,6 +6,7 @@ using Content.Shared._EinsteinEngines.Silicon.Systems;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
+using Content.Shared.StatusEffectNew; // HardLight
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -23,6 +24,7 @@ public sealed class SiliconChargeSystemTest
 
         var entityManager = server.ResolveDependency<IEntityManager>();
         var mindSystem = entityManager.EntitySysManager.GetEntitySystem<SharedMindSystem>();
+        var statusEffects = entityManager.EntitySysManager.GetEntitySystem<SharedStatusEffectsSystem>(); // HardLight
 
         EntityUid silicon = EntityUid.Invalid;
         EntityUid replacement = EntityUid.Invalid;
@@ -44,7 +46,7 @@ public sealed class SiliconChargeSystemTest
         {
             Assert.That(entityManager.GetComponent<MindContainerComponent>(silicon).HasMind, Is.False);
             Assert.That(entityManager.HasComponent<SleepingComponent>(silicon), Is.False);
-            Assert.That(entityManager.HasComponent<ForcedSleepingComponent>(silicon), Is.False);
+            Assert.That(statusEffects.HasEffectComp<ForcedSleepingStatusEffectComponent>(silicon), Is.False); // HardLight-edit
             Assert.That(entityManager.GetComponent<SiliconDownOnDeadComponent>(silicon).Dead, Is.False);
         });
 
@@ -59,6 +61,7 @@ public sealed class SiliconChargeSystemTest
 
         var entityManager = server.ResolveDependency<IEntityManager>();
         var mindSystem = entityManager.EntitySysManager.GetEntitySystem<SharedMindSystem>();
+        var statusEffects = entityManager.EntitySysManager.GetEntitySystem<SharedStatusEffectsSystem>(); // HardLight
 
         EntityUid silicon = EntityUid.Invalid;
 
@@ -76,7 +79,7 @@ public sealed class SiliconChargeSystemTest
         {
             Assert.That(entityManager.GetComponent<MindContainerComponent>(silicon).HasMind, Is.True);
             Assert.That(entityManager.HasComponent<SleepingComponent>(silicon), Is.True);
-            Assert.That(entityManager.HasComponent<ForcedSleepingComponent>(silicon), Is.True);
+            Assert.That(statusEffects.HasEffectComp<ForcedSleepingStatusEffectComponent>(silicon), Is.True); // HardLight-edit
             Assert.That(entityManager.GetComponent<SiliconDownOnDeadComponent>(silicon).Dead, Is.True);
         });
 

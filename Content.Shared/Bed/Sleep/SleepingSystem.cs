@@ -43,6 +43,7 @@ public sealed partial class SleepingSystem : EntitySystem
     public static readonly EntProtoId SleepActionId = "ActionSleep";
     public static readonly EntProtoId WakeActionId = "ActionWake";
     public static readonly EntProtoId StatusEffectForcedSleeping = "StatusEffectForcedSleeping";
+    public static readonly EntProtoId StatusEffectDrowsiness = "StatusEffectDrowsiness"; // HardLight
 
     public override void Initialize()
     {
@@ -70,7 +71,7 @@ public sealed partial class SleepingSystem : EntitySystem
         SubscribeLocalEvent<SleepingComponent, UnbuckleAttemptEvent>(OnUnbuckleAttempt);
         SubscribeLocalEvent<SleepingComponent, EmoteAttemptEvent>(OnEmoteAttempt);
 
-        SubscribeLocalEvent<SleepingComponent, BeforeForceSayEvent>(OnChangeForceSay, after: new []{typeof(PainNumbnessSystem)});
+        SubscribeLocalEvent<SleepingComponent, BeforeForceSayEvent>(OnChangeForceSay, after: new[] { typeof(PainNumbnessSystem) });
     }
 
     private void OnUnbuckleAttempt(Entity<SleepingComponent> ent, ref UnbuckleAttemptEvent args)
@@ -228,7 +229,7 @@ public sealed partial class SleepingSystem : EntitySystem
         I'll probably just increase the threshold */
 
         if (args.DamageDelta.GetTotal() >= ent.Comp.WakeThreshold
-            && !HasComp<ForcedSleepingComponent>(ent))
+            && !_statusEffectNew.HasEffectComp<ForcedSleepingStatusEffectComponent>(ent)) // HardLight-edit
             TryWaking((ent, ent.Comp));
 
         // Shitmed Change End
@@ -359,7 +360,7 @@ public sealed partial class SleepingSystem : EntitySystem
             if (curTime >= wakeUp.NextWakeUp)
             {
                 Wake((uid, sleeping));
-                _statusEffectsSystem.TryRemoveStatusEffect(uid, "Drowsiness");
+                _statusEffectNew.TryRemoveStatusEffect(uid, StatusEffectDrowsiness); // HardLight-edit
             }
         }
     }

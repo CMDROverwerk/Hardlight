@@ -19,6 +19,7 @@ using Content.Shared._Shitmed.Medical.Surgery.Steps;
 using Content.Shared._Shitmed.Medical.Surgery.Steps.Parts;
 using Content.Shared._Shitmed.Medical.Surgery.Tools;
 using Content.Shared.Prototypes;
+using Content.Shared.StatusEffectNew; // HardLight
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
@@ -39,6 +40,7 @@ public sealed class SurgerySystem : SharedSurgerySystem
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly RottingSystem _rot = default!;
+    [Dependency] private readonly SharedStatusEffectsSystem _statusEffects = default!; // HardLight
 
     private readonly List<EntProtoId> _surgeries = new();
 
@@ -147,7 +149,7 @@ public sealed class SurgerySystem : SharedSurgerySystem
     private void OnSurgeryDamageChange(Entity<SurgeryDamageChangeEffectComponent> ent, ref SurgeryStepDamageChangeEvent args)
     {
         var damageChange = ent.Comp.Damage;
-        if (HasComp<ForcedSleepingComponent>(args.Body))
+        if (IsForcedSleeping(args.Body)) // HardLight: HasComp<ForcedSleepingComponent>>IsForcedSleeping
             damageChange = damageChange * ent.Comp.SleepModifier;
 
         SetDamage(args.Body, damageChange, 0.5f, args.User, args.Part);
@@ -166,11 +168,17 @@ public sealed class SurgerySystem : SharedSurgerySystem
 
     private void OnStepScreamComplete(Entity<SurgeryStepEmoteEffectComponent> ent, ref SurgeryStepEvent args)
     {
-        if (HasComp<ForcedSleepingComponent>(args.Body) || HasComp<PainNumbnessComponent>(args.Body))
+        if (IsForcedSleeping(args.Body) || HasComp<PainNumbnessComponent>(args.Body)) // HardLight: HasComp<ForcedSleepingComponent>>IsForcedSleeping
             return;
 
         _chat.TryEmoteWithChat(args.Body, ent.Comp.Emote);
     }
+
+    private bool IsForcedSleeping(EntityUid uid) // HardLight
+    {
+        return _statusEffects.HasEffectComp<ForcedSleepingStatusEffectComponent>(uid);
+    }
+
     private void OnStepSpawnComplete(Entity<SurgeryStepSpawnEffectComponent> ent, ref SurgeryStepEvent args) =>
         SpawnAtPosition(ent.Comp.Entity, Transform(args.Body).Coordinates);
 
